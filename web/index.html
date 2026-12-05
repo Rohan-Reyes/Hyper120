@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/site.css?v=1" />
+  <link rel="stylesheet" href="assets/site.css?v=2" />
 </head>
 <body>
   <!-- line icons (same set as the app) -->
@@ -84,6 +84,32 @@
           <div class="float a"><svg width="20" height="20" style="color:var(--teal)"><use href="#i-check"/></svg><div><small>DISPLAY MODE</small><b>120.0 Hz</b></div></div>
           <div class="phone"><img src="assets/home.png" alt="Hyper120 home screen set to 120Hz on a Xiaomi 14" class="zoom" /></div>
           <div class="float b"><svg width="20" height="20" style="color:var(--sky)"><use href="#i-gamepad"/></svg><div><small>UNLOCKED</small><b>12 games</b></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="community-stats" aria-labelledby="community-stats-title" hidden>
+      <div class="wrap">
+        <div class="community-stats-panel">
+          <div class="community-stats-header">
+            <h2 id="community-stats-title">Hyper120 by the numbers</h2>
+            <time id="community-stats-date"></time>
+          </div>
+          <dl class="community-stats-grid">
+            <div class="community-stat">
+              <dt>Recorded installs</dt>
+              <dd data-stat="installs"></dd>
+            </div>
+            <div class="community-stat">
+              <dt>GitHub APK downloads</dt>
+              <dd data-stat="github_downloads"></dd>
+            </div>
+            <div class="community-stat">
+              <dt>Installs active in the past 24h</dt>
+              <dd data-stat="active_24h"></dd>
+            </div>
+          </dl>
+          <p class="community-stats-note">Installs count app installations that have checked in. GitHub downloads include all app releases.</p>
         </div>
       </div>
     </section>
@@ -213,17 +239,16 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre>
         <div class="head reveal">
           <div class="overline">Compatibility</div>
           <h2>Will it work on my phone and game?</h2>
-          <p>Xiaomi, Redmi and POCO phones with a 90Hz or faster screen, from MIUI 14 to HyperOS 4. Each game has its own max FPS.</p>
+          <p>See what testers reported on Xiaomi, Redmi and POCO phones, including the HyperOS version, game and measured rate where available.</p>
         </div>
         <div class="sup-grid reveal">
           <a class="card sup-card" href="supported.html#phones">
-            <div class="sup-top"><span class="ico t-teal"><svg><use href="#i-phone"/></svg></span><h3>Supported phones</h3></div>
+            <div class="sup-top"><span class="ico t-teal"><svg><use href="#i-phone"/></svg></span><h3>Phone and game reports</h3></div>
             <div class="rom-strip">
-              <span>MIUI 14</span><span>HyperOS 1</span><span>HyperOS 2</span><span>HyperOS 3</span><span>HyperOS 4</span>
+              <span>MIUI 14</span><span>HyperOS 2</span><span>HyperOS 3</span><span>HyperOS 4</span>
             </div>
-            <p>Xiaomi, Redmi and POCO with a 90Hz+ screen.</p>
-            <p class="sup-confirmed"><b>Confirmed on</b> Xiaomi 14 · Xiaomi 17 · POCO X8 Pro · POCO F5 · Redmi Note 12 Turbo</p>
-            <span class="sup-link">See phones →</span>
+            <p>Includes World of Tanks Blitz at 120 FPS on POCO F8 Ultra, and reports for Minecraft, Mobile Legends and COD Mobile on Redmi K90 Pro Max.</p>
+            <span class="sup-link">See phones, ROM versions and results →</span>
           </a>
           <div class="card sup-card">
             <div class="sup-top"><span class="ico t-sky"><svg><use href="#i-gamepad"/></svg></span><h3>Game max FPS</h3></div>
@@ -273,7 +298,7 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
           <details><summary>Is it safe?</summary><p>Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does. All the code is <a href="https://github.com/Rohan-Reyes/Hyper120" style="color:var(--sky)">open source on GitHub</a>, it needs no root and changes no system files, and there are no ads or accounts. Download the signed APK only from GitHub or this site.</p></details>
           <details open><summary>Why does my game still run at 60 or 90 FPS after Apply?</summary><p>Apply shows what Hyper120 requested, the display mode Android reported, and FPS measured in Hyper120. Use <strong>Check this game</strong> to confirm the game is selected and see the most recent request. Choose the highest FPS option the game offers for your mode and graphics preset, then measure FPS in a match. <a href="supported.html#games">Look up your game</a> or report its settings, counter and when any drop starts.</p></details>
           <details><summary>Which popular games are stuck at 60?</summary><p><!-- games:names60 -->Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. These games limit themselves, so they stay at 60 even with Hyper120 on. The app tags them <b style="color:var(--amber)">60 MAX</b>. See the <a href="supported.html#games" style="color:var(--sky)">full game list</a>.</p></details>
-          <details><summary>Which games can go above 60?</summary><p><!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto&#x27;s Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape and Fortnite<!-- /games:names120 --> can, but you must turn on the high frame rate in each game's settings, and many only show it on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX<!-- /games:names90 --> top out at 90.</p></details>
+          <details><summary>Which games can go above 60?</summary><p><!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto&#x27;s Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape and Fortnite<!-- /games:names120 --> can, but you must turn on the high frame rate in each game's settings, and many only show it on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX<!-- /games:names90 --> top out at 90.</p></details>
           <details><summary>My game isn't on the list. How do I know?</summary><p>Look in the game's graphics settings for a frame-rate option. If the highest choice is 60 (or there's no option at all), the game is most likely capped at 60. Then check with Game Turbo's FPS counter while playing, open the game’s gear in Hyper120, choose <strong>Check this game</strong>, and tap <strong>Report how it runs</strong>. We'll add it to the list.</p></details>
           <details><summary>My game has no 120 FPS option. Can Hyper120 add it?</summary><p>No. Games like Mobile Legends, PUBG Mobile and Call of Duty: Mobile decide which phones see their 90/120 option. If your phone isn't on the developer's list, the option stays hidden. Hyper120 makes sure the screen isn't the bottleneck once the game asks for more.</p></details>
           <details><summary>How do I see a game's real FPS?</summary><p>Use the FPS counter in Game Turbo (swipe in from the edge while in a game and turn on the performance overlay). Developer options → "Show refresh rate" shows the <b style="color:var(--text)">screen</b> rate, not the game's. In a 60-capped game it can say 120 while the game still draws 60.</p></details>
@@ -291,7 +316,7 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
           <details><summary>Can I keep my games in Game Turbo?</summary><p>Yes. Keep games in Game Turbo if you use its controls or FPS overlay. Use <strong>Check override</strong> for Hyper120’s test rate and an in-game counter or Game Turbo to record gameplay FPS.</p></details>
           <details><summary>Why does FPS drop after a few minutes?</summary><p>High graphics settings and device heat can reduce sustained FPS. If a game starts at 120 and drops later, try a lower graphics preset or a 90 Hz target where supported.</p></details>
           <!-- /setup-faq -->
-          <details><summary>Does it collect data?</summary><p>In v4.4, <strong>Share anonymous usage</strong> is off by default. If you enable it, Hyper120 sends a random install ID and app version at most once every 12 hours for the active-user count. You can turn it off at any time in Hyper120. The website’s active-user count reflects participating installs.</p></details>
+          <details><summary>Does it collect data?</summary><p><strong>Share anonymous usage</strong> is on by default and shown during setup, before anything is sent. While on, Hyper120 sends a random install ID and app version at most once every 12 hours for the active-user count. You can turn it off at any time in Hyper120. The website’s active-user count reflects participating installs.</p></details>
         </div>
       </div>
     </section>
@@ -327,6 +352,29 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
   <div class="lightbox" id="lightbox"><img id="lightbox-img" src="" alt="" /></div>
 
   <script>
+    const communityStats = document.querySelector('.community-stats');
+    fetch('/stats.json', { cache: 'no-cache' })
+      .then(response => response.ok ? response.json() : null)
+      .then(stats => {
+        if (!stats) return;
+        const metrics = [...communityStats.querySelectorAll('[data-stat]')];
+        const date = new Date(stats.sampled_at);
+        if (!Number.isFinite(date.getTime()) ||
+            !metrics.every(metric => {
+              const value = stats[metric.dataset.stat];
+              return Number.isSafeInteger(value) && value >= 0;
+            })) return;
+        const numbers = new Intl.NumberFormat();
+        for (const metric of metrics) metric.textContent = numbers.format(stats[metric.dataset.stat]);
+        const time = document.getElementById('community-stats-date');
+        time.dateTime = date.toISOString();
+        time.textContent = 'Snapshot ' + new Intl.DateTimeFormat(undefined, {
+          dateStyle: 'medium', timeStyle: 'short'
+        }).format(date);
+        communityStats.hidden = false;
+      })
+      .catch(() => {});
+
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // Icon ring: 48 frame ticks lit as a motion trail (matches the app icon)

@@ -250,7 +250,7 @@
     <string name="game_check_apply_guide">Pulsa Aplicar para enviar la solicitud y vuelve a abrir esta comprobación.</string>
     <string name="game_check_play_guide">Juega una partida y consulta el contador de FPS del juego, si está disponible. Esta pantalla muestra la solicitud de Hyper120.</string>
     <string name="set_usage_title">Compartir uso anónimo</string>
-    <string name="set_usage_sub">Opcional. Envía un ID aleatorio de instalación y la versión para contar usuarios activos.</string>
+    <string name="set_usage_sub">Envía un ID aleatorio de instalación y la versión para contar usuarios activos. Puedes desactivarlo cuando quieras.</string>
     <string name="ob3_continue_test">Continuar y probar</string>
     <string name="ob3_panel_limit">Android detecta una pantalla de menos de 90 Hz. Puedes continuar para ver las frecuencias disponibles.</string>
     <string name="ob3_low_setting">El teléfono indica una frecuencia baja. Elige una más alta en Pantalla o continúa con la prueba.</string>

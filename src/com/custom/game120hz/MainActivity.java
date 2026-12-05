@@ -91,6 +91,7 @@ public class MainActivity extends Activity {
     private LinearLayout listCard;
     private TextView emptyText;
     private Switch autoSwitch;
+    private Switch usageSwitch;
     private LinearLayout healthSlot;
     private TextView heroCaption;
     private int checkResultTarget;
@@ -174,6 +175,7 @@ public class MainActivity extends Activity {
         super.onResume();
         updateHealth();
         if (hzNumber != null) updateSegments();
+        if (usageSwitch != null) usageSwitch.setChecked(FpsApplier.isUsageSharingEnabled(this));
         ensureOnboarded();
         checkForUpdate();
     }
@@ -572,7 +574,7 @@ public class MainActivity extends Activity {
         card.addView(addRow);
         card.addView(UiHelper.divider(this, 58));
 
-        Switch usageSwitch = UiHelper.styledSwitch(this);
+        usageSwitch = UiHelper.styledSwitch(this);
         usageSwitch.setChecked(FpsApplier.isUsageSharingEnabled(this));
         LinearLayout usageRow = UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
             getString(R.string.set_usage_title), getString(R.string.set_usage_sub), usageSwitch, null);

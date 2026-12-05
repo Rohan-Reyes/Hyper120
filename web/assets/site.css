@@ -100,6 +100,34 @@ h1 .hz {
 .facts span { display: inline-flex; align-items: center; gap: 8px; }
 .facts svg { width: 17px; height: 17px; color: var(--teal); }
 
+.community-stats { padding: 8px 0 24px; }
+.community-stats-panel {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid var(--line-hi);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 6% 0%, rgba(56, 189, 248, .11), transparent 55%), var(--surface);
+}
+.community-stats-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; }
+.community-stats-header h2 { font-size: 1.15rem; line-height: 1.25; letter-spacing: -.02em; }
+.community-stats-header time { color: var(--muted); font-size: .8rem; }
+.community-stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0 14px; }
+.community-stat { display: flex; flex-direction: column; gap: 4px; padding: 0 clamp(12px, 2vw, 24px); }
+.community-stat:first-child { padding-inline-start: 0; }
+.community-stat + .community-stat { border-inline-start: 1px solid var(--line-hi); }
+.community-stat dt { color: var(--muted); font-size: .87rem; font-weight: 650; }
+.community-stat dd {
+  order: -1; color: var(--text); font-size: clamp(1.5rem, 4vw, 2.65rem);
+  font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.045em; line-height: 1.12;
+}
+.community-stat:first-child dd { color: var(--sky); }
+.community-stats-note { color: var(--muted); font-size: .8rem; }
+@media (max-width: 470px) {
+  .community-stats-grid { grid-template-columns: 1fr; gap: 10px; }
+  .community-stat { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0; }
+  .community-stat + .community-stat { border-inline-start: 0; border-block-start: 1px solid var(--line-hi); padding-top: 10px; }
+  .community-stat dd { order: 0; }
+}
+
 .stage { position: relative; display: grid; place-items: center; min-height: 600px; }
 .ring { position: absolute; width: min(560px, 100%); aspect-ratio: 1; animation: spin 16s linear infinite; opacity: .9; }
 @keyframes spin { to { transform: rotate(360deg); } }

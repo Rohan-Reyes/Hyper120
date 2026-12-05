@@ -37,7 +37,7 @@ public final class FpsApplier {
     private static final String KEY_GAME_FPS_PREFIX = "game_fps_";
     private static final String KEY_SERVICE_BEAT = "service_heartbeat_ms";
     private static final String KEY_SERVICE_SENT = "service_last_sent_ms";
-    private static final String KEY_ONBOARDED = "onboarded_v43_guide2";
+    private static final String KEY_ONBOARDED = "onboarded_v441_usage";
     private static final String PING_URL = "https://hyper120.aten-systems.site/api/ping";
     private static final long PING_INTERVAL_MS = 12L * 60L * 60L * 1000L;
     private static final String ACTION_OVERRIDE = "com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE";
@@ -463,7 +463,7 @@ public final class FpsApplier {
     }
 
     static boolean isUsageSharingEnabled(Context ctx) {
-        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHARE_USAGE, false);
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHARE_USAGE, true);
     }
 
     static void setUsageSharingEnabled(Context ctx, boolean enabled) {
@@ -471,9 +471,9 @@ public final class FpsApplier {
         if (enabled) pingActiveUser(ctx);
     }
 
-    /** Sends an opt-in ping at most once per 12 hours for the active-user counter. */
+    /** Sends a ping at most once per 12 hours, only after setup has shown the sharing choice. */
     public static void pingActiveUser(Context ctx) {
-        if (!isUsageSharingEnabled(ctx)) return;
+        if (!isOnboarded(ctx) || !isUsageSharingEnabled(ctx)) return;
         Context app = ctx.getApplicationContext();
         new Thread(() -> {
             synchronized (PING_LOCK) {
