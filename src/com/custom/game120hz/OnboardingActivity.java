@@ -28,6 +28,8 @@ public class OnboardingActivity extends Activity {
     private boolean understood = false;
     /** Existing users see "you just updated, settings kept" instead of the welcome page. */
     private boolean updater;
+    /** Pre-checked choice, saved when the guide is finished. */
+    private boolean shareUsage;
     private LinearLayout body;
     private LinearLayout dots;
     private TextView nextBtn;
@@ -82,6 +84,7 @@ public class OnboardingActivity extends Activity {
         super.onCreate(savedInstanceState);
         UiHelper.setupDarkBars(this);
         updater = FpsApplier.isUpdateFromOlder(this);
+        shareUsage = FpsApplier.isUsageSharingEnabled(this);
         FaqData.init(this);
 
         LinearLayout root = new LinearLayout(this);
@@ -103,11 +106,9 @@ public class OnboardingActivity extends Activity {
             if (!understood) {
                 page = 1;
                 render();
-            } else if (!screenReady()) {
-                page = 2;
-                render();
             } else {
-                finishGuide();
+                page = 2;  // the last page holds the usage-sharing choice, so Skip cannot bypass it
+                render();
             }
         });
         top.addView(skipBtn);
@@ -166,6 +167,7 @@ public class OnboardingActivity extends Activity {
 
     private void finishGuide() {
         FpsApplier.setOnboarded(this);
+        FpsApplier.setUsageSharingEnabled(this, shareUsage);
         finish();
     }
 
@@ -346,6 +348,18 @@ public class OnboardingActivity extends Activity {
         body.addView(batteryTile);
         body.addView(stepTile(3, R.drawable.ui_settings, getString(R.string.ob3_s_autostart),
             false, null, v -> UiHelper.openAutostart(this)));
+
+        LinearLayout usage = UiHelper.card(this);
+        usage.setLayoutParams(UiHelper.matchWrap(this, 12));
+        usage.setPadding(dp(12), dp(2), dp(12), dp(2));
+        android.widget.Switch usageSwitch = UiHelper.styledSwitch(this);
+        usageSwitch.setChecked(shareUsage);
+        usageSwitch.setOnCheckedChangeListener((button, on) -> shareUsage = on);
+        LinearLayout usageRow = UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
+            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), usageSwitch, null);
+        usageRow.setOnClickListener(v -> usageSwitch.toggle());
+        usage.addView(usageRow);
+        body.addView(usage);
 
         LinearLayout coffee = UiHelper.card(this);
         coffee.setLayoutParams(UiHelper.matchWrap(this, 22));

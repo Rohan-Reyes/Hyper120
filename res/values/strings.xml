@@ -257,7 +257,7 @@
     <string name="game_check_apply_guide">Tap Apply to send the request, then reopen this check.</string>
     <string name="game_check_play_guide">Play a match and check the game’s own FPS counter where available. This screen shows Hyper120’s request.</string>
     <string name="set_usage_title">Share anonymous usage</string>
-    <string name="set_usage_sub">Optional. Sends a random install ID and app version for the active-user count.</string>
+    <string name="set_usage_sub">Sends a random install ID and app version for the active-user count. You can turn this off anytime.</string>
     <string name="ob3_continue_test">Continue and test</string>
     <string name="ob3_panel_limit">Android reports a display below 90 Hz. You can continue to see the rates your phone supports.</string>
     <string name="ob3_low_setting">Your phone reports a low refresh setting. Choose a higher rate in Display settings or continue and test.</string>

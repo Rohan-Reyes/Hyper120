@@ -235,7 +235,7 @@ fpsconfig mPrivGames={com.mobile.legends=120, com.garena.game.codm=120, com.moja
 ```
 </details>
 
-**Privacy:** no account, no ads, no analytics SDKs. If you enable **Share anonymous usage**, the app sends a random install ID and app version at most once every 12 hours to `hyper120.aten-systems.site/api/ping` for the active-user count. The setting defaults to off on fresh installs and upgrades to v4.4.
+**Privacy:** no account, no ads, no analytics SDKs. **Share anonymous usage** is on by default and shown during setup, before anything is sent. While on, the app sends a random install ID and app version at most once every 12 hours to `hyper120.aten-systems.site/api/ping` for the active-user count. You can turn it off during setup or on the home screen.
 
 ## Build from source
 

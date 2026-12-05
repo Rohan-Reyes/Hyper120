@@ -249,7 +249,7 @@
     <string name="game_check_apply_guide">Ketuk Terapkan untuk mengirim permintaan, lalu buka pemeriksaan ini lagi.</string>
     <string name="game_check_play_guide">Mainkan satu pertandingan dan lihat penghitung FPS bawaan game jika tersedia. Layar ini menunjukkan permintaan Hyper120.</string>
     <string name="set_usage_title">Bagikan penggunaan anonim</string>
-    <string name="set_usage_sub">Opsional. Mengirim ID instalasi acak dan versi aplikasi untuk menghitung pengguna aktif.</string>
+    <string name="set_usage_sub">Mengirim ID instalasi acak dan versi aplikasi untuk menghitung pengguna aktif. Bisa dimatikan kapan saja.</string>
     <string name="ob3_continue_test">Lanjut dan uji</string>
     <string name="ob3_panel_limit">Android melaporkan layar di bawah 90 Hz. Lanjutkan untuk melihat refresh rate yang tersedia.</string>
     <string name="ob3_low_setting">Ponsel melaporkan refresh rate rendah. Pilih angka lebih tinggi di Tampilan atau lanjutkan pengujian.</string>

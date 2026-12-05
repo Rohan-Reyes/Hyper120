@@ -1,21 +1,21 @@
 {
-  "version": "4.4",
+  "version": "4.5",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Setup can continue when the reported refresh rate is low",
-      "Apply separates the request, display mode and test FPS. Check individual games from the result or their settings",
-      "Optional anonymous active-user count, off by default"
+      "Setup now shows the anonymous usage choice before anything is sent",
+      "Usage sharing is on by default and can be turned off in setup or on the home screen",
+      "Skip can no longer bypass the final setup page"
     ],
     "es": [
-      "La configuración puede continuar si se detecta una frecuencia baja",
-      "Aplicar separa la solicitud, el modo de pantalla y los FPS de prueba. Comprueba cada juego desde el resultado o sus ajustes",
-      "Recuento anónimo opcional, desactivado por defecto"
+      "La configuración ahora muestra la opción de uso anónimo antes de enviar nada",
+      "Compartir uso está activado por defecto y se puede desactivar en la configuración o en la pantalla principal",
+      "Omitir ya no salta la última página de configuración"
     ],
     "in": [
-      "Setup dapat dilanjutkan saat refresh rate yang terbaca rendah",
-      "Terapkan memisahkan permintaan, mode layar, dan FPS tes. Periksa tiap game dari hasil atau setelannya",
-      "Hitungan pengguna aktif anonim bersifat opsional dan nonaktif secara bawaan"
+      "Setup kini menampilkan pilihan penggunaan anonim sebelum data dikirim",
+      "Berbagi penggunaan aktif secara bawaan dan bisa dimatikan di setup atau layar utama",
+      "Lewati tidak lagi melompati halaman terakhir setup"
     ]
   }
 }
