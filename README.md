@@ -148,19 +148,19 @@ The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downl
 <!-- games:table -->
 | ✅ Up to 120 (turn it on in the game) | 🔵 90 max | 🟠 60 max (game's own limit) |
 |---|---|---|
-| **Mobile Legends: Bang Bang**: HyperOS 4 working report on Redmi K90 Pro Max | **Free Fire / Free Fire MAX**: Up to 90 FPS where supported; mixed results on POCO F6 Indonesia | **Roblox**: Capped at 60. Measured: 60 FPS while the screen ran at 120Hz |
-| **Call of Duty: Mobile**: FPS varies by device, regional build and game mode |  | **Genshin Impact**: 120 is iPhone / iPad only |
-| **PUBG Mobile / BGMI**: Graphics: Smooth → Frame Rate: Ultra Extreme |  | **Honkai: Star Rail**: 120 is iPhone / iPad only |
-| **Honor of Kings**: Settings → Graphics → 120 FPS |  | **Zenless Zone Zero**: Locked to 60 on phones |
-| **League of Legends: Wild Rift**: Graphics → 90 / 120 on supported phones |  | **Wuthering Waves**: The 120 option was removed |
-| **Delta Force**: Up to 90 / 120 on supported phones |  | **Pokémon UNITE**: High frame rate mode = 60 |
-| **Standoff 2**: Settings → Video → Target frame rate 120 |  | **PPSSPP (PSP games)**: PSP games run at their original 60 / 30 |
-| **Brawl Stars**: Up to 120 on supported devices; POCO F5 Pro EEA report stayed at 60 |  | **Bus Simulator Indonesia**: In-game frame-rate setting tops out at 60 |
-| **Clash of Clans**: Above 60 reported on POCO F6 India; mixed across devices |  | **Truckers of Europe 3**: In-game frame-rate setting tops out at 60 |
-| **Clash Royale**: 120 FPS reported by a POCO X7 Pro player |  | **eFootball**: Graphics → Frame Rate tops out at 60 |
-| **Minecraft**: Xiaomi 14: 60 → 119 FPS in Game Turbo |  | **Monster Hunter Now**: 30 on the map, 60 in hunts |
-| **Asphalt Legends**: High FPS varies by device; POCO F6 report stayed at 60 |  | **Archero 2**: Measured: 60 FPS in the lobby on a Xiaomi 14 |
-| **CSR 2**: Up to 120 |  |  |
+| **Mobile Legends: Bang Bang**: HyperOS 4 working report on Redmi K90 Pro Max | **Free Fire / Free Fire MAX / India / VN**: Up to 90 FPS where supported; mixed results on some devices | **PUBGM FLASH**: Self-capped at ~50–60 FPS |
+| **Call of Duty: Mobile**: FPS varies by device, regional build and game mode |  | **Roblox**: Capped at 60. Measured: 60 FPS while the screen ran at 120Hz |
+| **PUBG Mobile / BGMI**: Graphics: Smooth → Frame Rate: Ultra Extreme |  | **Genshin Impact**: 120 is iPhone / iPad only |
+| **Honor of Kings**: Settings → Graphics → 120 FPS |  | **Honkai: Star Rail**: 120 is iPhone / iPad only |
+| **League of Legends: Wild Rift**: Graphics → 90 / 120 on supported phones |  | **Zenless Zone Zero**: Locked to 60 on phones |
+| **Delta Force**: Up to 90 / 120 on supported phones |  | **Wuthering Waves**: The 120 option was removed |
+| **Standoff 2**: Settings → Video → Target frame rate 120 |  | **Pokémon UNITE**: High frame rate mode = 60 |
+| **Brawl Stars**: Up to 120 on supported devices; POCO F5 Pro EEA report stayed at 60 |  | **PPSSPP (PSP games)**: PSP games run at their original 60 / 30 |
+| **Clash of Clans**: Above 60 reported on POCO F6 India; mixed across devices |  | **Bus Simulator Indonesia**: In-game frame-rate setting tops out at 60 |
+| **Clash Royale**: 120 FPS reported by a POCO X7 Pro player |  | **Truckers of Europe 3**: In-game frame-rate setting tops out at 60 |
+| **Minecraft**: Xiaomi 14: 60 → 119 FPS in Game Turbo |  | **eFootball**: Graphics → Frame Rate tops out at 60 |
+| **Asphalt Legends**: High FPS varies by device; POCO F6 report stayed at 60 |  | **Monster Hunter Now**: 30 on the map, 60 in hunts |
+| **CSR 2**: Up to 120 |  | **Archero 2**: Measured: 60 FPS in the lobby on a Xiaomi 14 |
 | **Top Drives**: Settings → High FPS (120 if supported) |  |  |
 | **Pokémon GO**: Settings → Advanced → Native refresh rate |  |  |
 | **EA SPORTS FC Mobile**: 90 / 120 only on some phones |  |  |
@@ -194,6 +194,9 @@ The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downl
 | **Super Mario Run**: 120 FPS in 2020 high-refresh game lists (untested) |  |  |
 | **Dragon Ball Legends**: 120 FPS in 2020 high-refresh game lists (untested) |  |  |
 | **Old School RuneScape**: 120 FPS in 2020 high-refresh game lists (untested) |  |  |
+| **RoV / Arena of Valor**: 22+ community working reports above 60 FPS |  |  |
+| **Blood Strike**: 10+ community working reports above 60 FPS |  |  |
+| **Car Parking Multiplayer**: 5+ community working reports above 60 FPS |  |  |
 | **Fortnite**: Xiaomi Pad 8 Pro: 120 FPS initially; 60 FPS after warming up |  |  |
 <!-- /games:table -->
 
@@ -208,10 +211,10 @@ First check **Settings → Display → Refresh rate** is set to **120Hz (High)**
 The game has its own limit. The tester proves the phone's cap is gone; games like Roblox and Genshin Impact are built to stop at 60 on Android. Check the [game list](#game-list-which-games-can-actually-go-above-60).
 
 **Which popular games are stuck at 60?**
-<!-- games:names60 -->Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. They limit themselves, so they stay at 60 even with Hyper120 on. The app tags them `60 MAX`.
+<!-- games:names60 -->PUBGM FLASH, Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. They limit themselves, so they stay at 60 even with Hyper120 on. The app tags them `60 MAX`.
 
 **Which games can go above 60?**
-<!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape and Fortnite<!-- /games:names120 -->, once you turn on the high frame rate in the game's settings. Many only show that option on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX<!-- /games:names90 --> top out at 90.
+<!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape, RoV / Arena of Valor, Blood Strike, Car Parking Multiplayer and Fortnite<!-- /games:names120 -->, once you turn on the high frame rate in the game's settings. Many only show that option on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX / India / VN<!-- /games:names90 --> top out at 90.
 
 **My game isn't on the list. How do I know?**
 Look in the game's graphics settings for a frame-rate option. If the highest choice is 60 (or there's none), the game is most likely capped at 60. Confirm with Game Turbo's FPS counter, then long-press the game in Hyper120 and tap **Report how it runs** so it can be added.
