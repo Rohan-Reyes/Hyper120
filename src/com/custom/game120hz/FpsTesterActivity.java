@@ -469,13 +469,15 @@ public class FpsTesterActivity extends Activity implements Choreographer.FrameCa
     }
 
     private void openReportIssue() {
+        if (!FpsApplier.isPowerKeeperInstalled(this)) {
+            Toast.makeText(this, getString(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             int expected = Math.min(testFps, maxHz);
-            String verdict = !FpsApplier.isPowerKeeperInstalled(this)
-                ? "PowerKeeper missing"
-                : (displayHz >= expected - 1 && measuredFps >= expected * 0.95f
-                    ? "Works (" + Math.round(measuredFps) + " FPS)"
-                    : "Clamped at " + Math.round(measuredFps) + " FPS");
+            String verdict = displayHz >= expected - 1 && measuredFps >= expected * 0.95f
+                ? "Works (" + Math.round(measuredFps) + " FPS)"
+                : "Clamped at " + Math.round(measuredFps) + " FPS";
             String title = "[Compatibility] " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") - " + verdict;
             String body = "### Device & Tester Output\n```\n" + buildReportText()
                 + "\n```\n\n"

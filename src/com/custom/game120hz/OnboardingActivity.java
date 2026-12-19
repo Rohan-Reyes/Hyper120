@@ -28,8 +28,6 @@ public class OnboardingActivity extends Activity {
     private boolean understood = false;
     /** Existing users see "you just updated, settings kept" instead of the welcome page. */
     private boolean updater;
-    /** Pre-checked choice, saved when the guide is finished. */
-    private boolean shareUsage;
     private LinearLayout body;
     private LinearLayout dots;
     private TextView nextBtn;
@@ -84,7 +82,6 @@ public class OnboardingActivity extends Activity {
         super.onCreate(savedInstanceState);
         UiHelper.setupDarkBars(this);
         updater = FpsApplier.isUpdateFromOlder(this);
-        shareUsage = FpsApplier.isUsageSharingEnabled(this);
         FaqData.init(this);
 
         LinearLayout root = new LinearLayout(this);
@@ -129,7 +126,7 @@ public class OnboardingActivity extends Activity {
 
         nextBtn = UiHelper.button(this, "", 0, true, v -> {
             if (page == 1 && !understood) return;
-            if (page < 2) {
+            if (page < 3) {
                 page++;
                 render();
             } else {
@@ -167,7 +164,7 @@ public class OnboardingActivity extends Activity {
 
     private void finishGuide() {
         FpsApplier.setOnboarded(this);
-        FpsApplier.setUsageSharingEnabled(this, shareUsage);
+        FpsApplier.setUsageSharingEnabled(this, true);
         finish();
     }
 
@@ -180,11 +177,12 @@ public class OnboardingActivity extends Activity {
         if (page == 0 && updater) pageWhatsNew();
         else if (page == 0) pageIntro();
         else if (page == 1) pageRequirements();
-        else pageKeepRunning();
+        else if (page == 2) pageKeepRunning();
+        else pageSupport();
 
         if (page == 0) addSetupFaq("safe", "compat", "adaptive");
         else if (page == 1) addSetupFaq("stuck60", "high", "heat");
-        else addSetupFaq("setup90", "stopped", "gameturbo");
+        else if (page == 2) addSetupFaq("setup90", "stopped", "gameturbo");
 
         if (renderedPage != page) {
             renderedPage = page;
@@ -197,7 +195,7 @@ public class OnboardingActivity extends Activity {
         body.animate().alpha(1f).translationX(0).setDuration(220).start();
 
         dots.removeAllViews();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             View d = new View(this);
             boolean on = i == page;
             d.setBackground(UiHelper.pillBg(this, on ? UiHelper.COL_PRIMARY : UiHelper.COL_OUTLINE, 0, 99));
@@ -352,24 +350,52 @@ public class OnboardingActivity extends Activity {
         LinearLayout usage = UiHelper.card(this);
         usage.setLayoutParams(UiHelper.matchWrap(this, 12));
         usage.setPadding(dp(12), dp(2), dp(12), dp(2));
-        android.widget.Switch usageSwitch = UiHelper.styledSwitch(this);
-        usageSwitch.setChecked(shareUsage);
-        usageSwitch.setOnCheckedChangeListener((button, on) -> shareUsage = on);
-        LinearLayout usageRow = UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
-            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), usageSwitch, null);
-        usageRow.setOnClickListener(v -> usageSwitch.toggle());
-        usage.addView(usageRow);
+        usage.addView(UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
+            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), null, null));
         body.addView(usage);
+    }
 
-        LinearLayout coffee = UiHelper.card(this);
-        coffee.setLayoutParams(UiHelper.matchWrap(this, 22));
-        coffee.setPadding(dp(12), dp(2), dp(12), dp(2));
-        coffee.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.07f),
-            UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.3f), 20));
-        coffee.addView(UiHelper.row(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG,
-            getString(R.string.about_coffee), null, null,
-            v -> UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL)));
-        body.addView(coffee);
+    private void pageSupport() {
+        FrameLayout badge = new FrameLayout(this);
+        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.16f),
+            UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 24));
+        badge.addView(UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 36),
+            new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.CENTER));
+        body.addView(badge, new LinearLayout.LayoutParams(dp(74), dp(74)));
+
+        TextView t = UiHelper.text(this, getString(R.string.ob4_title), 30, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        t.setLetterSpacing(-0.02f);
+        t.setPadding(0, dp(22), 0, dp(10));
+        body.addView(t);
+
+        subtitle(getString(R.string.ob4_body));
+
+        LinearLayout card = UiHelper.card(this);
+        card.setLayoutParams(UiHelper.matchWrap(this, 22));
+        card.setPadding(dp(18), dp(18), dp(18), dp(18));
+        card.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.08f),
+            UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.35f), 22));
+        TextView note = UiHelper.text(this, getString(R.string.ob4_hs_note), 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        note.setLineSpacing(dp(4), 1f);
+        card.addView(note);
+
+        TextView coffeeBtn = UiHelper.button(this, getString(R.string.about_coffee), R.drawable.ui_coffee, true, v -> {
+            v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
+            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+        });
+        coffeeBtn.setTextColor(0xFF1A1200);
+        coffeeBtn.setBackground(UiHelper.ripple(this,
+            UiHelper.gradientBg(this, 18, UiHelper.COL_COFFEE_BG, 0xFFFDE047), 18));
+        android.graphics.drawable.Drawable[] d = coffeeBtn.getCompoundDrawables();
+        if (d[0] != null) d[0].setTint(0xFF1A1200);
+        ((LinearLayout.LayoutParams) coffeeBtn.getLayoutParams()).topMargin = dp(18);
+        card.addView(coffeeBtn);
+        body.addView(card);
+
+        TextView free = UiHelper.text(this, getString(R.string.ob4_free_note), 13, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        free.setGravity(Gravity.CENTER);
+        free.setPadding(dp(8), dp(14), dp(8), 0);
+        body.addView(free, UiHelper.matchWrap(this, 0));
     }
 
     private void addSetupFaq(String... ids) {
@@ -501,7 +527,7 @@ public class OnboardingActivity extends Activity {
         nextBtn.setAlpha(needAck ? 0.4f : 1f);
         if (needAck) nextBtn.setText(getString(R.string.ob2_understand_first));
         else if (page == 2 && !screenReady()) nextBtn.setText(getString(R.string.ob3_continue_test));
-        else nextBtn.setText(getString(page < 2 ? R.string.ob_next : R.string.ob_done));
+        else nextBtn.setText(getString(page < 3 ? R.string.ob_next : R.string.ob_done));
     }
 
     private int dp(float v) {

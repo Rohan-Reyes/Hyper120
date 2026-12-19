@@ -91,7 +91,6 @@ public class MainActivity extends Activity {
     private LinearLayout listCard;
     private TextView emptyText;
     private Switch autoSwitch;
-    private Switch usageSwitch;
     private LinearLayout healthSlot;
     private TextView heroCaption;
     private int checkResultTarget;
@@ -146,6 +145,7 @@ public class MainActivity extends Activity {
         updateStatusChip(FpsApplier.isPowerKeeperInstalled(this));
         applyNow(false, "App started");
         syncServiceState(FpsApplier.isAutoEnabled(this));
+        FpsApplier.recordAppActiveDay(this);
         FpsApplier.pingActiveUser(this);
         loadInstalledAppsAsync();
         GameCaps.refreshAsync(this, this::rebindTags);
@@ -175,7 +175,6 @@ public class MainActivity extends Activity {
         super.onResume();
         updateHealth();
         if (hzNumber != null) updateSegments();
-        if (usageSwitch != null) usageSwitch.setChecked(FpsApplier.isUsageSharingEnabled(this));
         ensureOnboarded();
         checkForUpdate();
     }
@@ -190,14 +189,43 @@ public class MainActivity extends Activity {
 
     private void updateHealth() {
         healthSlot.removeAllViews();
-        if (FpsApplier.isSystemRefreshTooLow(this)) {
+        int sysRate = FpsApplier.getSystemRefreshSetting(this);
+        int panelMax = FpsApplier.getMaxSupportedFps(this);
+        if (!FpsApplier.isPowerKeeperInstalled(this)) {
+            LinearLayout card = (LinearLayout) healthCard(R.string.health_unsupported_title, R.string.health_unsupported_body, null);
+            LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+            actions.removeAllViews();
+            actions.addView(actionChip(getString(R.string.check_faq), UiHelper.COL_WARN, v -> openFaq()));
+            healthSlot.addView(card);
+        } else if (FpsApplier.isBatterySaverOn(this)) {
+            LinearLayout card = (LinearLayout) healthCard(R.string.health_saver_title, R.string.health_saver_body, null);
+            LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+            actions.removeAllViews();
+            actions.addView(actionChip(getString(R.string.health_open_battery), UiHelper.COL_WARN, v -> {
+                try {
+                    startActivity(new Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS));
+                } catch (Exception ignored) {
+                    UiHelper.openDisplaySettings(this);
+                }
+            }));
+            healthSlot.addView(card);
+        } else if (FpsApplier.isSystemRefreshTooLow(this)) {
             LinearLayout card = (LinearLayout) healthCard(R.string.health_refresh_title, R.string.health_refresh_body, null);
             LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
             actions.removeAllViews();
             actions.addView(actionChip(getString(R.string.health_open_display), UiHelper.COL_WARN,
                 v -> UiHelper.openDisplaySettings(this)));
             TextView title = (TextView) ((LinearLayout) card.getChildAt(0)).getChildAt(1);
-            title.setText(getString(R.string.health_refresh_title, FpsApplier.getSystemRefreshSetting(this)));
+            title.setText(getString(R.string.health_refresh_title, sysRate));
+            healthSlot.addView(card);
+        } else if (sysRate > 0 && sysRate < panelMax) {
+            LinearLayout card = (LinearLayout) healthCard(R.string.health_below_max_title, R.string.health_below_max_body, null);
+            LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+            actions.removeAllViews();
+            actions.addView(actionChip(getString(R.string.health_open_display), UiHelper.COL_WARN,
+                v -> UiHelper.openDisplaySettings(this)));
+            TextView title = (TextView) ((LinearLayout) card.getChildAt(0)).getChildAt(1);
+            title.setText(getString(R.string.health_below_max_title, sysRate, panelMax));
             healthSlot.addView(card);
         } else if (UpdateChecker.available(this) != null && !UpdateChecker.isSnoozed(this)) {
             healthSlot.addView(updateBanner(UpdateChecker.available(this)));
@@ -572,16 +600,6 @@ public class MainActivity extends Activity {
             }
         });
         card.addView(addRow);
-        card.addView(UiHelper.divider(this, 58));
-
-        usageSwitch = UiHelper.styledSwitch(this);
-        usageSwitch.setChecked(FpsApplier.isUsageSharingEnabled(this));
-        LinearLayout usageRow = UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
-            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), usageSwitch, null);
-        usageRow.setOnClickListener(v -> usageSwitch.toggle());
-        usageRow.setBackground(UiHelper.ripple(this, null, 14));
-        usageSwitch.setOnCheckedChangeListener((button, on) -> FpsApplier.setUsageSharingEnabled(this, on));
-        card.addView(usageRow);
         return card;
     }
 
@@ -1151,20 +1169,51 @@ public class MainActivity extends Activity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.addView(UiHelper.text(this, e.label, 18, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
         boolean selected = selectedPackages.contains(e.packageName);
+        boolean pkOk = FpsApplier.isPowerKeeperInstalled(this);
+        GameCaps.Info caps = GameCaps.get(e.packageName);
         TextView summary = UiHelper.text(this, gameRequestStatus(e), 14, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
         summary.setLineSpacing(dp(4), 1f);
         content.addView(summary, UiHelper.matchWrap(this, 12));
         FpsApplier.SentRequest sent = FpsApplier.lastRequest(e.packageName);
-        int guidance = !selected ? R.string.game_check_select_guide
-            : !FpsApplier.isPowerKeeperInstalled(this) ? R.string.pk_not_found_long
+        int guidance = !pkOk ? R.string.health_unsupported_body
+            : !selected ? R.string.game_check_select_guide
+            : (caps != null && caps.cap == GameCaps.MAX_60) ? R.string.game_check_capped60_guide
             : sent == null ? R.string.game_check_apply_guide : R.string.game_check_play_guide;
-        content.addView(UiHelper.text(this, getString(guidance), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR),
-            UiHelper.matchWrap(this, 10));
+        TextView guideText = UiHelper.text(this, getString(guidance), 13,
+            (!pkOk || (caps != null && caps.cap == GameCaps.MAX_60)) ? UiHelper.COL_WARN : UiHelper.COL_MUTED,
+            UiHelper.TF_REGULAR);
+        guideText.setLineSpacing(dp(3), 1f);
+        content.addView(guideText, UiHelper.matchWrap(this, 10));
+
+        // Pre-flight reminders for common false "Stuck at 60" causes
+        StringBuilder preflight = new StringBuilder();
+        if (pkOk) {
+            if (FpsApplier.isBatterySaverOn(this)) {
+                preflight.append("\u2022 ").append(getString(R.string.preflight_battery_saver)).append("\n");
+            }
+            int sysRate = FpsApplier.getSystemRefreshSetting(this);
+            int maxHz = FpsApplier.getMaxSupportedFps(this);
+            if (sysRate <= 0) {
+                preflight.append("\u2022 ").append(getString(R.string.preflight_refresh_unknown)).append("\n");
+            } else if (sysRate < maxHz) {
+                preflight.append("\u2022 ").append(getString(R.string.preflight_refresh_low, sysRate, maxHz)).append("\n");
+            }
+            preflight.append("\u2022 ").append(getString(R.string.preflight_gameturbo));
+            TextView preView = UiHelper.text(this, preflight.toString(), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+            preView.setLineSpacing(dp(3), 1f);
+            content.addView(preView, UiHelper.matchWrap(this, 10));
+        }
+
         android.app.Dialog dialog = UiHelper.sheet(this, content);
-        content.addView(UiHelper.button(this, getString(R.string.dlg_report), R.drawable.ui_flag, true, v -> {
-            dialog.dismiss();
-            showReportSheet(e);
-        }), UiHelper.matchWrap(this, 16));
+        if (pkOk) {
+            content.addView(UiHelper.button(this, getString(R.string.dlg_report), R.drawable.ui_flag, true, v -> {
+                dialog.dismiss();
+                showReportSheet(e);
+            }), UiHelper.matchWrap(this, 16));
+        } else {
+            TextView close = UiHelper.button(this, getString(R.string.dlg_close), 0, false, v -> dialog.dismiss());
+            content.addView(close, UiHelper.matchWrap(this, 16));
+        }
         dialog.show();
     }
 
@@ -1180,12 +1229,28 @@ public class MainActivity extends Activity {
     }
 
     private void showReportSheet(AppEntry e) {
+        if (!FpsApplier.isPowerKeeperInstalled(this)) {
+            Toast.makeText(this, getString(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
+            return;
+        }
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         final android.app.Dialog[] holder = new android.app.Dialog[1];
         TextView q = UiHelper.text(this, getString(R.string.report_q, e.label), 18, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-        q.setPadding(dp(2), 0, 0, dp(16));
+        q.setPadding(dp(2), 0, 0, dp(10));
         c.addView(q);
+        GameCaps.Info caps = GameCaps.get(e.packageName);
+        if (!selectedPackages.contains(e.packageName)) {
+            TextView warn = UiHelper.text(this, getString(R.string.report_warn_unselected),
+                12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
+            warn.setPadding(dp(2), 0, 0, dp(12));
+            c.addView(warn);
+        } else if (caps != null && caps.cap == GameCaps.MAX_60) {
+            TextView warn = UiHelper.text(this, getString(R.string.game_check_capped60_guide),
+                12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
+            warn.setPadding(dp(2), 0, 0, dp(12));
+            c.addView(warn);
+        }
         int[] labels = {R.string.report_yes, R.string.report_no, R.string.report_unsure};
         String[] results = {"Works above 60", "Stuck at 60", "Not sure"};
         int[] icons = {R.drawable.ui_check, R.drawable.ui_flag, R.drawable.ui_info};
@@ -1204,6 +1269,10 @@ public class MainActivity extends Activity {
 
     /** Opens a GitHub issue pre-filled with the game, the result and this phone's ROM details. */
     private void openGameReport(AppEntry e, String result) {
+        if (!FpsApplier.isPowerKeeperInstalled(this)) {
+            Toast.makeText(this, getString(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
+            return;
+        }
         String gameVer = "?";
         try {
             gameVer = getPackageManager().getPackageInfo(e.packageName, 0).versionName;
@@ -1452,12 +1521,76 @@ public class MainActivity extends Activity {
         if (!verified) {
             if (refreshLow) addCheckAction(R.string.health_open_display, v -> UiHelper.openDisplaySettings(this));
             else addCheckAction(R.string.check_report, v -> reportCheck(fps, displayHz, measured));
+        } else {
+            FpsApplier.recordVerifiedWorking(this);
+            if (FpsApplier.shouldShowCoffeePrompt(this)) {
+                ui.postDelayed(() -> {
+                    if (!isFinishing() && !isDestroyed()) showCoffeeSheet();
+                }, 1400L);
+            }
         }
         addCheckAction(R.string.check_game_help, v -> pickGameToCheck());
         checkResultTarget = fps;
         checkDisplayHz = displayHz;
         checkMeasuredFps = measured;
         checkBox.setVisibility(View.VISIBLE);
+    }
+
+    private void showCoffeeSheet() {
+        final android.app.Dialog[] holder = new android.app.Dialog[1];
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+
+        FrameLayout badge = new FrameLayout(this);
+        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.16f),
+            UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 18));
+        badge.addView(UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 28),
+            new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
+        c.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
+
+        TextView t = UiHelper.text(this, getString(R.string.coffee_prompt_title), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        t.setPadding(0, dp(16), 0, dp(8));
+        c.addView(t);
+
+        TextView b = UiHelper.text(this, getString(R.string.coffee_prompt_body), 14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        b.setLineSpacing(dp(4), 1f);
+        c.addView(b);
+
+        TextView support = UiHelper.button(this, getString(R.string.about_coffee), R.drawable.ui_coffee, true, v -> {
+            FpsApplier.dismissCoffeePrompt(this);
+            holder[0].dismiss();
+            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+        });
+        support.setTextColor(0xFF1A1200);
+        support.setBackground(UiHelper.ripple(this,
+            UiHelper.gradientBg(this, 18, UiHelper.COL_COFFEE_BG, 0xFFFDE047), 18));
+        android.graphics.drawable.Drawable[] d = support.getCompoundDrawables();
+        if (d[0] != null) d[0].setTint(0xFF1A1200);
+        ((LinearLayout.LayoutParams) support.getLayoutParams()).topMargin = dp(20);
+        c.addView(support);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setLayoutParams(UiHelper.matchWrap(this, 8));
+        TextView later = UiHelper.button(this, getString(R.string.upd_later), 0, false, v -> {
+            FpsApplier.snoozeCoffeePrompt(this);
+            holder[0].dismiss();
+        });
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        lp1.rightMargin = dp(5);
+        row.addView(later, lp1);
+
+        TextView never = UiHelper.button(this, getString(R.string.coffee_dont_ask), 0, false, v -> {
+            FpsApplier.dismissCoffeePrompt(this);
+            holder[0].dismiss();
+        });
+        never.setTextColor(UiHelper.COL_MUTED);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        lp2.leftMargin = dp(5);
+        row.addView(never, lp2);
+        c.addView(row);
+
+        holder[0] = UiHelper.sheet(this, c);
+        holder[0].show();
     }
 
     private void addCheckAction(int label, View.OnClickListener onClick) {

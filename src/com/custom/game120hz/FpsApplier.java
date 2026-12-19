@@ -38,6 +38,12 @@ public final class FpsApplier {
     private static final String KEY_SERVICE_BEAT = "service_heartbeat_ms";
     private static final String KEY_SERVICE_SENT = "service_last_sent_ms";
     private static final String KEY_ONBOARDED = "onboarded_v441_usage";
+    private static final String KEY_VERIFIED_COUNT = "coffee_verified_count";
+    private static final String KEY_ACTIVE_DAYS = "coffee_active_days";
+    private static final String KEY_LAST_ACTIVE_DAY = "coffee_last_active_day";
+    private static final String KEY_COFFEE_DISMISSED = "coffee_dismissed";
+    private static final String KEY_COFFEE_SNOOZE_UNTIL = "coffee_snooze_until";
+    private static final long COFFEE_SNOOZE_MS = 7L * 24L * 60L * 60L * 1000L;
     private static final String PING_URL = "https://hyper120.aten-systems.site/api/ping";
     private static final long PING_INTERVAL_MS = 12L * 60L * 60L * 1000L;
     private static final String ACTION_OVERRIDE = "com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE";
@@ -462,18 +468,28 @@ public final class FpsApplier {
             + " | Hyper120 v" + appVersion(ctx);
     }
 
+    /** True when Android Battery Saver / Power Save Mode is currently active. */
+    public static boolean isBatterySaverOn(Context ctx) {
+        try {
+            android.os.PowerManager pm = (android.os.PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isPowerSaveMode();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static boolean isUsageSharingEnabled(Context ctx) {
-        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SHARE_USAGE, true);
+        return true;
     }
 
     static void setUsageSharingEnabled(Context ctx, boolean enabled) {
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHARE_USAGE, enabled).apply();
-        if (enabled) pingActiveUser(ctx);
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHARE_USAGE, true).apply();
+        pingActiveUser(ctx);
     }
 
-    /** Sends a ping at most once per 12 hours, only after setup has shown the sharing choice. */
+    /** Sends an anonymous ping at most once per 12 hours after setup finishes. */
     public static void pingActiveUser(Context ctx) {
-        if (!isOnboarded(ctx) || !isUsageSharingEnabled(ctx)) return;
+        if (!isOnboarded(ctx)) return;
         Context app = ctx.getApplicationContext();
         new Thread(() -> {
             synchronized (PING_LOCK) {
@@ -483,7 +499,6 @@ public final class FpsApplier {
     }
 
     private static void sendUsagePing(Context ctx) {
-        if (!isUsageSharingEnabled(ctx)) return;
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         long now = System.currentTimeMillis();
         if (now - sp.getLong(KEY_LAST_PING, 0L) < PING_INTERVAL_MS) {
@@ -501,13 +516,51 @@ public final class FpsApplier {
             conn.setConnectTimeout(3000);
             conn.setReadTimeout(3000);
             conn.setRequestMethod("GET");
-            if (isUsageSharingEnabled(ctx) && conn.getResponseCode() == 200) {
+            if (conn.getResponseCode() == 200) {
                 sp.edit().putLong(KEY_LAST_PING, System.currentTimeMillis()).apply();
             }
         } catch (Exception ignored) {
         } finally {
             if (conn != null) conn.disconnect();
         }
+    }
+
+    /** Records a distinct calendar day the user actively opened Hyper120. */
+    public static void recordAppActiveDay(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        String last = sp.getString(KEY_LAST_ACTIVE_DAY, "");
+        if (!today.equals(last)) {
+            int days = sp.getInt(KEY_ACTIVE_DAYS, 0) + 1;
+            sp.edit().putString(KEY_LAST_ACTIVE_DAY, today).putInt(KEY_ACTIVE_DAYS, days).apply();
+        }
+    }
+
+    /** Records a passing Apply display verification test. */
+    public static void recordVerifiedWorking(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        sp.edit().putInt(KEY_VERIFIED_COUNT, sp.getInt(KEY_VERIFIED_COUNT, 0) + 1).apply();
+    }
+
+    /** True when the app is verified working and actively used, and the user hasn't dismissed/snoozed. */
+    public static boolean shouldShowCoffeePrompt(Context ctx) {
+        if (!isOnboarded(ctx) || !isPowerKeeperInstalled(ctx)) return false;
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (sp.getBoolean(KEY_COFFEE_DISMISSED, false)) return false;
+        if (System.currentTimeMillis() < sp.getLong(KEY_COFFEE_SNOOZE_UNTIL, 0L)) return false;
+        int verified = sp.getInt(KEY_VERIFIED_COUNT, 0);
+        int days = sp.getInt(KEY_ACTIVE_DAYS, 0);
+        return (verified >= 2 && days >= 2) || verified >= 3;
+    }
+
+    public static void snoozeCoffeePrompt(Context ctx) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putLong(KEY_COFFEE_SNOOZE_UNTIL, System.currentTimeMillis() + COFFEE_SNOOZE_MS).apply();
+    }
+
+    public static void dismissCoffeePrompt(Context ctx) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_COFFEE_DISMISSED, true).apply();
     }
 
     public static String appVersion(Context ctx) {
