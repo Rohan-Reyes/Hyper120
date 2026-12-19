@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "_format": "Answers: one line per paragraph. Lines starting with '1. ' are numbered steps, '- ' are bullets, **text** is bold. q/a keys: en (required), es, in. Edit, run tools/sync_games.py, deploy web/faq.json — apps pick it up within a day.",
   "items": [
     {
@@ -23,9 +23,9 @@
         "in": "Apakah aman?"
       },
       "a": {
-        "en": "Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does.\n- **Open source:** all the code is public on GitHub.\n- **No root,** and no system files are changed.\n- **No ads, no account.** Sharing a random install ID and the app version for the active-user count is on by default. Setup shows this choice before anything is sent, and you can turn it off anytime.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
-        "es": "Sí. Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo.\n- **Código abierto:** todo el código es público en GitHub.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** Compartir un ID aleatorio y la versión para contar usuarios activos está activado por defecto. La configuración muestra esta opción antes de enviar nada y puedes desactivarlo cuando quieras.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
-        "in": "Ya. Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo.\n- **Open source:** semua kodenya publik di GitHub.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Pengiriman ID instalasi acak dan versi aplikasi untuk menghitung pengguna aktif aktif secara bawaan. Setup menampilkan pilihan ini sebelum data dikirim, dan bisa dimatikan kapan saja.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site."
+        "en": "Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does.\n- **Open source:** all the code is public on GitHub.\n- **No root,** and no system files are changed.\n- **No ads, no account.** The app sends a random install ID and app version at most every 12 hours for the active-user count. This is always on.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
+        "es": "Sí. Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo.\n- **Código abierto:** todo el código es público en GitHub.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** La app envía un ID aleatorio y la versión cada 12 horas como máximo para contar usuarios activos. Siempre está activo.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
+        "in": "Ya. Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo.\n- **Open source:** semua kodenya publik di GitHub.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Aplikasi mengirim ID instalasi acak dan versi aplikasi maksimal tiap 12 jam untuk menghitung pengguna aktif. Fitur ini selalu aktif.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site."
       }
     },
     {
@@ -153,9 +153,9 @@
         "in": "Boleh tetap memasukkan game ke Game Turbo?"
       },
       "a": {
-        "en": "Yes. Keep games in Game Turbo if you use its controls or FPS overlay. Use **Check override** for Hyper120’s test rate and an in-game counter or Game Turbo to record gameplay FPS.",
-        "es": "Sí. Mantén los juegos en Game Turbo si usas sus controles o su contador. Usa **Comprobar** para la prueba de Hyper120 y el contador del juego o Game Turbo para medir los FPS al jugar.",
-        "in": "Boleh. Biarkan game di Game Turbo jika memakai kontrol atau penghitung FPS-nya. Gunakan **Periksa override** untuk tes Hyper120, lalu penghitung di game atau Game Turbo untuk mengukur FPS saat bermain."
+        "en": "Yes. Keep games in Game Turbo if you use its controls or FPS overlay, but set it to **Performance / Wild Boost** mode—**Balanced** mode can apply its own cap and drop 120 FPS down to 90 or 60.\nUse **Apply** / **Check this game** for Hyper120’s request and an in-game counter or Game Turbo to record gameplay FPS.",
+        "es": "Sí. Mantén los juegos en Game Turbo si usas sus controles o su contador, pero usa el modo **Rendimiento**—el modo **Equilibrado** puede limitar los FPS y bajar de 120 a 90 o 60.\nUsa **Aplicar** / **Comprobar este juego** para la solicitud de Hyper120 y el contador del juego o Game Turbo para medir los FPS al jugar.",
+        "in": "Boleh. Biarkan game di Game Turbo jika memakai kontrol atau penghitung FPS-nya, tapi pilih mode **Performa**—mode **Seimbang** bisa membatasi FPS dan menurunkan 120 ke 90 atau 60.\nGunakan **Terapkan** / **Periksa game ini** untuk permintaan Hyper120, lalu penghitung di game atau Game Turbo untuk mengukur FPS saat bermain."
       }
     },
     {

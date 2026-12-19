@@ -31,8 +31,8 @@ body:
   - type: textarea
     id: tester
     attributes:
-      label: Check override report (Hyper120 → Check override → Copy report)
-      placeholder: "Include the requested rate, display mode and measured test FPS."
+      label: Apply / Check this game report (Hyper120 → Apply → Check this game)
+      placeholder: "Include the requested rate, display mode, measured test FPS, and last request time."
   - type: textarea
     id: notes
     attributes:

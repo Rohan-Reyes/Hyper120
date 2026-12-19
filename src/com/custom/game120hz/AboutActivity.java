@@ -82,6 +82,9 @@ public class AboutActivity extends Activity {
         links.addView(UiHelper.row(this, R.drawable.ui_flag, UiHelper.COL_ERROR,
             getString(R.string.about_report), getString(R.string.about_report_sub), null,
             v -> UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new/choose")));
+        links.addView(UiHelper.divider(this, 58));
+        links.addView(UiHelper.row(this, R.drawable.ui_info, UiHelper.COL_PRIMARY,
+            getString(R.string.set_usage_title), getString(R.string.set_usage_sub), null, null));
         root.addView(links);
 
         // Setup
