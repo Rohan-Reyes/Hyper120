@@ -279,8 +279,11 @@
     <string name="ob4_body">This app is free, open-source, and has no ads.</string>
     <string name="ob4_hs_note">I developed Hyper120 during my free time, and I’m still in high school. If it helps your games run smoother, every donation really helps me keep improving it.</string>
     <string name="ob4_free_note">No payment needed — tap Get started to use Hyper120 for free.</string>
-    <string name="coffee_prompt_title">Enjoying Hyper120?</string>
-    <string name="coffee_prompt_body">Looks like 120Hz is working smoothly on your phone! I built Hyper120 during my free time and I’m still in high school, so every donation helps keep updates coming.</string>
+    <string name="ob4_wait">Get started (%ds)</string>
+    <string name="coffee_chip_1usd">Even $1 helps</string>
+    <string name="coffee_prompt_title">Keep Hyper120 alive?</string>
+    <string name="coffee_prompt_body">I built Hyper120 during my free time and I’m still in high school. It’s free with no ads — even a $1 coffee helps me keep fixing bugs and shipping updates.</string>
+    <string name="coffee_cta_1usd">Buy me a coffee ($1+)</string>
     <string name="coffee_dont_ask">Don’t ask</string>
     <string name="set_smart_apps_title">Smart-add apps</string>
     <string name="set_smart_apps_sub">Auto-enable general apps that benefit from 120Hz (browsers, social, video, music)</string>

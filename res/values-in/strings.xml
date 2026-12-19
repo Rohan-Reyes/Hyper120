@@ -271,8 +271,11 @@
     <string name="ob4_body">Aplikasi ini gratis, open-source, dan tanpa iklan.</string>
     <string name="ob4_hs_note">Saya mengembangkan Hyper120 di waktu luang dan saya masih SMA. Jika aplikasi ini membantu game kamu lebih lancar, setiap donasi sangat berarti untuk terus mengembangkannya.</string>
     <string name="ob4_free_note">Tidak perlu membayar — ketuk Mulai untuk memakai Hyper120 secara gratis.</string>
-    <string name="coffee_prompt_title">Suka dengan Hyper120?</string>
-    <string name="coffee_prompt_body">Sepertinya 120 Hz berjalan lancar di HP kamu! Saya membuat Hyper120 di waktu luang dan saya masih SMA, jadi setiap donasi membantu pembaruan terus berjalan.</string>
+    <string name="ob4_wait">Mulai (%ds)</string>
+    <string name="coffee_chip_1usd">$1 pun sangat berarti</string>
+    <string name="coffee_prompt_title">Bantu Hyper120 tetap jalan?</string>
+    <string name="coffee_prompt_body">Saya membuat Hyper120 di waktu luang dan saya masih SMA. Gratis tanpa iklan — bahkan kopi $1 membantu saya terus memperbaiki bug dan merilis pembaruan.</string>
+    <string name="coffee_cta_1usd">Traktir kopi ($1+)</string>
     <string name="coffee_dont_ask">Jangan tanya</string>
     <string name="set_smart_apps_title">Tambah aplikasi otomatis</string>
     <string name="set_smart_apps_sub">Aktifkan otomatis aplikasi umum yang cocok 120Hz (browser, sosial, video, musik)</string>

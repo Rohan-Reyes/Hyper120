@@ -676,7 +676,7 @@ public class MainActivity extends Activity {
         coffee.setBackground(UiHelper.ripple(this,
             UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.12f),
                 UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 16), 16));
-        coffee.setOnClickListener(v -> UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL));
+        coffee.setOnClickListener(v -> showCoffeeSheet());
 
         ImageView ic = UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 20);
         ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(10);
@@ -1593,23 +1593,29 @@ public class MainActivity extends Activity {
         final android.app.Dialog[] holder = new android.app.Dialog[1];
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
+        c.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.16f),
-            UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 18));
-        badge.addView(UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 28),
-            new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
-        c.addView(badge, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        SadCoffeeView art = new SadCoffeeView(this);
+        c.addView(art, new LinearLayout.LayoutParams(dp(140), dp(126)));
+
+        TextView pill = UiHelper.chip(this, getString(R.string.coffee_chip_1usd), UiHelper.COL_COFFEE_BG);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pp.topMargin = dp(2);
+        c.addView(pill, pp);
 
         TextView t = UiHelper.text(this, getString(R.string.coffee_prompt_title), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-        t.setPadding(0, dp(16), 0, dp(8));
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, dp(12), 0, dp(8));
         c.addView(t);
 
         TextView b = UiHelper.text(this, getString(R.string.coffee_prompt_body), 14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        b.setGravity(Gravity.CENTER);
         b.setLineSpacing(dp(4), 1f);
+        b.setPadding(dp(4), 0, dp(4), 0);
         c.addView(b);
 
-        TextView support = UiHelper.button(this, getString(R.string.about_coffee), R.drawable.ui_coffee, true, v -> {
+        TextView support = UiHelper.button(this, getString(R.string.coffee_cta_1usd), R.drawable.ui_coffee, true, v -> {
             FpsApplier.dismissCoffeePrompt(this);
             holder[0].dismiss();
             UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
@@ -1619,8 +1625,9 @@ public class MainActivity extends Activity {
             UiHelper.gradientBg(this, 18, UiHelper.COL_COFFEE_BG, 0xFFFDE047), 18));
         android.graphics.drawable.Drawable[] d = support.getCompoundDrawables();
         if (d[0] != null) d[0].setTint(0xFF1A1200);
-        ((LinearLayout.LayoutParams) support.getLayoutParams()).topMargin = dp(20);
-        c.addView(support);
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
+        sp.topMargin = dp(20);
+        c.addView(support, sp);
 
         LinearLayout row = new LinearLayout(this);
         row.setLayoutParams(UiHelper.matchWrap(this, 8));
@@ -1628,7 +1635,7 @@ public class MainActivity extends Activity {
             FpsApplier.snoozeCoffeePrompt(this);
             holder[0].dismiss();
         });
-        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(46), 1f);
         lp1.rightMargin = dp(5);
         row.addView(later, lp1);
 
@@ -1637,7 +1644,7 @@ public class MainActivity extends Activity {
             holder[0].dismiss();
         });
         never.setTextColor(UiHelper.COL_MUTED);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(48), 1f);
+        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(0, dp(46), 1f);
         lp2.leftMargin = dp(5);
         row.addView(never, lp2);
         c.addView(row);
