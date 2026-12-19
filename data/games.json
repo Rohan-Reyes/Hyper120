@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "updated": "2026-11-20",
+  "version": 8,
+  "updated": "2026-12-19",
   "games": [
     {
       "name": "Mobile Legends: Bang Bang",
@@ -423,14 +423,53 @@
       "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
     },
     {
-      "name": "Free Fire / Free Fire MAX",
+      "name": "Free Fire / Free Fire MAX / India / VN",
       "cap": 90,
       "packages": [
         "com.dts.freefireth",
-        "com.dts.freefiremax"
+        "com.dts.freefiremax",
+        "com.garena.game.ffi",
+        "com.garena.ffvn"
       ],
-      "short": "Up to 90 FPS where supported; mixed results on POCO F6 Indonesia",
-      "tip": "Use the highest in-game FPS setting and try a 90 Hz target. On the same POCO F6 Indonesia build, one tester reported both above 60 FPS and stuck at 60 FPS in different sessions."
+      "short": "Up to 90 FPS where supported; mixed results on some devices",
+      "tip": "Use the highest in-game FPS setting and set Game Turbo to Performance mode. Results vary by device/whitelist and graphics preset."
+    },
+    {
+      "name": "RoV / Arena of Valor",
+      "cap": 120,
+      "packages": [
+        "com.garena.game.kgth",
+        "com.garena.game.kgtw"
+      ],
+      "short": "22+ community working reports above 60 FPS",
+      "tip": "Turn on High Frame Rate in the game's graphics settings and use Game Turbo Performance mode."
+    },
+    {
+      "name": "Blood Strike",
+      "cap": 120,
+      "packages": [
+        "com.netease.newspike"
+      ],
+      "short": "10+ community working reports above 60 FPS",
+      "tip": "Select the highest frame-rate option in Blood Strike's graphics settings and keep Game Turbo on Performance mode."
+    },
+    {
+      "name": "Car Parking Multiplayer",
+      "cap": 120,
+      "packages": [
+        "com.olzhas.carparking.multyplayer"
+      ],
+      "short": "5+ community working reports above 60 FPS",
+      "tip": "Pick the highest FPS option in the game's settings."
+    },
+    {
+      "name": "PUBGM FLASH",
+      "cap": 60,
+      "packages": [
+        "com.tencent.igfit"
+      ],
+      "short": "Self-capped at ~50–60 FPS",
+      "tip": "PUBGM FLASH enforces its own ~50–60 FPS cap on Android, so Hyper120 cannot raise it above 60."
     },
     {
       "name": "Fortnite",
