@@ -128,6 +128,7 @@ public class MainActivity extends Activity {
         healthSlot.setOrientation(LinearLayout.VERTICAL);
         content.addView(healthSlot);
         content.addView(buildHero());
+        content.addView(buildCoffeeBanner());
         content.addView(buildSettings());
         content.addView(buildTools());
         content.addView(buildLog());
@@ -664,6 +665,31 @@ public class MainActivity extends Activity {
         t.addView(s);
         t.setOnClickListener(l);
         return t;
+    }
+
+    private View buildCoffeeBanner() {
+        LinearLayout coffee = new LinearLayout(this);
+        coffee.setOrientation(LinearLayout.HORIZONTAL);
+        coffee.setGravity(Gravity.CENTER_VERTICAL);
+        coffee.setLayoutParams(UiHelper.matchWrap(this, 10));
+        coffee.setPadding(dp(14), dp(10), dp(14), dp(10));
+        coffee.setBackground(UiHelper.ripple(this,
+            UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.12f),
+                UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 16), 16));
+        coffee.setOnClickListener(v -> UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL));
+
+        ImageView ic = UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 20);
+        ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(10);
+        coffee.addView(ic);
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(UiHelper.text(this, getString(R.string.about_coffee), 14, UiHelper.COL_COFFEE_BG, UiHelper.TF_BOLD));
+        col.addView(UiHelper.text(this, getString(R.string.about_coffee_sub), 11.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
+        coffee.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        coffee.addView(UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_COFFEE_BG, 16));
+        return coffee;
     }
 
     private View buildLog() {
