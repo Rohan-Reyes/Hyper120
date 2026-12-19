@@ -54,6 +54,7 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 |---|---|
 | **Per-app refresh rate** | Choose any rate your panel supports (detected from the display: 60, 90, 120, 144Hz). Only the apps you tick get it. |
 | **Auto-add games** | Installed games are ticked on first launch, and new ones are added the moment you install them. Untick a game and it stays unticked. |
+| **Smart-add apps** | Optional toggle to auto-enable general apps that benefit from 120Hz (browsers, social, messaging, video, music, maps, readers) while skipping core system utilities. Tagged `120HZ APP`. |
 | **Background override** | A small foreground service re-sends the override every 15 s while the screen is on and again after every reboot. |
 | **Check override** | Apply checks itself automatically. The full screen points the override at Hyper120 itself, asks for the matching display mode and counts real frames. Test 60, 90 and 120Hz one after another to see exactly where your ROM stops. |
 | **Game limit tags** | Known games are tagged `UP TO 120`, `90 MAX` or `60 MAX`, so you can tell when the game itself is the limit. The list updates itself daily from the website, no app update needed. |
@@ -103,9 +104,38 @@ Tap **Apply**. Hyper120 shows the requested rate, the active display mode and th
 
 | Status | Devices |
 |---|---|
-| ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16, China ROM: 60, 90 and 120Hz all confirmed |
-| ✅ **Reported working** | Xiaomi 17 (`pudding`), Global HyperOS 3 ([#1](https://github.com/Rohan-Reyes/Hyper120/issues/1), after setting the phone to 120Hz) · POCO X8 Pro (`klee`), EEA HyperOS 3, 121 FPS ([#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)) · HyperOS 4 (World of Tanks Blitz at 120 FPS) |
+| ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16 & 17, China ROM: 60, 90 and 120Hz all confirmed |
+| ✅ **Reported working** | Xiaomi 17 (`pudding`, [#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)), Xiaomi 15T Pro, Xiaomi 12T · POCO X8 Pro (`klee`, [#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)), POCO X7 Pro, POCO F7, POCO F6 Pro, POCO X6 Pro 5G, POCO X4 GT · Redmi Note 17 / 17 Pro 5G, Note 15, Note 14 / 14 Pro 5G, Note 10 Pro, Redmi 15 5G, 15C, 14C, 13C, 13x, 10 |
 | ✅ **Expected to work** | Any Xiaomi, Redmi or POCO phone with HyperOS or MIUI and a 90Hz+ screen, including the Xiaomi 15 / 14 / 13 / 12 series (incl. T and Ultra), Redmi K80 / K70 / K60 / K50 and Note 14 / 13 / 12 Pro & Turbo, POCO F / X / M series, and Xiaomi Pad 6 / 7 |
+
+<details>
+<summary><b>Community-reported working games & devices</b> (349 reports across 59 games via GitHub Issues)</summary>
+<br>
+
+| Game | Working Reports |
+|---|---|
+| Free Fire | 80 |
+| Free Fire MAX | 51 |
+| RoV | 22 |
+| Standoff 2 | 15 |
+| Fortnite | 11 |
+| Blood Strike | 10 |
+| Free Fire VN | 10 |
+| PUBG MOBILE | 10 |
+| eFootball™ | 10 |
+| Mobile Legends: Bang Bang | 9 |
+| Call of Duty: Mobile | 8 |
+| Wild Rift | 6 |
+| Car Parking | 5 |
+| EA SPORTS FC Mobile | 5 |
+| Minecraft | 4 |
+| Brawl Stars · Free Fire India · UFL · War Robots | 3 each |
+
+> *Note: Counts reflect user-submitted GitHub issue reports (`Works above 60 / 90 / 120 / 144`) on Xiaomi / Redmi / POCO devices. Individual FPS limits still apply per game and device (e.g. Roblox is capped at 60 FPS on the official Android client despite some user reports).*
+
+**Most-reported working devices:** POCO X7 Pro (Global: 28) · POCO X8 Pro (Global: 21) · POCO F6 Pro (EEA: 10) · POCO F7 (Global: 9) · Redmi 13C (Global: 9) · REDMI 15C (Global: 8) · Redmi Note 14 (Global: 7) · POCO X4 GT (Global: 6) · POCO X6 Pro 5G (EEA: 6) · REDMI Note 17 Pro 5G (Global: 6) · Redmi 14C (Global: 5) · REDMI Note 15 (Global: 5) · Redmi Note 14 Pro 5G (Global: 5) · Redmi 10 (Global: 5) · Xiaomi 12T (Global: 5).
+
+</details>
 
 If the tester says **works** but a game still runs at 60, the game itself is the limit (see the [game list](#game-list-which-games-can-actually-go-above-60)). If the tester says **Clamped**, tap **Report** so we can look into your ROM.
 
@@ -235,7 +265,7 @@ fpsconfig mPrivGames={com.mobile.legends=120, com.garena.game.codm=120, com.moja
 ```
 </details>
 
-**Privacy:** no account, no ads, no analytics SDKs. **Share anonymous usage** is on by default and shown during setup, before anything is sent. While on, the app sends a random install ID and app version at most once every 12 hours to `hyper120.aten-systems.site/api/ping` for the active-user count. You can turn it off during setup or on the home screen.
+**Privacy:** no account, no ads, no analytics SDKs. **Anonymous usage** is always on (disclosed during setup and in **About**): the app sends a random install ID and app version at most once every 12 hours to `hyper120.aten-systems.site/api/ping` for the active-user count.
 
 ## Build from source
 
