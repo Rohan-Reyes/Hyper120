@@ -1,24 +1,21 @@
 {
-  "version": "4.5",
+  "version": "4.6",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Pre-flight checks for Battery Saver, refresh setting, Game Turbo & 60 MAX games",
-      "Unsupported device warning when Xiaomi PowerKeeper is missing",
-      "Anonymous usage is always on (moved from home screen to About)",
-      "New Support Hyper120 page in setup"
+      "New Smart-add apps toggle: auto-enable general apps that benefit from 120Hz (browsers, social, video, music)",
+      "120HZ APP tag in the app list for qualifying non-game apps",
+      "Newly installed qualifying apps are auto-added when enabled; unchecking keeps them ignored"
     ],
     "es": [
-      "Comprobaciones previas para Ahorro de batería, frecuencia, Game Turbo y juegos 60 MAX",
-      "Aviso de dispositivo no compatible cuando falta PowerKeeper de Xiaomi",
-      "El uso anónimo siempre está activo (movido de inicio a Acerca de)",
-      "Nueva página para apoyar a Hyper120 en la configuración"
+      "Nuevo interruptor Añadir apps inteligentes: activa apps generales que aprovechan 120Hz (navegadores, redes, vídeo, música)",
+      "Etiqueta APP 120HZ en la lista para apps compatibles que no son juegos",
+      "Las apps nuevas compatibles se añaden automáticamente si está activo; desmarcarlas las mantiene ignoradas"
     ],
     "in": [
-      "Pemeriksaan awal untuk Penghemat baterai, refresh rate, Game Turbo & game 60 MAX",
-      "Peringatan perangkat tidak didukung jika PowerKeeper Xiaomi tidak ada",
-      "Penggunaan anonim selalu aktif (dipindah dari beranda ke Tentang)",
-      "Halaman dukungan Hyper120 baru di panduan setup"
+      "Tombol baru Tambah aplikasi otomatis: aktifkan aplikasi umum yang cocok 120Hz (browser, sosial, video, musik)",
+      "Label APL 120HZ di daftar untuk aplikasi non-game yang memenuhi syarat",
+      "Aplikasi baru yang memenuhi syarat ditambahkan otomatis saat aktif; menghapus centang akan mengabaikannya"
     ]
   }
 }

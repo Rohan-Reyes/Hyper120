@@ -274,4 +274,8 @@
     <string name="coffee_prompt_title">Suka dengan Hyper120?</string>
     <string name="coffee_prompt_body">Sepertinya 120 Hz berjalan lancar di HP kamu! Saya membuat Hyper120 di waktu luang dan saya masih SMA, jadi setiap donasi membantu pembaruan terus berjalan.</string>
     <string name="coffee_dont_ask">Jangan tanya</string>
+    <string name="set_smart_apps_title">Tambah aplikasi otomatis</string>
+    <string name="set_smart_apps_sub">Aktifkan otomatis aplikasi umum yang cocok 120Hz (browser, sosial, video, musik)</string>
+    <string name="smart_apps_added">Menambahkan %d aplikasi yang mendukung 120Hz</string>
+    <string name="tag_smart_app">APL 120HZ</string>
 </resources>

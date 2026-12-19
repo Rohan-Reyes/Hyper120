@@ -28,6 +28,7 @@ public final class FpsApplier {
     private static final String KEY_IGNORED = "ignored_games";
     private static final String KEY_AUTO_ENABLED = "auto_enabled";
     private static final String KEY_AUTO_ADD_GAMES = "auto_add_games";
+    private static final String KEY_AUTO_ADD_APPS = "auto_add_apps";
     private static final String KEY_TARGET_FPS = "target_fps";
     private static final String KEY_SHARE_USAGE = "share_usage";
     private static final Object PING_LOCK = new Object();
@@ -116,6 +117,69 @@ public final class FpsApplier {
             .edit()
             .putBoolean(KEY_AUTO_ADD_GAMES, enabled)
             .apply();
+    }
+
+    public static boolean isAutoAddAppsEnabled(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean(KEY_AUTO_ADD_APPS, false);
+    }
+
+    public static void setAutoAddAppsEnabled(Context ctx, boolean enabled) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_AUTO_ADD_APPS, enabled)
+            .apply();
+    }
+
+    private static final Set<String> EXCLUDED_SMART_PKGS = new java.util.HashSet<>(Arrays.asList(
+        POWERKEEPER_PKG,
+        "com.miui.securitycenter",
+        "com.miui.securityadd",
+        "com.miui.home",
+        "com.android.settings",
+        "com.android.systemui",
+        "com.android.phone",
+        "com.android.contacts",
+        "com.android.mms",
+        "com.android.camera",
+        "com.android.calculator2",
+        "com.android.deskclock",
+        "com.android.calendar",
+        "com.google.android.gms"
+    ));
+
+    private static final String[] SMART_APP_KEYWORDS = {
+        "chrome", "brave", "firefox", "mozilla", "opera", "emmx", "vivaldi", "duckduckgo",
+        "mark.via", "spotify", "youtube", "musically", "trill", "tiktok", "instagram",
+        "twitter", "reddit", "discord", "telegram", "whatsapp", "facebook", "orca",
+        "snapchat", "threads", "pinterest", "netflix", "twitch", "bilibili", "bstar",
+        "maps", "waze", "kindle", "tachiyomi", "mihon"
+    };
+
+    /**
+     * Heuristic for general (non-game) apps that benefit from 120Hz scrolling/playback
+     * when the system otherwise clamps them to 60Hz. Excludes games and core system utilities.
+     */
+    public static boolean isSmartAppCandidate(ApplicationInfo ai) {
+        if (ai == null || ai.packageName == null || isGameApp(ai)) return false;
+        String pkg = ai.packageName;
+        if (EXCLUDED_SMART_PKGS.contains(pkg)) return false;
+        if (pkg.startsWith("com.android.") || pkg.startsWith("com.miui.power") || pkg.startsWith("com.miui.security")) {
+            return false;
+        }
+        int cat = ai.category;
+        if (cat == ApplicationInfo.CATEGORY_SOCIAL
+            || cat == ApplicationInfo.CATEGORY_VIDEO
+            || cat == ApplicationInfo.CATEGORY_NEWS
+            || cat == ApplicationInfo.CATEGORY_IMAGE
+            || cat == ApplicationInfo.CATEGORY_AUDIO) {
+            return true;
+        }
+        String lower = pkg.toLowerCase(java.util.Locale.ROOT);
+        for (String kw : SMART_APP_KEYWORDS) {
+            if (lower.contains(kw)) return true;
+        }
+        return false;
     }
 
     public static int[] detectSupportedFps(Context ctx) {
@@ -230,10 +294,12 @@ public final class FpsApplier {
             || ((ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0);
     }
 
-    /** Auto-adds all installed games (unless manually unchecked by user) when enabled. */
+    /** Auto-adds installed games and (when enabled) qualifying general apps unless manually unchecked. */
     public static Set<String> syncInstalledGames(Context ctx) {
         Set<String> pkgs = loadPackages(ctx);
-        if (!isAutoAddGamesEnabled(ctx)) {
+        boolean addGames = isAutoAddGamesEnabled(ctx);
+        boolean addApps = isAutoAddAppsEnabled(ctx);
+        if (!addGames && !addApps) {
             return pkgs;
         }
         Set<String> ignored = loadIgnoredPackages(ctx);
@@ -244,16 +310,27 @@ public final class FpsApplier {
         for (ApplicationInfo ai : apps) {
             if (selfPkg.equals(ai.packageName)) continue;
             if (pm.getLaunchIntentForPackage(ai.packageName) == null) continue;
-            if (isGameApp(ai) && !ignored.contains(ai.packageName)) {
-                if (pkgs.add(ai.packageName)) {
-                    changed = true;
-                }
+            if (ignored.contains(ai.packageName)) continue;
+            boolean qualify = (addGames && isGameApp(ai)) || (addApps && isSmartAppCandidate(ai));
+            if (qualify && pkgs.add(ai.packageName)) {
+                changed = true;
             }
         }
         if (changed) {
             savePackages(ctx, pkgs);
         }
         return pkgs;
+    }
+
+    /** Adds qualifying general apps now and returns how many new apps were added. */
+    public static int syncSmartAppsCount(Context ctx) {
+        Set<String> before = loadPackages(ctx);
+        Set<String> after = syncInstalledGames(ctx);
+        int added = 0;
+        for (String p : after) {
+            if (!before.contains(p)) added++;
+        }
+        return added;
     }
 
     public static final class ApplyResult {

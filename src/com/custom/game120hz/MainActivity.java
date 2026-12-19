@@ -56,16 +56,18 @@ public class MainActivity extends Activity {
         final String packageName;
         final Drawable icon;
         final boolean isGame;
+        final boolean isSmartApp;
         View row;
         FrameLayout check;
         ImageView settings;
         TextView sub;
 
-        AppEntry(String label, String packageName, Drawable icon, boolean isGame) {
+        AppEntry(String label, String packageName, Drawable icon, boolean isGame, boolean isSmartApp) {
             this.label = label;
             this.packageName = packageName;
             this.icon = icon;
             this.isGame = isGame;
+            this.isSmartApp = isSmartApp;
         }
     }
 
@@ -600,6 +602,27 @@ public class MainActivity extends Activity {
             }
         });
         card.addView(addRow);
+        card.addView(UiHelper.divider(this, 58));
+
+        Switch smartSwitch = UiHelper.styledSwitch(this);
+        smartSwitch.setChecked(FpsApplier.isAutoAddAppsEnabled(this));
+        LinearLayout smartRow = UiHelper.row(this, R.drawable.ui_refresh, UiHelper.COL_PRIMARY,
+            getString(R.string.set_smart_apps_title), getString(R.string.set_smart_apps_sub), smartSwitch, null);
+        smartRow.setOnClickListener(v -> smartSwitch.toggle());
+        smartRow.setBackground(UiHelper.ripple(this, null, 14));
+        smartSwitch.setOnCheckedChangeListener((b, on) -> {
+            FpsApplier.setAutoAddAppsEnabled(this, on);
+            if (on) {
+                int added = FpsApplier.syncSmartAppsCount(this);
+                selectedPackages = FpsApplier.loadPackages(this);
+                applyNow(false, "Smart-add apps on (+" + added + ")");
+                loadInstalledAppsAsync();
+                Toast.makeText(this, getString(R.string.smart_apps_added, added), Toast.LENGTH_SHORT).show();
+            } else {
+                appendLog("Smart-add apps off");
+            }
+        });
+        card.addView(smartRow);
         return card;
     }
 
@@ -887,9 +910,10 @@ public class MainActivity extends Activity {
                     if (entry.activityInfo == null) continue;
                     ApplicationInfo ai = entry.activityInfo.applicationInfo;
                     if (ai == null || getPackageName().equals(ai.packageName) || !seen.add(ai.packageName)) continue;
+                    boolean game = FpsApplier.isGameApp(ai) || GameCaps.get(ai.packageName) != null;
+                    boolean smart = !game && FpsApplier.isSmartAppCandidate(ai);
                     list.add(new AppEntry(pm.getApplicationLabel(ai).toString(), ai.packageName,
-                        smallIcon(pm.getApplicationIcon(ai)),
-                        FpsApplier.isGameApp(ai) || GameCaps.get(ai.packageName) != null));
+                        smallIcon(pm.getApplicationIcon(ai)), game, smart));
                 }
             } catch (RuntimeException ex) {
                 android.util.Log.w("Hyper120", "Could not load installed apps", ex);
@@ -1034,6 +1058,9 @@ public class MainActivity extends Activity {
             }
         } else if (e.isGame) {
             tag = getString(R.string.tag_game);
+        } else if (e.isSmartApp) {
+            tag = getString(R.string.tag_smart_app);
+            tagColor = UiHelper.COL_PRIMARY;
         }
         if (tag != null) {
             sb.append(tag);
