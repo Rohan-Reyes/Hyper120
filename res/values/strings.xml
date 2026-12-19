@@ -282,4 +282,8 @@
     <string name="coffee_prompt_title">Enjoying Hyper120?</string>
     <string name="coffee_prompt_body">Looks like 120Hz is working smoothly on your phone! I built Hyper120 during my free time and I’m still in high school, so every donation helps keep updates coming.</string>
     <string name="coffee_dont_ask">Don’t ask</string>
+    <string name="set_smart_apps_title">Smart-add apps</string>
+    <string name="set_smart_apps_sub">Auto-enable general apps that benefit from 120Hz (browsers, social, video, music)</string>
+    <string name="smart_apps_added">Added %d apps that support 120Hz</string>
+    <string name="tag_smart_app">120HZ APP</string>
 </resources>
