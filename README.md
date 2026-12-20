@@ -10,6 +10,8 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
 [![HyperOS / MIUI](https://img.shields.io/badge/HyperOS%20%2F%20MIUI-Xiaomi%20%C2%B7%20Redmi%20%C2%B7%20POCO-FF6900?logo=xiaomi&logoColor=white)](#does-it-work-on-my-phone)
 [![No root](https://img.shields.io/badge/root-not%20needed-2DD4BF)](#how-it-works)
+[![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-414141?logo=googleplay&logoColor=white)](#install)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
 
 [**Download the APK**](https://github.com/Rohan-Reyes/Hyper120/releases/latest) · [Website](https://hyper120.aten-systems.site) · [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) · [Report your device](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
 
@@ -69,6 +71,8 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 | **Updates** | **About → Check for updates** looks at GitHub Releases. Obtainium works too. |
 
 ## Install
+
+> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). The open-source GitHub APK will stay free. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
 
 1. Download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) on your phone, or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) for automatic updates.
 2. Open it and allow installs from unknown sources if asked.
@@ -306,6 +310,6 @@ assets/     In-game screenshots
 
 ## Support
 
-Hyper120 is free and open source. If it made your games smoother, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes) ☕. Bug reports and device results are just as welcome: [open an issue](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose).
+Hyper120 is free and open source ([GPL-3.0](LICENSE)). A **Google Play Store** release is coming soon for one-tap installs and updates (the GitHub APK stays free). If it made your games smoother — or you want to help cover the $25 Play Developer fee — you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes) ☕. Bug reports and device results are just as welcome: [open an issue](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose).
 
 <sub>Made by Rohan Reyes · [ATEN Systems](https://aten-systems.site). Not affiliated with Xiaomi.</sub>
