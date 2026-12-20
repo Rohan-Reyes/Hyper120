@@ -1,0 +1,5 @@
+- Smart-add apps (opt-in): unlock 120Hz for everyday apps (YouTube, Discord, Spotify, Reddit, browsers & more)
+- Self-verifying Apply: measures real frames right after Apply
+- Clear diagnostics when stuck at 60 (Battery Saver, display setting, Game Turbo mode, missing PowerKeeper)
+- Expanded OTA game list (64 games tagged UP TO 120 / 90 MAX / 60 MAX)
+- Built-in setup guide, FAQ and update checker
