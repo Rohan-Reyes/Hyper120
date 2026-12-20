@@ -1,0 +1,24 @@
+Hyper120 lifts HyperOS and MIUI's 60Hz cap for selected games and apps on Xiaomi, Redmi and POCO devices — with no root, no Shizuku, and no PC required.
+
+Instead of disabling PowerKeeper (which hurts standby battery life), Hyper120 sends the same per-game refresh-rate override broadcast that Xiaomi's own Joyose service uses:
+com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE -> com.miui.powerkeeper
+
+PowerKeeper and adaptive refresh (is_smart_fps=1) remain enabled for everything else.
+
+Features:
+- Per-app refresh rate: detects supported panel modes (60 / 90 / 120 / 144Hz).
+- Auto-add games: detects installed games automatically on launch and install.
+- Smart-add apps (opt-in): unlock 120Hz in browsers, social, messaging, video, music and reader apps.
+- Self-verifying Apply & Check override: tests display mode and measures real frames inside the app.
+- Diagnostics: warns about Battery Saver, display refresh settings, Game Turbo Balanced mode, or missing PowerKeeper.
+- OTA game-limit tags: 64 games tagged UP TO 120, 90 MAX or 60 MAX (updated daily from hyper120.aten-systems.site).
+- Quick Settings tile, home-screen widget, per-game rate override, activity log and built-in FAQ.
+- Languages: English, Español, Bahasa Indonesia.
+
+Notes:
+- Only works on Xiaomi, Redmi and POCO devices with HyperOS or MIUI (PowerKeeper).
+- Cannot bypass a game's own internal 60 FPS cap (e.g. Roblox, Genshin Impact, Honkai: Star Rail).
+- On HyperOS, enable Autostart and set Battery saver -> No restrictions for Hyper120.
+
+Privacy disclosure:
+No account, no ads, no third-party analytics SDKs. Sends an anonymous ping (random install ID + app version only) at most once every 12 hours to hyper120.aten-systems.site/api/ping to count active installs. Also fetches games.json, faq.json and version.json daily.
