@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy policy · Hyper120</title>
+  <meta name="description" content="What Hyper120 sends, what it never collects, and how purchases and supporter codes work." />
+  <meta name="theme-color" content="#080B12" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #080B12; color: #E2E8F0; font: 16px/1.65 Manrope, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 22px 80px; }
+    a { color: #38BDF8; }
+    h1 { font-size: 34px; line-height: 1.15; margin: 0 0 6px; color: #F8FAFC; }
+    h2 { font-size: 20px; margin: 36px 0 8px; color: #F8FAFC; }
+    .muted { color: #8B97AC; }
+    .card { background: #11161F; border: 1px solid #222A3A; border-radius: 18px; padding: 18px 20px; margin: 14px 0; }
+    code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 14px; background: #181E2A; padding: 1px 6px; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #1A202C; vertical-align: top; }
+    th { color: #8B97AC; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="/">← Hyper120</a></p>
+  <h1>Privacy policy</h1>
+  <p class="muted">Last updated: 20 December 2026 · applies to Hyper120 4.7 and later (Google Play and GitHub builds)</p>
+
+  <div class="card">
+    <strong>Short version:</strong> Hyper120 sends one anonymous ping (a random install ID and the app version) at most every 12 hours so we can count active users. It has no ads, no analytics SDKs, no accounts, and it never reads your other apps' content, your location, contacts, files or messages.
+  </div>
+
+  <h2>1. The anonymous usage ping</h2>
+  <p>While Hyper120 runs it sends, at most once every 12 hours, an HTTPS request to <code>https://hyper120.aten-systems.site/api/ping</code> containing:</p>
+  <table>
+    <tr><th>Field</th><th>Example</th><th>Why</th></tr>
+    <tr><td>Random install ID</td><td><code>3f2c…-…-…</code> (UUID)</td><td>Counts each install once. It is generated on your phone, is not tied to your Google account, phone number, IMEI or advertising ID, and is replaced if you reinstall.</td></tr>
+    <tr><td>App version</td><td><code>4.7</code></td><td>Shows how many people have updated.</td></tr>
+  </table>
+  <p>Like any web request, your IP address and the app's user agent reach our server and appear in its standard access logs. We use them only to keep the service running and to filter out abuse, never to identify you, and we don't sell or share them. The ping is shown on the setup screen before it is sent, and described in <em>About → Anonymous usage</em>. Since version 4.6 it cannot be switched off; uninstalling the app stops it.</p>
+
+  <h2>2. Other network requests</h2>
+  <ul>
+    <li><strong>Game list and FAQ:</strong> the app downloads <code>games.json</code> and <code>faq.json</code> from this website about once a day. Nothing about you is sent.</li>
+    <li><strong>Update check (GitHub build only):</strong> the GitHub build asks this website and the GitHub API whether a newer version exists. The Google Play build doesn't; Google Play updates it.</li>
+    <li><strong>Links you tap</strong> (GitHub issues, Buy Me a Coffee, Google Play) open in your browser or the Play Store under their own privacy policies. Issue reports are pre-filled with device details (model, Android/HyperOS version, refresh rates) <em>only</em> so you can review them before you post anything.</li>
+  </ul>
+
+  <h2>3. What stays on your phone</h2>
+  <p>Your selected apps, per-game rates, profiles, theme, overlay settings, purchase status and supporter code are stored only on your phone. Hyper120 lists installed launchable apps so you can pick games; that list never leaves the device. Backups you export are files you choose a location for; we never receive them.</p>
+
+  <h2>4. Purchases (Google Play build)</h2>
+  <p>Gold, Support Creator and Diamond are sold through Google Play Billing. Google processes the payment; we never see your card or payment details. The app only receives from Google Play which products are active on your account, and caches that on your phone so perks work offline. Subscriptions are managed and cancelled in Google Play.</p>
+
+  <h2>5. Supporter codes</h2>
+  <p>Supporter codes are signed offline by the developer and checked on your phone. Redeeming one sends nothing anywhere. A code may contain the first name or nickname the developer issued it to.</p>
+
+  <h2>5b. Diamond supporter wall (optional)</h2>
+  <p>Diamond supporters can choose to add a name or nickname to the public supporter wall. If you do, the app sends the name together with proof of Diamond (your supporter code, or the Google Play purchase receipt for the Diamond product) to <code>https://hyper120.aten-systems.site/api/supporter</code>. The name is then shown publicly on every setup screen and on this website. We keep the name and a one-way fingerprint of the proof so you can change it later. Ask us on GitHub to remove it at any time.</p>
+
+  <h2>6. Performance overlay</h2>
+  <p>If you turn it on, the overlay reads the display's refresh rate, battery temperature and level, and memory use, and shows them on screen. These readings are never stored or sent.</p>
+
+  <h2>7. Permissions</h2>
+  <table>
+    <tr><td>Internet</td><td>The ping, game list, FAQ and (GitHub build) update check.</td></tr>
+    <tr><td>Foreground service, notifications, run at startup</td><td>Keeps the 120 Hz override and the optional overlay running.</td></tr>
+    <tr><td>Display over other apps (optional)</td><td>Only for the performance overlay, when you turn it on.</td></tr>
+    <tr><td>Google Play Billing (Play build)</td><td>Optional supporter purchases.</td></tr>
+  </table>
+
+  <h2>8. Children</h2>
+  <p>Hyper120 isn't directed at children under 13 and doesn't knowingly collect personal information from anyone.</p>
+
+  <h2>9. Contact and deletion</h2>
+  <p>Questions or deletion requests: open an issue at <a href="https://github.com/Rohan-Reyes/Hyper120/issues">github.com/Rohan-Reyes/Hyper120/issues</a>. The install ID isn't linked to your name or account, so we can't look you up by who you are. Uninstalling Hyper120 deletes the ID from your phone and stops the ping; a reinstall creates a new, unrelated ID.</p>
+
+  <p class="muted">Hyper120 is made by Rohan Reyes (ATEN Systems). Source code: <a href="https://github.com/Rohan-Reyes/Hyper120">GitHub</a>.</p>
+</main>
+</body>
+</html>

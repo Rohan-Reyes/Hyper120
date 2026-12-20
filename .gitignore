@@ -4,3 +4,7 @@ build/
 *.class
 *.dex
 CONTEXT.md
+.gradle/
+local.properties
+.kotlin/
+tools/deps/
