@@ -1,0 +1,1371 @@
+[
+ {
+  "section": "gaming",
+  "key": "appinfo",
+  "title": {
+   "en": "Hyper120 app info",
+   "es": "Info de Hyper120",
+   "in": "Info aplikasi Hyper120"
+  },
+  "desc": {
+   "en": "Autostart and Battery saver → No restrictions",
+   "es": "Inicio automático y Ahorro → Sin restricciones",
+   "in": "Mulai otomatis dan Penghemat → Tanpa batasan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.APPLICATION_DETAILS_SETTINGS",
+    "self": true
+   }
+  ],
+  "icon": "settings",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "battopt",
+  "title": {
+   "en": "Battery optimization list",
+   "es": "Lista de optimización de batería",
+   "in": "Daftar optimasi baterai"
+  },
+  "desc": {
+   "en": "AOSP Doze whitelist, skips the HyperOS battery menu",
+   "es": "Lista blanca Doze de AOSP",
+   "in": "Daftar putih Doze AOSP"
+  },
+  "targets": [
+   {
+    "action": "android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS"
+   }
+  ],
+  "icon": "battery",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "autostart",
+  "title": {
+   "en": "Autostart manager",
+   "es": "Gestor de inicio automático",
+   "in": "Pengelola mulai otomatis"
+  },
+  "desc": {
+   "en": "Turn Autostart on for Hyper120 and background apps",
+   "es": "Activa el inicio automático de Hyper120",
+   "in": "Aktifkan mulai otomatis Hyper120"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.permcenter.autostart.AutoStartManagementActivity"
+   }
+  ],
+  "icon": "zap",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "pkhidden",
+  "title": {
+   "en": "Battery saver per app (PowerKeeper)",
+   "es": "Ahorro por app (PowerKeeper)",
+   "in": "Penghemat per aplikasi (PowerKeeper)"
+  },
+  "desc": {
+   "en": "Set No restrictions per app without App info",
+   "es": "Sin restricciones por app",
+   "in": "Tanpa batasan per aplikasi"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.powerkeeper",
+    "cls": "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"
+   },
+   {
+    "pkg": "com.miui.powerkeeper",
+    "cls": "com.miui.powerkeeper.ui.HiddenAppsContainerManagementActivity"
+   }
+  ],
+  "icon": "battery",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "gameturbo",
+  "title": {
+   "en": "Game Turbo",
+   "es": "Game Turbo",
+   "in": "Game Turbo"
+  },
+  "desc": {
+   "en": "Balanced → Performance, GPU settings, its own FPS overlay",
+   "es": "Equilibrado → Rendimiento, ajustes de GPU",
+   "in": "Seimbang → Performa, pengaturan GPU"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.gamebooster.ui.GameBoosterMainActivity"
+   },
+   {
+    "action": "com.miui.gamebooster.action.ACCESS_MAINACTIVITY"
+   },
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.securityscan.MainActivity"
+   }
+  ],
+  "icon": "gamepad",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "refresh",
+  "title": {
+   "en": "Refresh rate",
+   "es": "Frecuencia de actualización",
+   "in": "Kecepatan refresh"
+  },
+  "desc": {
+   "en": "HyperOS screen refresh page (set 120/144 Hz here)",
+   "es": "Página de Hz de HyperOS (pon 120/144 Hz)",
+   "in": "Halaman refresh HyperOS (atur 120/144 Hz)"
+  },
+  "targets": [
+   {
+    "action": "miui.intent.action.SCREEN_REFRESH"
+   },
+   {
+    "pkg": "com.xiaomi.misettings",
+    "cls": "com.xiaomi.misettings.display.RefreshRate.RefreshRateActivity"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenFpsActivity"
+   },
+   {
+    "action": "android.settings.DISPLAY_SETTINGS"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "dev",
+  "title": {
+   "en": "Developer options",
+   "es": "Opciones de desarrollador",
+   "in": "Opsi pengembang"
+  },
+  "desc": {
+   "en": "Wireless debugging (for Shizuku), Show refresh rate",
+   "es": "Depuración inalámbrica (para Shizuku)",
+   "in": "Debug nirkabel (untuk Shizuku)"
+  },
+  "targets": [
+   {
+    "action": "android.settings.APPLICATION_DEVELOPMENT_SETTINGS"
+   }
+  ],
+  "icon": "code",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "running",
+  "title": {
+   "en": "Running services",
+   "es": "Servicios en ejecución",
+   "in": "Layanan berjalan"
+  },
+  "desc": {
+   "en": "Live RAM per process (hidden on HyperOS)",
+   "es": "RAM en vivo por proceso",
+   "in": "RAM langsung per proses"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.SubSettings",
+    "fragment": "com.android.settings.applications.RunningServices"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.Settings$RunningServicesActivity"
+   }
+  ],
+  "icon": "cpu",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "power",
+  "title": {
+   "en": "Performance & battery modes",
+   "es": "Modos de rendimiento y batería",
+   "in": "Mode performa & baterai"
+  },
+  "desc": {
+   "en": "Performance / Balanced / Battery saver",
+   "es": "Rendimiento / Equilibrado / Ahorro",
+   "in": "Performa / Seimbang / Hemat"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.powercenter.PowerMainActivity"
+   },
+   {
+    "action": "android.intent.action.POWER_USAGE_SUMMARY"
+   }
+  ],
+  "icon": "battery",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "extradim",
+  "title": {
+   "en": "Extra dim",
+   "es": "Atenuación extra",
+   "in": "Ekstra redup"
+  },
+  "desc": {
+   "en": "Go below the minimum brightness (less heat)",
+   "es": "Más oscuro que el mínimo (menos calor)",
+   "in": "Lebih redup dari minimum (lebih dingin)"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.Settings$ReduceBrightColorsSettingsActivity"
+   },
+   {
+    "action": "android.settings.REDUCE_BRIGHT_COLORS_SETTINGS"
+   },
+   {
+    "action": "android.settings.ACCESSIBILITY_SETTINGS"
+   }
+  ],
+  "icon": "sun",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "enhance",
+  "title": {
+   "en": "Colour & screen enhancements",
+   "es": "Color y mejoras de pantalla",
+   "in": "Warna & peningkatan layar"
+  },
+  "desc": {
+   "en": "Reading mode, AI HDR, MEMC, anti-flicker where supported",
+   "es": "Modo lectura, AI HDR, MEMC, antiparpadeo",
+   "in": "Mode baca, AI HDR, MEMC, anti-kedip"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenEnhanceEngineActivity"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.SubSettings",
+    "fragment": "com.android.settings.display.PaperModeFragment"
+   },
+   {
+    "action": "android.settings.DISPLAY_SETTINGS"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "radioinfo",
+  "title": {
+   "en": "Phone info / radio testing",
+   "es": "Información del teléfono / radio",
+   "in": "Info ponsel / uji radio"
+  },
+  "desc": {
+   "en": "Force NR/LTE only, signal dBm, VoLTE/VoNR (*#*#4636#*#*)",
+   "es": "Forzar solo 5G/LTE, señal dBm",
+   "in": "Paksa NR/LTE saja, sinyal dBm"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.phone",
+    "cls": "com.android.phone.settings.RadioInfo"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.RadioInfo"
+   },
+   {
+    "dial": "*#*#4636#*#*"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "dns",
+  "title": {
+   "en": "Private DNS",
+   "es": "DNS privado",
+   "in": "DNS pribadi"
+  },
+  "desc": {
+   "en": "e.g. dns.adguard-dns.com to block ads",
+   "es": "p. ej. dns.adguard-dns.com contra anuncios",
+   "in": "mis. dns.adguard-dns.com untuk blokir iklan"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.Settings$NetworkDashboardActivity"
+   },
+   {
+    "action": "android.settings.WIRELESS_SETTINGS"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "wificall",
+  "title": {
+   "en": "Wi-Fi calling",
+   "es": "Llamadas por Wi-Fi",
+   "in": "Panggilan Wi-Fi"
+  },
+  "desc": {
+   "en": "VoWiFi settings (carrier dependent)",
+   "es": "Ajustes VoWiFi (según operador)",
+   "in": "Pengaturan VoWiFi (tergantung operator)"
+  },
+  "targets": [
+   {
+    "action": "android.settings.WIFI_CALLING_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "volte",
+  "title": {
+   "en": "VoLTE carrier check code",
+   "es": "Código de verificación VoLTE",
+   "in": "Kode cek VoLTE operator"
+  },
+  "desc": {
+   "en": "Opens the dialer with *#*#86583#*#*",
+   "es": "Abre el marcador con *#*#86583#*#*",
+   "in": "Membuka dialer dengan *#*#86583#*#*"
+  },
+  "targets": [
+   {
+    "dial": "*#*#86583#*#*"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "vowifi",
+  "title": {
+   "en": "VoWiFi carrier check code",
+   "es": "Código de verificación VoWiFi",
+   "in": "Kode cek VoWiFi operator"
+  },
+  "desc": {
+   "en": "Opens the dialer with *#*#869434#*#*",
+   "es": "Abre el marcador con *#*#869434#*#*",
+   "in": "Membuka dialer dengan *#*#869434#*#*"
+  },
+  "targets": [
+   {
+    "dial": "*#*#869434#*#*"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "sa",
+  "title": {
+   "en": "5G SA carrier check code",
+   "es": "Código de verificación 5G SA",
+   "in": "Kode cek 5G SA operator"
+  },
+  "desc": {
+   "en": "Opens the dialer with *#*#726633#*#* (varies by ROM)",
+   "es": "Abre el marcador con *#*#726633#*#*",
+   "in": "Membuka dialer dengan *#*#726633#*#*"
+  },
+  "targets": [
+   {
+    "dial": "*#*#726633#*#*"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "apn",
+  "title": {
+   "en": "APN",
+   "es": "APN",
+   "in": "APN"
+  },
+  "desc": {
+   "en": "Access point names",
+   "es": "Nombres de puntos de acceso",
+   "in": "Nama titik akses"
+  },
+  "targets": [
+   {
+    "action": "android.settings.APN_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "roaming",
+  "title": {
+   "en": "Mobile network",
+   "es": "Red móvil",
+   "in": "Jaringan seluler"
+  },
+  "desc": {
+   "en": "Data roaming and network mode",
+   "es": "Itinerancia y modo de red",
+   "in": "Roaming data dan mode jaringan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.DATA_ROAMING_SETTINGS"
+   },
+   {
+    "action": "android.settings.NETWORK_OPERATOR_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "vpn",
+  "title": {
+   "en": "VPN",
+   "es": "VPN",
+   "in": "VPN"
+  },
+  "desc": {
+   "en": "VPN profiles",
+   "es": "Perfiles VPN",
+   "in": "Profil VPN"
+  },
+  "targets": [
+   {
+    "action": "android.settings.VPN_SETTINGS"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "wifiadv",
+  "title": {
+   "en": "Wi-Fi",
+   "es": "Wi-Fi",
+   "in": "Wi-Fi"
+  },
+  "desc": {
+   "en": "Wi-Fi networks and advanced options",
+   "es": "Redes Wi-Fi y opciones avanzadas",
+   "in": "Jaringan Wi-Fi dan opsi lanjutan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.WIFI_IP_SETTINGS"
+   },
+   {
+    "action": "android.settings.WIFI_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "wlantest",
+  "title": {
+   "en": "WLAN test code",
+   "es": "Código de prueba WLAN",
+   "in": "Kode uji WLAN"
+  },
+  "desc": {
+   "en": "Opens the dialer with *#*#232339#*#*",
+   "es": "Abre el marcador con *#*#232339#*#*",
+   "in": "Membuka dialer dengan *#*#232339#*#*"
+  },
+  "targets": [
+   {
+    "dial": "*#*#232339#*#*"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "bt",
+  "title": {
+   "en": "Bluetooth",
+   "es": "Bluetooth",
+   "in": "Bluetooth"
+  },
+  "desc": {
+   "en": "Devices and audio codecs",
+   "es": "Dispositivos y códecs de audio",
+   "in": "Perangkat dan codec audio"
+  },
+  "targets": [
+   {
+    "action": "android.settings.BLUETOOTH_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "radio",
+  "key": "cast",
+  "title": {
+   "en": "Cast",
+   "es": "Transmitir",
+   "in": "Transmisi"
+  },
+  "desc": {
+   "en": "Cast screen",
+   "es": "Transmitir pantalla",
+   "in": "Transmisi layar"
+  },
+  "targets": [
+   {
+    "action": "android.settings.CAST_SETTINGS"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "notifhist",
+  "title": {
+   "en": "Notification history",
+   "es": "Historial de notificaciones",
+   "in": "Riwayat notifikasi"
+  },
+  "desc": {
+   "en": "See dismissed notifications and who sent them",
+   "es": "Ver notificaciones descartadas",
+   "in": "Lihat notifikasi yang ditutup"
+  },
+  "targets": [
+   {
+    "action": "android.settings.NOTIFICATION_HISTORY"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.Settings$NotificationStationActivity"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "allapps",
+  "title": {
+   "en": "Manage all apps (AOSP)",
+   "es": "Administrar todas las apps (AOSP)",
+   "in": "Kelola semua aplikasi (AOSP)"
+  },
+  "desc": {
+   "en": "Shows the Disable button HyperOS hides for some apps",
+   "es": "Muestra el botón Desactivar oculto",
+   "in": "Menampilkan tombol Nonaktifkan yang disembunyikan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.MANAGE_ALL_APPLICATIONS_SETTINGS"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.applications.ManageApplications"
+   }
+  ],
+  "icon": "grid",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "defaults",
+  "title": {
+   "en": "Default apps",
+   "es": "Apps predeterminadas",
+   "in": "Aplikasi default"
+  },
+  "desc": {
+   "en": "Launcher, browser, phone, SMS, assistant",
+   "es": "Launcher, navegador, teléfono, SMS",
+   "in": "Peluncur, browser, telepon, SMS"
+  },
+  "targets": [
+   {
+    "action": "android.settings.MANAGE_DEFAULT_APPS_SETTINGS"
+   }
+  ],
+  "icon": "grid",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "authrev",
+  "title": {
+   "en": "Authorization & revocation",
+   "es": "Autorización y revocación",
+   "in": "Otorisasi & pencabutan"
+  },
+  "desc": {
+   "en": "Revoke msa and System Daemon to stop system ads",
+   "es": "Revoca msa y System Daemon para quitar anuncios",
+   "in": "Cabut msa dan System Daemon untuk hentikan iklan"
+  },
+  "targets": [
+   {
+    "action": "miui.intent.action.APP_PERM_EDITOR_PRIVATE"
+   },
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.permcenter.privacymanager.SpecialPermissionInterceptActivity"
+   },
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.MiuiSettings"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "overlay",
+  "title": {
+   "en": "Display over other apps",
+   "es": "Mostrar sobre otras apps",
+   "in": "Tampil di atas aplikasi lain"
+  },
+  "desc": {
+   "en": "Needed for the live FPS overlay",
+   "es": "Necesario para la superposición de FPS",
+   "in": "Diperlukan untuk overlay FPS"
+  },
+  "targets": [
+   {
+    "action": "android.settings.action.MANAGE_OVERLAY_PERMISSION",
+    "self": true
+   }
+  ],
+  "icon": "layers",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "usage",
+  "title": {
+   "en": "Usage access",
+   "es": "Acceso a datos de uso",
+   "in": "Akses penggunaan"
+  },
+  "desc": {
+   "en": "Usage stats permissions",
+   "es": "Permisos de estadísticas de uso",
+   "in": "Izin statistik penggunaan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.USAGE_ACCESS_SETTINGS"
+   }
+  ],
+  "icon": "activity",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "writesettings",
+  "title": {
+   "en": "Modify system settings",
+   "es": "Modificar ajustes del sistema",
+   "in": "Ubah pengaturan sistem"
+  },
+  "desc": {
+   "en": "Apps allowed to change system settings",
+   "es": "Apps que pueden cambiar ajustes",
+   "in": "Aplikasi yang boleh mengubah pengaturan"
+  },
+  "targets": [
+   {
+    "action": "android.settings.action.MANAGE_WRITE_SETTINGS"
+   }
+  ],
+  "icon": "settings",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "unknown",
+  "title": {
+   "en": "Install unknown apps",
+   "es": "Instalar apps desconocidas",
+   "in": "Instal aplikasi tak dikenal"
+  },
+  "desc": {
+   "en": "Which apps may install APKs",
+   "es": "Qué apps pueden instalar APK",
+   "in": "Aplikasi yang boleh memasang APK"
+  },
+  "targets": [
+   {
+    "action": "android.settings.MANAGE_UNKNOWN_APP_SOURCES"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "dnd",
+  "title": {
+   "en": "Do Not Disturb access",
+   "es": "Acceso a No molestar",
+   "in": "Akses Jangan Ganggu"
+  },
+  "desc": {
+   "en": "Apps that can change Do Not Disturb",
+   "es": "Apps que pueden cambiar No molestar",
+   "in": "Aplikasi yang bisa mengubah Jangan Ganggu"
+  },
+  "targets": [
+   {
+    "action": "android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "listener",
+  "title": {
+   "en": "Notification access",
+   "es": "Acceso a notificaciones",
+   "in": "Akses notifikasi"
+  },
+  "desc": {
+   "en": "Apps that read your notifications",
+   "es": "Apps que leen tus notificaciones",
+   "in": "Aplikasi yang membaca notifikasi"
+  },
+  "targets": [
+   {
+    "action": "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "perms",
+  "title": {
+   "en": "Hyper120 other permissions",
+   "es": "Otros permisos de Hyper120",
+   "in": "Izin lain Hyper120"
+  },
+  "desc": {
+   "en": "Home screen shortcuts, pop-ups in background",
+   "es": "Accesos directos, ventanas en segundo plano",
+   "in": "Pintasan layar utama, pop-up di latar"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.permcenter.permissions.PermissionsEditorActivity",
+    "extraPkg": true
+   },
+   {
+    "action": "miui.intent.action.APP_PERM_EDITOR",
+    "extraPkg": true
+   }
+  ],
+  "icon": "lock",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "dual",
+  "title": {
+   "en": "Dual apps",
+   "es": "Apps duales",
+   "in": "Aplikasi ganda"
+  },
+  "desc": {
+   "en": "Clone messaging apps",
+   "es": "Clonar apps de mensajería",
+   "in": "Kloning aplikasi pesan"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycore",
+    "cls": "com.miui.xspace.ui.activity.XSpaceSettingActivity"
+   }
+  ],
+  "icon": "grid",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "second",
+  "title": {
+   "en": "Second space",
+   "es": "Segundo espacio",
+   "in": "Ruang kedua"
+  },
+  "desc": {
+   "en": "Separate profile on the same phone",
+   "es": "Perfil separado en el mismo teléfono",
+   "in": "Profil terpisah di ponsel yang sama"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycore",
+    "cls": "com.miui.securityspace.ui.activity.PrivateSpaceMainActivity"
+   }
+  ],
+  "icon": "grid",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "applock",
+  "title": {
+   "en": "App lock",
+   "es": "Bloqueo de apps",
+   "in": "Kunci aplikasi"
+  },
+  "desc": {
+   "en": "Lock apps with fingerprint or PIN",
+   "es": "Bloquea apps con huella o PIN",
+   "in": "Kunci aplikasi dengan sidik jari atau PIN"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.applicationlock.ConfirmAccessControl"
+   }
+  ],
+  "icon": "lock",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "tuner",
+  "title": {
+   "en": "System UI tuner",
+   "es": "Sintonizador de System UI",
+   "in": "Penyetel System UI"
+  },
+  "desc": {
+   "en": "Hide status bar icons where supported",
+   "es": "Oculta iconos de la barra de estado",
+   "in": "Sembunyikan ikon bilah status"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.systemui",
+    "cls": "com.android.systemui.tuner.TunerActivity"
+   },
+   {
+    "pkg": "com.android.systemui",
+    "cls": "com.android.systemui.DemoMode"
+   }
+  ],
+  "icon": "settings",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "memext",
+  "title": {
+   "en": "Memory extension",
+   "es": "Extensión de memoria",
+   "in": "Ekstensi memori"
+  },
+  "desc": {
+   "en": "Turn virtual RAM off (less stutter for some games)",
+   "es": "Desactiva la RAM virtual",
+   "in": "Matikan RAM virtual"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.SubSettings",
+    "fragment": "com.android.settings.memoryextension.MemoryExtensionSettings"
+   },
+   {
+    "action": "miui.intent.action.MEMORY_EXTENSION"
+   }
+  ],
+  "icon": "cpu",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "privacy",
+  "title": {
+   "en": "Privacy",
+   "es": "Privacidad",
+   "in": "Privasi"
+  },
+  "desc": {
+   "en": "Permission manager and privacy dashboard",
+   "es": "Gestor de permisos y privacidad",
+   "in": "Pengelola izin dan privasi"
+  },
+  "targets": [
+   {
+    "action": "android.settings.PRIVACY_SETTINGS"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "adid",
+  "title": {
+   "en": "Advertising ID",
+   "es": "ID de publicidad",
+   "in": "ID iklan"
+  },
+  "desc": {
+   "en": "Delete the Google advertising ID",
+   "es": "Borra el ID de publicidad de Google",
+   "in": "Hapus ID iklan Google"
+  },
+  "targets": [
+   {
+    "action": "com.google.android.gms.settings.ADS_PRIVACY"
+   }
+  ],
+  "icon": "shield",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "bubbles",
+  "title": {
+   "en": "Bubbles",
+   "es": "Burbujas",
+   "in": "Gelembung"
+  },
+  "desc": {
+   "en": "Turn chat bubbles off",
+   "es": "Desactiva las burbujas de chat",
+   "in": "Matikan gelembung chat"
+  },
+  "targets": [
+   {
+    "action": "android.settings.APP_NOTIFICATION_BUBBLE_SETTINGS"
+   },
+   {
+    "action": "android.settings.NOTIFICATION_SETTINGS"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "hardware",
+  "key": "cit",
+  "title": {
+   "en": "CIT hardware test",
+   "es": "Prueba de hardware CIT",
+   "in": "Uji perangkat keras CIT"
+  },
+  "desc": {
+   "en": "Touch, display, sensors, speakers, cameras (*#*#6484#*#*)",
+   "es": "Táctil, pantalla, sensores, altavoces",
+   "in": "Sentuh, layar, sensor, speaker"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.cit",
+    "cls": "com.miui.cit.CitLauncherActivity"
+   },
+   {
+    "pkg": "com.miui.cit",
+    "cls": "com.miui.cit.home.HomeActivity"
+   },
+   {
+    "dial": "*#*#6484#*#*"
+   }
+  ],
+  "icon": "cpu",
+  "pkgData": false
+ },
+ {
+  "section": "hardware",
+  "key": "battinfo",
+  "title": {
+   "en": "Battery & charging info code",
+   "es": "Código de info de batería",
+   "in": "Kode info baterai"
+  },
+  "desc": {
+   "en": "*#*#6485#*#*: MF_02 cycles, MF_05 capacity, MB_06 health",
+   "es": "*#*#6485#*#*: ciclos, capacidad, salud",
+   "in": "*#*#6485#*#*: siklus, kapasitas, kesehatan"
+  },
+  "targets": [
+   {
+    "dial": "*#*#6485#*#*"
+   }
+  ],
+  "icon": "battery",
+  "pkgData": false
+ },
+ {
+  "section": "hardware",
+  "key": "bugreport",
+  "title": {
+   "en": "Bug report code",
+   "es": "Código de informe de errores",
+   "in": "Kode laporan bug"
+  },
+  "desc": {
+   "en": "*#*#284#*#* makes a full Xiaomi log ZIP",
+   "es": "*#*#284#*#* crea un ZIP de registros",
+   "in": "*#*#284#*#* membuat ZIP log lengkap"
+  },
+  "targets": [
+   {
+    "dial": "*#*#284#*#*"
+   }
+  ],
+  "icon": "terminal",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "memc",
+  "title": {
+   "en": "MEMC",
+   "es": "MEMC",
+   "in": "MEMC"
+  },
+  "desc": {
+   "en": "Motion smoothing for video",
+   "es": "Suavizado de movimiento en vídeo",
+   "in": "Penghalusan gerak video"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenEnhanceEngineMemcActivity"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "aiengine",
+  "title": {
+   "en": "AI image engine",
+   "es": "Motor de imagen IA",
+   "in": "Mesin gambar AI"
+  },
+  "desc": {
+   "en": "AI picture enhancement",
+   "es": "Mejora de imagen con IA",
+   "in": "Peningkatan gambar AI"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenEnhanceEngineAiActivity"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "superres",
+  "title": {
+   "en": "Super Resolution",
+   "es": "Superresolución",
+   "in": "Super Resolusi"
+  },
+  "desc": {
+   "en": "Upscale low-res video",
+   "es": "Escala vídeo de baja resolución",
+   "in": "Tingkatkan video resolusi rendah"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenEnhanceEngineSrActivity"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "s2h",
+  "title": {
+   "en": "SDR to HDR",
+   "es": "SDR a HDR",
+   "in": "SDR ke HDR"
+  },
+  "desc": {
+   "en": "HDR look for SDR video",
+   "es": "Aspecto HDR para vídeo SDR",
+   "in": "Tampilan HDR untuk video SDR"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenEnhanceEngineS2hActivity"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "antiflicker",
+  "title": {
+   "en": "Anti-flicker",
+   "es": "Antiparpadeo",
+   "in": "Anti-kedip"
+  },
+  "desc": {
+   "en": "DC dimming at low brightness",
+   "es": "Atenuación DC con brillo bajo",
+   "in": "Peredupan DC saat redup"
+  },
+  "targets": [
+   {
+    "pkg": "com.xiaomi.misettings",
+    "cls": "com.xiaomi.misettings.display.AntiFlickerMode.AntiFlickerActivity"
+   }
+  ],
+  "icon": "sun",
+  "pkgData": false
+ },
+ {
+  "section": "display",
+  "key": "resolution",
+  "title": {
+   "en": "Screen resolution",
+   "es": "Resolución de pantalla",
+   "in": "Resolusi layar"
+  },
+  "desc": {
+   "en": "WQHD+ / FHD+",
+   "es": "WQHD+ / FHD+",
+   "in": "WQHD+ / FHD+"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.display.ScreenResolutionDialogActivity"
+   }
+  ],
+  "icon": "display",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "batteryinfo",
+  "title": {
+   "en": "Battery info",
+   "es": "Información de batería",
+   "in": "Info baterai"
+  },
+  "desc": {
+   "en": "Hidden battery details",
+   "es": "Detalles ocultos de la batería",
+   "in": "Detail baterai tersembunyi"
+  },
+  "targets": [
+   {
+    "pkg": "com.android.settings",
+    "cls": "com.android.settings.BatteryInfo"
+   }
+  ],
+  "icon": "battery",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "charging",
+  "title": {
+   "en": "Charging features",
+   "es": "Funciones de carga",
+   "in": "Fitur pengisian"
+  },
+  "desc": {
+   "en": "Boost / optimized charging",
+   "es": "Carga rápida / optimizada",
+   "in": "Pengisian cepat / optimal"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.powercenter.charge.ChargeFeatureActivity"
+   }
+  ],
+  "icon": "zap",
+  "pkgData": false
+ },
+ {
+  "section": "gaming",
+  "key": "perftab",
+  "title": {
+   "en": "Game Turbo performance",
+   "es": "Rendimiento de Game Turbo",
+   "in": "Performa Game Turbo"
+  },
+  "desc": {
+   "en": "Per-game performance tab",
+   "es": "Pestaña de rendimiento por juego",
+   "in": "Tab performa per game"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.securitycenter",
+    "cls": "com.miui.gamebooster.ui.PerformanceTabActivity"
+   }
+  ],
+  "icon": "gamepad",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "floatnotif",
+  "title": {
+   "en": "Floating notifications",
+   "es": "Notificaciones flotantes",
+   "in": "Notifikasi mengambang"
+  },
+  "desc": {
+   "en": "Which apps pop up",
+   "es": "Qué apps aparecen arriba",
+   "in": "Aplikasi yang muncul di atas"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.notification",
+    "cls": "miui.notification.management.activity.FloatNotificationsActivity"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "focusnotif",
+  "title": {
+   "en": "Focus notifications",
+   "es": "Notificaciones de enfoque",
+   "in": "Notifikasi fokus"
+  },
+  "desc": {
+   "en": "Live activity-style cards",
+   "es": "Tarjetas tipo actividad en vivo",
+   "in": "Kartu bergaya aktivitas live"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.notification",
+    "cls": "miui.notification.management.activity.FocusNotificationsActivity"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "lockscreennotif",
+  "title": {
+   "en": "Lock screen notifications",
+   "es": "Notificaciones en bloqueo",
+   "in": "Notifikasi layar kunci"
+  },
+  "desc": {
+   "en": "What shows when locked",
+   "es": "Qué se ve bloqueado",
+   "in": "Yang tampil saat terkunci"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.notification",
+    "cls": "miui.notification.management.activity.LockScreenNotificationsActivity"
+   }
+  ],
+  "icon": "lock",
+  "pkgData": false
+ },
+ {
+  "section": "system",
+  "key": "badges",
+  "title": {
+   "en": "App icon badges",
+   "es": "Insignias de iconos",
+   "in": "Lencana ikon aplikasi"
+  },
+  "desc": {
+   "en": "Notification dots per app",
+   "es": "Puntos de notificación por app",
+   "in": "Titik notifikasi per aplikasi"
+  },
+  "targets": [
+   {
+    "pkg": "com.miui.notification",
+    "cls": "miui.notification.management.activity.ShowBadgeNotificationsActivity"
+   }
+  ],
+  "icon": "info",
+  "pkgData": false
+ }
+]

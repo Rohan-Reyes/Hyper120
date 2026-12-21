@@ -46,7 +46,10 @@ import java.util.Locale;
 import java.util.Set;
 
 /** Hyper120 home: target refresh rate, background settings and the app picker. */
-public class MainActivity extends Activity {
+public class HomeActivity extends Activity implements Subpages.Owner {
+    static final String EXTRA_TAB = "tab";
+    static final int TAB_HOME = 0, TAB_APPS = 1, TAB_DEVICE = 2, TAB_TOOLS = 3, TAB_ABOUT = 4;
+    private static final String K_TIP_TURBO = "tip_turbo_dismissed";
     private static final int FILTER_ALL = 0;
     private static final int FILTER_SELECTED = 1;
     private static final int FILTER_GAMES = 2;
@@ -107,42 +110,42 @@ public class MainActivity extends Activity {
     private boolean batteryDismissed = false;
     private int filter = FILTER_ALL;
     private String query = "";
+    private String themeKey;
+    private TextView tierBadge;
+    private final Runnable onPerks = () -> runOnUiThread(this::onPerksChanged);
+
+    // v5 shell: five pages under a floating glass bar
+    private FrameLayout pages;
+    private final ScrollView[] pageViews = new ScrollView[5];
+    private GlassNavBar nav;
+    private int currentTab = TAB_HOME;
+    private DeviceTab deviceTab;
+    private ToolsTab toolsTab;
+    private AboutPage aboutPage;
+    private LinearLayout quickSlot;
+    private final Runnable onShell = this::bindQuickCards;
+    private Subpages.Host subpages;
+
+    @Override public Subpages.Host subpageHost() { return subpages; }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         UiHelper.setupDarkBars(this);
+        themeKey = themeKey();
+        Plus.init(this);
         selectedPackages = FpsApplier.syncInstalledGames(this);
         GameCaps.init(this);
+        Community.init(this);
         FaqData.init(this);
         // A stale heartbeat means HyperOS killed the background service while we were away.
         long beat = FpsApplier.lastServiceBeat(this);
         serviceWasKilled = FpsApplier.isAutoEnabled(this) && beat > 0
             && System.currentTimeMillis() - beat > 60_000L;
 
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-
-        content.addView(buildHeader());
-        healthSlot = new LinearLayout(this);
-        healthSlot.setOrientation(LinearLayout.VERTICAL);
-        content.addView(healthSlot);
-        content.addView(buildHero());
-        content.addView(buildCoffeeBanner());
-        content.addView(buildSettings());
-        content.addView(buildTools());
-        content.addView(buildLog());
-        appsSection = buildAppsSection();
-        content.addView(appsSection);
-
-        ScrollView scroll = new ScrollView(this);
-        mainScroll = scroll;
-        scroll.setBackgroundColor(UiHelper.COL_BG);
-        scroll.setFillViewport(true);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.addView(content);
-        UiHelper.applyNotchSafePadding(this, scroll, 16, 12, 24);
-        setContentView(scroll);
+        Shell.init(this);
+        buildShell(savedInstanceState != null ? savedInstanceState.getInt(EXTRA_TAB, TAB_HOME)
+            : getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
 
         updateSegments();
         updateStatusChip(FpsApplier.isPowerKeeperInstalled(this));
@@ -152,13 +155,320 @@ public class MainActivity extends Activity {
         FpsApplier.pingActiveUser(this);
         loadInstalledAppsAsync();
         GameCaps.refreshAsync(this, this::rebindTags);
+        Community.refreshAsync(this);
         FaqData.refreshAsync(this, () -> fillFaq(false));
+        Perks.addListener(onPerks);
+        Shell.addListener(onShell);
+    }
+
+    // ---------------------------------------------------------------- v5 shell
+
+    private void buildShell(int startTab) {
+        // Draw behind the system bars so the glass bar floats over scrolling content on every Android version.
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+        } else {
+            getWindow().getDecorView().setSystemUiVisibility(getWindow().getDecorView().getSystemUiVisibility()
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        }
+        getWindow().setNavigationBarColor(0x00000000);
+        if (android.os.Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+
+        FrameLayout root = new FrameLayout(this);
+        Glass.BACKDROP.refresh();
+        root.setBackground(Glass.BACKDROP);
+        pages = new FrameLayout(this);
+        root.addView(pages, new FrameLayout.LayoutParams(-1, -1));
+        subpages = new Subpages.Host(this, pages, this::syncBackCallback);
+
+        nav = new GlassNavBar(this,
+            new int[]{R.drawable.ui_home, R.drawable.ui_grid, R.drawable.ui_phone, R.drawable.ui_wrench, R.drawable.ui_info},
+            new String[]{getString(R.string.tab_home), getString(R.string.tab_apps), getString(R.string.tab_device),
+                getString(R.string.tab_tools), getString(R.string.tab_about)});
+        nav.setBackdrop(pages);
+        nav.setOnSelect(this::showTab);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM);
+        np.leftMargin = dp(14);
+        np.rightMargin = dp(14);
+        np.bottomMargin = dp(12);
+        root.addView(nav, np);
+        // Status-bar scrim: content scrolls under a soft fade instead of colliding with the clock/icons.
+        View scrim = new View(this);
+        scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{UiHelper.COL_BG, UiHelper.alpha(UiHelper.COL_BG, 0.85f), UiHelper.alpha(UiHelper.COL_BG, 0f)}));
+        root.addView(scrim, new FrameLayout.LayoutParams(-1, dp(40), Gravity.TOP));
+        int[] last = {-1, -1};
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
+            int top, bottom;
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                top = insets.getInsets(android.view.WindowInsets.Type.statusBars() | android.view.WindowInsets.Type.displayCutout()).top;
+                bottom = insets.getInsets(android.view.WindowInsets.Type.navigationBars()).bottom;
+            } else {
+                top = insets.getSystemWindowInsetTop();
+                bottom = insets.getSystemWindowInsetBottom();
+            }
+            // Only on change: every layout request in here causes another inset pass.
+            if (top != last[0] || bottom != last[1]) {
+                last[0] = top;
+                last[1] = bottom;
+                scrim.getLayoutParams().height = top + dp(14);
+                scrim.requestLayout();
+                // gesture nav: sit just above the handle; 3-button nav: clear the buttons
+                ((FrameLayout.LayoutParams) nav.getLayoutParams()).bottomMargin = bottom + dp(bottom > dp(30) ? 8 : 10);
+                nav.requestLayout();
+            }
+            return insets;
+        });
+        setContentView(root);
+
+        // Home is always built first: it owns the apply flow, log and health checks.
+        ensurePage(TAB_HOME);
+        currentTab = -1;
+        showTab(startTab);
+        nav.setSelected(currentTab, false);
+    }
+
+    private ScrollView ensurePage(int tab) {
+        if (pageViews[tab] != null) return pageViews[tab];
+        View content;
+        switch (tab) {
+            case TAB_HOME: content = buildHomePage(); break;
+            case TAB_APPS: content = buildAppsPage(); break;
+            case TAB_DEVICE: deviceTab = new DeviceTab(this); content = deviceTab.build(); break;
+            case TAB_TOOLS: toolsTab = new ToolsTab(this); content = toolsTab.build(); break;
+            default:
+                aboutPage = new AboutPage(this, () -> TextUtils.join("\n", logLines));
+                content = aboutPage.build();
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setClipToPadding(false);
+        scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        scroll.addView(content);
+        // bottom padding clears the floating bar (66 dp + margins) plus the system nav inset
+        UiHelper.applyNotchSafePadding(this, scroll, 16, 12, 66 + 12 + 28);
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { nav.backdropChanged(); Glass.Light.I.poke(); });
+        scroll.setVisibility(View.GONE);
+        pages.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
+        pageViews[tab] = scroll;
+        return scroll;
+    }
+
+    /** Cross-fade with a short horizontal glide in the direction of travel. */
+    void showTab(int tab) {
+        if (tab < 0 || tab > TAB_ABOUT) tab = TAB_HOME;
+        if (tab == currentTab) {   // re-tap: close subpages, else scroll to top
+            if (!subpages.isEmpty()) { subpages.clear(); syncBackCallback(); return; }
+            ScrollView sv = pageViews[tab];
+            if (sv != null) sv.smoothScrollTo(0, 0);
+            return;
+        }
+        int prev = currentTab;
+        if (subpages != null) subpages.clear();
+        ScrollView in = ensurePage(tab);
+        subpages.setBase(in);
+        ScrollView out = prev >= 0 ? pageViews[prev] : null;
+        currentTab = tab;
+        mainScroll = in;
+        float dir = prev < 0 ? 0 : (tab > prev ? 1 : -1);
+        if (out != null) {
+            out.animate().cancel();
+            out.animate().alpha(0f).translationX(-dir * dp(28)).setDuration(170).setInterpolator(Motion.EASE_IN_OUT)
+                .withEndAction(() -> { out.setVisibility(View.GONE); out.setTranslationX(0); out.setAlpha(1f); }).start();
+        }
+        in.animate().cancel();
+        in.setVisibility(View.VISIBLE);
+        in.setAlpha(0f);
+        in.setTranslationX(dir * dp(36));
+        in.animate().alpha(1f).translationX(0).setStartDelay(out != null ? 60 : 0).setDuration(340)
+            .setInterpolator(Motion.EASE_OUT)
+            .setUpdateListener(an -> { nav.backdropChanged(); Glass.Light.I.poke(); }).start();
+        in.bringToFront();
+        if (nav != null && nav.selectedIndex() != tab) nav.setSelected(tab, true);
+        if (deviceTab != null) deviceTab.setLive(tab == TAB_DEVICE);
+        if (tab == TAB_HOME) bindQuickCards();
+        syncBackCallback();
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt(EXTRA_TAB, currentTab);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent.hasExtra(EXTRA_TAB)) showTab(intent.getIntExtra(EXTRA_TAB, TAB_HOME));
+    }
+
+    /** Back from another tab returns Home (predictive-back callback on Android 13+, onBackPressed before). */
+    private Object backCallback;
+
+    private void syncBackCallback() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+        boolean want = currentTab != TAB_HOME || (subpages != null && !subpages.isEmpty());
+        if (want && backCallback == null) {
+            android.window.OnBackInvokedCallback cb = () -> { if (!subpages.back()) showTab(TAB_HOME); };
+            d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            backCallback = cb;
+        } else if (!want && backCallback != null) {
+            d.unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) backCallback);
+            backCallback = null;
+        }
+    }
+
+    @android.annotation.SuppressLint("GestureBackNavigation")
+    @Override
+    public void onBackPressed() {   // Android 12 and older
+        if (subpages != null && subpages.back()) return;
+        if (currentTab != TAB_HOME) { showTab(TAB_HOME); return; }
+        super.onBackPressed();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        if (requestCode == ToolsTab.REQ_DEBLOAT_EXPORT || requestCode == ToolsTab.REQ_DEBLOAT_IMPORT) {
+            if (toolsTab != null) toolsTab.onActivityResult(requestCode, data.getData());
+        } else {
+            Plus.onActivityResult(this, requestCode, data.getData());
+        }
+    }
+
+    private View buildHomePage() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(buildHeader());
+        healthSlot = new LinearLayout(this);
+        healthSlot.setOrientation(LinearLayout.VERTICAL);
+        content.addView(healthSlot);
+        content.addView(buildHero());
+        quickSlot = new LinearLayout(this);
+        quickSlot.setOrientation(LinearLayout.VERTICAL);
+        content.addView(quickSlot);
+        bindQuickCards();
+        if (Perks.tier(this) == Perks.TIER_FREE) content.addView(buildCoffeeBanner());   // supporters already helped
+        content.addView(buildTools());
+        content.addView(buildLog());
+        Motion.stagger(content, 6);
+        return content;
+    }
+
+    private View buildAppsPage() {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(Tabs.pageTitle(this, getString(R.string.tab_apps), null));
+        content.addView(buildSettings());
+        appsSection = buildAppsSection();
+        content.addView(appsSection);
+        if (logText != null) refreshList();
+        return content;
+    }
+
+    /** Overlay + ADB status cards on Home. */
+    void bindQuickCards() {
+        if (quickSlot == null) return;
+        quickSlot.removeAllViews();
+        LinearLayout row = new LinearLayout(this);
+        row.setLayoutParams(UiHelper.matchWrap(this, 12));
+
+        boolean ovOn = OverlayService.isOn(this) && OverlayService.canDraw(this);
+        LinearLayout ov = quickCard(R.drawable.ui_gauge, ovOn ? UiHelper.COL_TEAL : UiHelper.COL_MUTED,
+            getString(R.string.overlay_title_short),
+            getString(!ovOn ? R.string.quick_off : OverlayService.liveAvailable(this) ? R.string.ov_badge_live : R.string.ov_badge_std),
+            v -> showOverlaySheet());
+        Switch sw = UiHelper.styledSwitch(this);
+        sw.setChecked(ovOn);
+        sw.setPadding(0, 0, 0, 0);
+        sw.setOnCheckedChangeListener((b, on) -> toggleOverlay(b, on));
+        ((LinearLayout) ov.getChildAt(0)).addView(sw);
+        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        a.rightMargin = dp(6);
+        row.addView(ov, a);
+
+        int st = Shell.state(this);
+        boolean ok = st == Shell.READY;
+        LinearLayout adb = quickCard(R.drawable.ui_plug, ok ? UiHelper.COL_TEAL : UiHelper.COL_WARN, "Shizuku / ADB",
+            ok ? Shell.mode() : getString(R.string.adb_title_off_short), v -> {
+                if (st == Shell.NO_PERMISSION) Shell.requestPermission();
+                else if (ok) showTab(TAB_TOOLS);
+                else ToolsTab.showShizukuSetup(this);
+            });
+        LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        b.leftMargin = dp(6);
+        row.addView(adb, b);
+        quickSlot.addView(row);
+    }
+
+    private LinearLayout quickCard(int icon, int color, String title, String sub, View.OnClickListener l) {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setPadding(dp(16), dp(14), dp(14), dp(14));
+        t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 22), 22));
+        LinearLayout top = new LinearLayout(this);
+        top.setGravity(Gravity.CENTER_VERTICAL);
+        FrameLayout badge = UiHelper.iconBadge(this, icon, color);
+        top.addView(badge);
+        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        t.addView(top);
+        TextView tt = UiHelper.text(this, title, 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        tt.setPadding(0, dp(12), 0, 0);
+        t.addView(tt);
+        TextView s = UiHelper.text(this, sub, 11.5f, color, UiHelper.TF_BOLD);
+        s.setLetterSpacing(0.03f);
+        s.setPadding(0, dp(4), 0, 0);
+        t.addView(s);
+        t.setOnClickListener(l);
+        Motion.pressable(t, 0.97f);
+        return t;
+    }
+
+    private void toggleOverlay(android.widget.CompoundButton b, boolean checked) {
+        if (checked && !OverlayService.canDraw(this)) {
+            b.setChecked(false);
+            OverlayService.sp(this).edit().putBoolean(OverlayService.K_ON, true).apply();
+            Toast.makeText(this, getString(R.string.overlay_perm), Toast.LENGTH_LONG).show();
+            try {
+                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:" + getPackageName())));
+            } catch (Exception ex) {
+                UiHelper.openAppInfo(this);
+            }
+            return;
+        }
+        OverlayService.setOn(this, checked);
+        appendLog("Overlay " + (checked ? "on" : "off"));
+        b.postDelayed(this::bindQuickCards, 250);
+    }
+
+    private String themeKey() {
+        return Plus.lookKey(this) + "/" + Theme.light(this);
+    }
+
+    /** A purchase, restore or expiry landed: redraw the badge, and the screen if the look changed. */
+    private void onPerksChanged() {
+        if (isFinishing() || isDestroyed()) return;
+        if (!themeKey().equals(themeKey)) { recreate(); return; }
+        bindTierBadge();
+        Plus.celebrate(this);
+    }
+
+    private void bindTierBadge() {
+        if (tierBadge != null) Plus.bindBadge(this, tierBadge);
     }
 
     /** Shows the setup guide until it is finished; reuses the open guide instead of stacking copies. */
     @Override
     protected void onPause() {
+        Plus.pause(this);
         super.onPause();
+        if (deviceTab != null) deviceTab.setLive(false);
+        Glass.Light.I.stop();
+        CheckPage.onActivityPause();
         if (check != null) {   // don't leave the window pinned to a rate or the button half-filled
             check.cancel();
             check = null;
@@ -176,8 +486,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (!themeKey().equals(themeKey)) { recreate(); return; }
+        Plus.resume(this);
+        Glass.Light.I.start(this);
+        CheckPage.onActivityResume();   // live glass lighting follows device tilt while the app is visible
+        OverlayService.sync(this);   // starts it once "Display over other apps" was granted
         updateHealth();
         if (hzNumber != null) updateSegments();
+        bindQuickCards();
+        if (deviceTab != null) deviceTab.setLive(currentTab == TAB_DEVICE);
         ensureOnboarded();
         checkForUpdate();
     }
@@ -191,6 +508,7 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- health
 
     private void updateHealth() {
+        if (healthSlot == null) return;
         healthSlot.removeAllViews();
         int sysRate = FpsApplier.getSystemRefreshSetting(this);
         int panelMax = FpsApplier.getMaxSupportedFps(this);
@@ -230,7 +548,7 @@ public class MainActivity extends Activity {
             TextView title = (TextView) ((LinearLayout) card.getChildAt(0)).getChildAt(1);
             title.setText(getString(R.string.health_below_max_title, sysRate, panelMax));
             healthSlot.addView(card);
-        } else if (UpdateChecker.available(this) != null && !UpdateChecker.isSnoozed(this)) {
+        } else if (!Plus.STORE && UpdateChecker.available(this) != null && !UpdateChecker.isSnoozed(this)) {
             healthSlot.addView(updateBanner(UpdateChecker.available(this)));
         } else if (serviceWasKilled) {
             healthSlot.addView(healthCard(R.string.health_killed_title, R.string.health_killed_body, () -> {
@@ -242,12 +560,30 @@ public class MainActivity extends Activity {
                 batteryDismissed = true;
                 updateHealth();
             }));
+        } else if (FpsApplier.getEffectiveTargetFps(this) > 90
+            && !getSharedPreferences("hyper120_tips", MODE_PRIVATE).getBoolean(K_TIP_TURBO, false)) {
+            // Game Turbo's Balanced mode caps many games at 90 FPS even when the override works.
+            LinearLayout card = (LinearLayout) healthCard(R.string.health_turbo_title, R.string.health_turbo_body, null);
+            LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+            actions.removeAllViews();
+            actions.addView(actionChip(getString(R.string.health_open_turbo), UiHelper.COL_WARN, v -> {
+                for (Catalog.Setting st : Catalog.hiddenSettings(this)) {
+                    if ("gameturbo".equals(st.key) && Catalog.open(this, st)) return;
+                }
+                Toast.makeText(this, getString(R.string.hidden_blocked), Toast.LENGTH_SHORT).show();
+            }));
+            actions.addView(actionChip(getString(R.string.health_got_it), UiHelper.COL_MUTED, v -> {
+                getSharedPreferences("hyper120_tips", MODE_PRIVATE).edit().putBoolean(K_TIP_TURBO, true).apply();
+                updateHealth();
+            }));
+            healthSlot.addView(card);
         }
     }
 
     // ---------------------------------------------------------------- updates
 
     private void checkForUpdate() {
+        if (Plus.STORE) return;   // Google Play updates the Play build; no APK self-update prompts there
         UpdateChecker.checkAsync(this, () -> {
             if (isFinishing() || isDestroyed()) return;
             updateHealth();
@@ -270,8 +606,7 @@ public class MainActivity extends Activity {
 
     private View updateBanner(String v) {
         LinearLayout card = UiHelper.card(this);
-        card.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.1f),
-            UiHelper.alpha(UiHelper.COL_PRIMARY, 0.45f), 22));
+        card.setBackground(UiHelper.glassTint(this, 24, UiHelper.COL_PRIMARY));
         card.setPadding(dp(16), dp(14), dp(16), dp(14));
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -290,7 +625,7 @@ public class MainActivity extends Activity {
         actions.setPadding(0, dp(12), 0, 0);
         TextView now = actionChip(getString(R.string.upd_now), UiHelper.COL_PRIMARY, v2 -> openUpdate());
         now.setTextColor(UiHelper.COL_ON_PRIMARY);
-        now.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 99, UiHelper.COL_PRIMARY, 0xFF818CF8), 99));
+        now.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 99, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2), 99));
         actions.addView(now);
         actions.addView(actionChip(getString(R.string.upd_whats_new), UiHelper.COL_PRIMARY, v2 -> showUpdateSheet(v)));
         actions.addView(actionChip(getString(R.string.upd_later), UiHelper.COL_MUTED, v2 -> {
@@ -307,7 +642,7 @@ public class MainActivity extends Activity {
         c.setOrientation(LinearLayout.VERTICAL);
 
         FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.gradientBg(this, 18, UiHelper.COL_PRIMARY, 0xFF818CF8));
+        badge.setBackground(UiHelper.gradientBg(this, 18, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2));
         badge.addView(UiHelper.icon(this, R.drawable.ui_refresh, UiHelper.COL_ON_PRIMARY, 26),
             new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
         c.addView(badge, new LinearLayout.LayoutParams(dp(54), dp(54)));
@@ -354,8 +689,7 @@ public class MainActivity extends Activity {
 
     private View healthCard(int titleRes, int bodyRes, Runnable onDismiss) {
         LinearLayout card = UiHelper.card(this);
-        card.setBackground(UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_WARN, 0.08f),
-            UiHelper.alpha(UiHelper.COL_WARN, 0.35f), 22));
+        card.setBackground(UiHelper.glassTint(this, 24, UiHelper.COL_WARN));
         card.setPadding(dp(16), dp(16), dp(16), dp(14));
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -409,7 +743,16 @@ public class MainActivity extends Activity {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        col.addView(UiHelper.text(this, getString(R.string.app_name), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        LinearLayout nameRow = new LinearLayout(this);
+        nameRow.setGravity(Gravity.CENTER_VERTICAL);
+        nameRow.addView(UiHelper.text(this, getString(R.string.app_name), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        tierBadge = UiHelper.chip(this, "", UiHelper.COL_TEAL);
+        LinearLayout.LayoutParams tb = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tb.leftMargin = dp(8);
+        nameRow.addView(tierBadge, tb);
+        bindTierBadge();
+        col.addView(nameRow);
         TextView sub = UiHelper.text(this, deviceLine(), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         sub.setSingleLine(true);
         sub.setEllipsize(TextUtils.TruncateAt.END);
@@ -417,12 +760,7 @@ public class MainActivity extends Activity {
         col.addView(sub);
         bar.addView(col);
 
-        View tester = UiHelper.iconButton(this, R.drawable.ui_gauge,
-            v -> startActivity(new Intent(this, FpsTesterActivity.class)));
-        ((LinearLayout.LayoutParams) tester.getLayoutParams()).rightMargin = dp(8);
-        bar.addView(tester);
-        bar.addView(UiHelper.iconButton(this, R.drawable.ui_more,
-            v -> startActivity(new Intent(this, AboutActivity.class))));
+
         return bar;
     }
 
@@ -435,12 +773,8 @@ public class MainActivity extends Activity {
 
     private View buildHero() {
         LinearLayout hero = UiHelper.card(this);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{0xFF0E2233, UiHelper.COL_SURFACE, 0xFF141530});
-        bg.setCornerRadius(dp(28));
-        bg.setStroke(dp(1), UiHelper.alpha(UiHelper.COL_PRIMARY, 0.22f));
-        hero.setBackground(bg);
-        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
+        hero.setBackground(UiHelper.glassTint(this, 30, UiHelper.COL_PRIMARY));
+        hero.setPadding(dp(18), dp(16), dp(18), dp(14));
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
@@ -455,12 +789,13 @@ public class MainActivity extends Activity {
         LinearLayout numRow = new LinearLayout(this);
         numRow.setOrientation(LinearLayout.HORIZONTAL);
         numRow.setGravity(Gravity.BOTTOM);
-        numRow.setPadding(0, dp(18), 0, 0);
-        hzNumber = UiHelper.text(this, "", 76, UiHelper.COL_TEXT, UiHelper.TF_DISPLAY);
+        numRow.setPadding(0, dp(8), 0, dp(12));
+        hzNumber = UiHelper.text(this, "", 64, UiHelper.COL_TEXT, UiHelper.TF_DISPLAY);
         hzNumber.setLetterSpacing(-0.03f);
         float h = hzNumber.getTextSize();
         hzNumber.getPaint().setShader(new LinearGradient(0, 0, 0, h,
-            new int[]{0xFFFFFFFF, 0xFFBAE6FD, UiHelper.COL_PRIMARY}, null, Shader.TileMode.CLAMP));
+            UiHelper.LIGHT ? new int[]{UiHelper.COL_TEXT, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2}
+                : new int[]{0xFFFFFFFF, 0xFFBAE6FD, UiHelper.COL_PRIMARY}, null, Shader.TileMode.CLAMP));
         numRow.addView(hzNumber);
         TextView hz = UiHelper.text(this, "Hz", 24, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
         hz.setPadding(dp(6), 0, 0, dp(10));
@@ -476,7 +811,7 @@ public class MainActivity extends Activity {
         // Segmented control
         LinearLayout seg = new LinearLayout(this);
         seg.setOrientation(LinearLayout.HORIZONTAL);
-        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, 0.28f), UiHelper.COL_OUTLINE, 16));
+        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
         segments.clear();
         for (int fps : FpsApplier.selectableRates(this)) {
@@ -516,6 +851,7 @@ public class MainActivity extends Activity {
             startCheck();
         });
         ((LinearLayout.LayoutParams) applyBtn.getLayoutParams()).topMargin = dp(12);
+        Motion.pressable(applyBtn);
         hero.addView(applyBtn);
 
         checkBox = new LinearLayout(this);
@@ -530,9 +866,11 @@ public class MainActivity extends Activity {
         return hero;
     }
 
-    private void updateSegments() {
+    void updateSegments() {
         int active = FpsApplier.getEffectiveTargetFps(this);
-        hzNumber.setText(String.valueOf(active));
+        int shown = 0;
+        try { shown = Integer.parseInt(hzNumber.getText().toString()); } catch (Exception ignored) {}
+        Motion.countTo(hzNumber, shown == 0 ? active : shown, active, "", 420);
         if (checkResultTarget != active) {
             checkResultTarget = 0;
             checkBox.setVisibility(View.GONE);
@@ -544,11 +882,11 @@ public class MainActivity extends Activity {
             s.setText(locked ? "\uD83D\uDD12 " + rate : String.valueOf(rate));
             s.setTextColor(on ? UiHelper.COL_ON_PRIMARY : locked ? UiHelper.COL_DIM : UiHelper.COL_MUTED);
             s.setBackground(on
-                ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, 0xFF818CF8)
+                ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2)
                 : UiHelper.ripple(this, null, 12));
         }
-        heroCaption.setText(active > 120 ? getString(R.string.main_caption_high, active)
-            : getString(R.string.main_caption));
+        heroCaption.setText(active > 120 ? getString(R.string.main_caption_high, active) : "");
+        heroCaption.setVisibility(active > 120 ? View.VISIBLE : View.GONE);
         heroCaption.setTextColor(active > 120 ? UiHelper.COL_WARN : UiHelper.COL_MUTED);
         resetApplyButton();
     }
@@ -627,33 +965,226 @@ public class MainActivity extends Activity {
         return card;
     }
 
+    // ---------------------------------------------------------------- performance overlay
+
+    interface IntPick { void pick(int i); }
+
+    /** Labelled segmented control for overlay settings; locked ones open the tier page. */
+    View overlaySegment(int labelRes, String[] values, int selected, boolean enabled, IntPick onPick,
+                                Subpages.Handle[] holder) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        TextView l = UiHelper.text(this, getString(labelRes), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_MEDIUM);
+        l.setPadding(dp(4), dp(6), 0, dp(6));
+        box.addView(l);
+        LinearLayout seg = new LinearLayout(this);
+        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
+        seg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        List<TextView> opts = new ArrayList<>();
+        for (int i = 0; i < values.length; i++) {
+            final int idx = i;
+            TextView o = UiHelper.text(this, values[i], 13, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
+            o.setGravity(Gravity.CENTER);
+            o.setTag(i);
+            o.setAlpha(enabled ? 1f : 0.45f);
+            o.setOnClickListener(v -> {
+                if (!enabled) { holder[0].dismiss(); Plus.openStore(this); return; }
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                onPick.pick(idx);
+                styleOptions(opts, idx);
+            });
+            seg.addView(o, new LinearLayout.LayoutParams(0, dp(36), 1f));
+            opts.add(o);
+        }
+        styleOptions(opts, selected);
+        box.addView(seg, UiHelper.matchWrap(this, 0));
+        return box;
+    }
+
+    void showOverlaySheet() {
+        final Subpages.Handle[] holder = new Subpages.Handle[1];
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.addView(UiHelper.text(this, getString(R.string.overlay_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        boolean live = OverlayService.liveAvailable(this);
+        TextView mode = Tabs.chip(this, getString(live ? R.string.ov_badge_live : R.string.ov_badge_std),
+            live ? UiHelper.COL_TEAL : UiHelper.COL_MUTED);
+        ((LinearLayout.LayoutParams) mode.getLayoutParams()).topMargin = dp(10);
+        c.addView(mode);
+        TextView body = UiHelper.text(this, getString(live ? R.string.overlay_body_live : R.string.overlay_body_std),
+            13f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        body.setLineSpacing(dp(3), 1f);
+        body.setPadding(0, dp(10), 0, dp(4));
+        body.setVisibility(View.GONE);
+        TextView more = UiHelper.text(this, getString(R.string.how_it_works), 12.5f, UiHelper.COL_PRIMARY, UiHelper.TF_MEDIUM);
+        more.setPadding(dp(2), dp(10), 0, dp(12));
+        more.setOnClickListener(v -> { Motion.expand(body, true); more.setVisibility(View.GONE); });
+        c.addView(body);
+        c.addView(more);
+        if (!live) {
+            TextView connect = Tabs.smallButton(this, getString(R.string.overlay_connect), UiHelper.COL_PRIMARY, false, v -> {
+                holder[0].dismiss();
+                if (Shell.state(this) == Shell.NO_PERMISSION) Shell.requestPermission();
+                else ToolsTab.showShizukuSetup(this);
+            });
+            ((LinearLayout.LayoutParams) connect.getLayoutParams()).bottomMargin = dp(12);
+            c.addView(connect);
+        }
+
+        LinearLayout card = UiHelper.card(this);
+        card.setPadding(dp(14), dp(2), dp(14), dp(2));
+        Switch on = UiHelper.styledSwitch(this);
+        on.setChecked(OverlayService.isOn(this) && OverlayService.canDraw(this));
+        on.setOnCheckedChangeListener((b2, checked) -> {
+            if (checked && !OverlayService.canDraw(this)) holder[0].dismiss();
+            toggleOverlay(b2, checked);
+        });
+        LinearLayout r = UiHelper.row(this, R.drawable.ui_gauge, UiHelper.COL_TEAL,
+            getString(R.string.overlay_show), getString(R.string.overlay_show_sub), on, null);
+        r.setOnClickListener(v -> on.toggle());
+        card.addView(r);
+        c.addView(card, UiHelper.matchWrap(this, 0));
+
+        // ---- style presets
+        TextView sl = UiHelper.overline(this, getString(R.string.overlay_style), UiHelper.COL_DIM);
+        sl.setPadding(dp(2), dp(18), 0, dp(10));
+        c.addView(sl);
+        int cur = OverlayService.style(this);
+        LinearLayout list = UiHelper.card(this);
+        list.setPadding(dp(14), dp(2), dp(14), dp(2));
+        List<OverlaySkin> skins = OverlayService.skins();
+        for (int i = 0; i < skins.size(); i++) {
+            OverlaySkin k = skins.get(i);
+            boolean locked = !k.allowed(this);
+            if (i > 0) list.addView(UiHelper.divider(this, 4));
+            TextView t = UiHelper.text(this, (locked ? "\uD83D\uDD12 " : "") + getString(k.nameRes)
+                + (k.id == cur ? "  \u2713" : ""), 15, k.id == cur ? UiHelper.COL_PRIMARY : (locked ? UiHelper.COL_DIM : UiHelper.COL_TEXT),
+                UiHelper.TF_MEDIUM);
+            t.setPadding(dp(4), dp(14), dp(4), dp(14));
+            t.setBackground(UiHelper.ripple(this, null, 12));
+            t.setOnClickListener(v -> {
+                if (locked) { Plus.openStore(this); return; }
+                holder[0].dismiss();
+                OverlayService.setStyle(this, k.id);
+                showOverlaySheet();
+            });
+            list.addView(t);
+        }
+        c.addView(list, UiHelper.matchWrap(this, 0));
+
+        int[] secs = {500, 1000, 2000};
+        int curSec = 1;
+        for (int i = 0; i < secs.length; i++) if (secs[i] == OverlayService.interval(this)) curSec = i;
+        c.addView(overlaySegment(R.string.overlay_interval, new String[]{"0.5 s", "1 s", "2 s"}, curSec, true,
+            i -> OverlayService.setInt(this, OverlayService.K_INTERVAL, secs[i]), holder), UiHelper.matchWrap(this, 8));
+
+        Plus.overlayPage(this, c, holder, () -> { holder[0].dismiss(); showOverlaySheet(); });
+
+        LinearLayout opts = UiHelper.card(this);
+        opts.setLayoutParams(UiHelper.matchWrap(this, 14));
+        opts.setPadding(dp(14), dp(2), dp(14), dp(2));
+        opts.addView(optionRow(R.drawable.ui_lock, UiHelper.COL_MUTED, getString(R.string.overlay_lock),
+            getString(R.string.overlay_lock_sub), OverlayService.locked(this), true, OverlayService.K_LOCK, holder));
+        opts.addView(UiHelper.divider(this, 58));
+        opts.addView(optionRow(R.drawable.ui_display, UiHelper.COL_MUTED, getString(R.string.overlay_snap),
+            getString(R.string.overlay_snap_sub), OverlayService.snap(this), true, OverlayService.K_SNAP, holder));
+        opts.addView(UiHelper.divider(this, 58));
+        opts.addView(optionRow(R.drawable.ui_gamepad, 0xFF818CF8, getString(R.string.overlay_auto),
+            getString(OverlayService.canSeeForeground(this) ? R.string.overlay_auto_sub : R.string.overlay_auto_sub_noadb),
+            OverlayService.autoGames(this), OverlayService.canSeeForeground(this), OverlayService.K_AUTO, holder));
+        opts.addView(UiHelper.divider(this, 58));
+        opts.addView(optionRow(R.drawable.ui_plug, UiHelper.COL_TEAL, getString(R.string.overlay_prefer_live),
+            getString(R.string.overlay_prefer_live_sub), OverlayService.preferLive(this), true, OverlayService.K_LIVE, holder));
+        c.addView(opts);
+
+        TextView reset = UiHelper.button(this, getString(R.string.overlay_reset), R.drawable.ui_refresh, false, v -> {
+            OverlayService.resetPosition(this);
+            Toast.makeText(this, getString(R.string.overlay_reset_done), Toast.LENGTH_SHORT).show();
+        });
+        ((LinearLayout.LayoutParams) reset.getLayoutParams()).topMargin = dp(12);
+        c.addView(reset);
+        TextView close = UiHelper.button(this, getString(R.string.dlg_close), 0, false, v -> holder[0].dismiss());
+        ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(10);
+        c.addView(close);
+        holder[0] = Subpages.page(this, c);
+        holder[0].setOnDismissListener(d -> bindQuickCards());
+        holder[0].show();
+    }
+
+    LinearLayout optionRow(int icon, int color, String title, String sub, boolean checked, boolean enabled,
+                                   String key, Subpages.Handle[] holder) {
+        Switch sw = UiHelper.styledSwitch(this);
+        sw.setChecked(checked);
+        sw.setEnabled(enabled);
+        sw.setOnCheckedChangeListener((b2, v) -> OverlayService.setBool(this, key, v));
+        LinearLayout row = UiHelper.row(this, icon, color, title, sub, sw, null);
+        row.setAlpha(enabled ? 1f : 0.55f);
+        row.setOnClickListener(v -> {
+            if (enabled) sw.toggle();
+            else if (key.equals(OverlayService.K_AUTO)) { holder[0].dismiss(); ToolsTab.showShizukuSetup(this); }
+            else { holder[0].dismiss(); Plus.openStore(this); }
+        });
+        return row;
+    }
+
+    /** A profile or import changed rates and switches: refresh what is on screen. */
+    void refreshAfterRates() {
+        if (autoSwitch != null) autoSwitch.setChecked(FpsApplier.isAutoEnabled(this));
+        updateSegments();
+        for (AppEntry e : allApps) if (e.sub != null) bindSub(e);
+    }
+
     // ---------------------------------------------------------------- tools + log
 
+    /** Compact glass tiles: Check and Log, plus whatever this build adds. */
     private View buildTools() {
-        LinearLayout rowL = new LinearLayout(this);
-        rowL.setOrientation(LinearLayout.HORIZONTAL);
-        rowL.setLayoutParams(UiHelper.matchWrap(this, 12));
-
-        View tester = toolTile(R.drawable.ui_gauge, UiHelper.COL_PRIMARY, getString(R.string.tool_tester),
-            getString(R.string.tool_tester_sub), v -> startActivity(new Intent(this, FpsTesterActivity.class)));
-        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        a.rightMargin = dp(6);
-        rowL.addView(tester, a);
-
-        View log = toolTile(R.drawable.ui_terminal, UiHelper.COL_MUTED, getString(R.string.tool_log),
-            getString(R.string.tool_log_show), v -> toggleLog());
-        logTileSub = UiHelper.subtitleOf(log);
-        LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        b.leftMargin = dp(6);
-        rowL.addView(log, b);
-        return rowL;
+        List<View> tiles = new ArrayList<>();
+        tiles.add(miniTile(R.drawable.ui_gauge, UiHelper.COL_PRIMARY, getString(R.string.mini_check), v -> CheckPage.open(this)));
+        tiles.add(miniTile(R.drawable.ui_terminal, UiHelper.COL_MUTED, getString(R.string.mini_log), v -> toggleLog()));
+        if (!Plus.STORE) {
+            tiles.add(miniTile(R.drawable.ui_activity, UiHelper.COL_WARN, getString(R.string.mini_audit), v -> {
+                showTab(TAB_TOOLS);
+                toolsTab.showCheckSheet();
+            }));
+            tiles.add(miniTile(R.drawable.ui_eye, UiHelper.COL_ACCENT_2, getString(R.string.mini_hidden), v -> {
+                showTab(TAB_TOOLS);
+                toolsTab.showHidden();
+            }));
+        }
+        Collections.addAll(tiles, Plus.homeTiles(this));
+        return Tabs.grid(this, 4, tiles.toArray(new View[0]));
     }
+
+    View miniTile(int icon, int color, String label, View.OnClickListener l) {
+        LinearLayout t = new LinearLayout(this);
+        t.setOrientation(LinearLayout.VERTICAL);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(4), dp(14), dp(4), dp(12));
+        t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 20), 20));
+        FrameLayout badge = new FrameLayout(this);
+        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(color, 0.16f), 0, 12));
+        badge.addView(UiHelper.icon(this, icon, color, 19), new FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER));
+        t.addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
+        TextView tv = UiHelper.text(this, label, 12, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        tv.setSingleLine(true);
+        tv.setEllipsize(TextUtils.TruncateAt.END);
+        tv.setPadding(dp(2), dp(8), dp(2), 0);
+        tv.setGravity(Gravity.CENTER);
+        t.addView(tv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        t.setOnClickListener(l);
+        Motion.pressable(t, 0.94f);
+        return t;
+    }
+
+
+
+
 
     private View toolTile(int icon, int color, String title, String sub, View.OnClickListener l) {
         LinearLayout t = new LinearLayout(this);
         t.setOrientation(LinearLayout.VERTICAL);
         t.setPadding(dp(16), dp(16), dp(16), dp(16));
-        t.setBackground(UiHelper.ripple(this, UiHelper.pillBg(this, UiHelper.COL_SURFACE, UiHelper.COL_OUTLINE, 22), 22));
+        t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 22), 22));
         FrameLayout badge = UiHelper.iconBadge(this, icon, color);
         ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = 0;
         ((LinearLayout.LayoutParams) badge.getLayoutParams()).bottomMargin = dp(14);
@@ -668,6 +1199,7 @@ public class MainActivity extends Activity {
     }
 
     private View buildCoffeeBanner() {
+        int gold = UiHelper.LIGHT ? 0xFF8A6100 : UiHelper.COL_COFFEE_BG;   // yellow text vanishes on white
         LinearLayout coffee = new LinearLayout(this);
         coffee.setOrientation(LinearLayout.HORIZONTAL);
         coffee.setGravity(Gravity.CENTER_VERTICAL);
@@ -676,25 +1208,30 @@ public class MainActivity extends Activity {
         coffee.setBackground(UiHelper.ripple(this,
             UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.12f),
                 UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 16), 16));
-        coffee.setOnClickListener(v -> showCoffeeSheet());
+        coffee.setOnClickListener(v -> {
+            if (Plus.STORE) Plus.openStore(this);
+            else showCoffeeSheet();
+        });
 
-        ImageView ic = UiHelper.icon(this, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG, 20);
+        ImageView ic = UiHelper.icon(this, Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, gold, 20);
         ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(10);
         coffee.addView(ic);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiHelper.text(this, getString(R.string.about_coffee), 14, UiHelper.COL_COFFEE_BG, UiHelper.TF_BOLD));
-        col.addView(UiHelper.text(this, getString(R.string.about_coffee_sub), 11.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
+        col.addView(UiHelper.text(this, getString(Plus.STORE ? R.string.plus_banner_title : R.string.about_coffee),
+            14, gold, UiHelper.TF_BOLD));
+        col.addView(UiHelper.text(this, getString(Plus.STORE ? R.string.plus_banner_sub : R.string.about_coffee_sub),
+            11.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
         coffee.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-        coffee.addView(UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_COFFEE_BG, 16));
+        coffee.addView(UiHelper.icon(this, R.drawable.ui_chevron, gold, 16));
         return coffee;
     }
 
     private View buildLog() {
         logCard = UiHelper.card(this);
-        logCard.setBackground(UiHelper.pillBg(this, 0xFF070A10, UiHelper.COL_OUTLINE, 20));
+        logCard.setBackground(UiHelper.pillBg(this, UiHelper.COL_LOG_BG, UiHelper.COL_OUTLINE, 20));
         logCard.setPadding(dp(16), dp(14), dp(16), dp(16));
         logCard.addView(UiHelper.overline(this, getString(R.string.log_title), UiHelper.COL_DIM));
         logText = UiHelper.text(this, "", 11.5f, 0xFF9FB3C8, Typeface.MONOSPACE);
@@ -708,7 +1245,7 @@ public class MainActivity extends Activity {
     private void toggleLog() {
         boolean show = logCard.getVisibility() != View.VISIBLE;
         logCard.setVisibility(show ? View.VISIBLE : View.GONE);
-        logTileSub.setText(getString(show ? R.string.tool_log_hide : R.string.tool_log_show));
+        if (show) scrollTo(logCard);
         if (show) {
             logCard.setAlpha(0f);
             logCard.setTranslationY(-dp(8));
@@ -735,7 +1272,7 @@ public class MainActivity extends Activity {
         // Search field
         LinearLayout search = new LinearLayout(this);
         search.setGravity(Gravity.CENTER_VERTICAL);
-        search.setBackground(UiHelper.pillBg(this, UiHelper.COL_SURFACE, UiHelper.COL_OUTLINE, 18));
+        search.setBackground(UiHelper.glass(this, 18));
         search.setPadding(dp(16), 0, dp(12), 0);
         search.setLayoutParams(UiHelper.matchWrap(this, 12));
         search.addView(UiHelper.icon(this, R.drawable.ui_search, UiHelper.COL_DIM, 18));
@@ -793,8 +1330,7 @@ public class MainActivity extends Activity {
         TextView nt = UiHelper.text(this, getString(R.string.limit_note_short), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         nt.setLineSpacing(dp(2), 1f);
         note.addView(nt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        sec.addView(note);
-        sec.addView(buildFaqCard());
+        // 4.x showed a limit note and the FAQ here; the tags explain limits and the FAQ lives in About.
 
         listCard = UiHelper.card(this);
         listCard.setPadding(dp(14), dp(4), dp(14), dp(4));
@@ -809,8 +1345,6 @@ public class MainActivity extends Activity {
             12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
         hint.setLineSpacing(dp(3), 1f);
         hint.setPadding(dp(6), dp(16), dp(6), 0);
-        sec.addView(hint);
-
         updateFilterChips();
         return sec;
     }
@@ -877,6 +1411,7 @@ public class MainActivity extends Activity {
     }
 
     private void updateFilterChips() {
+        if (filterChips[0] == null) return;
         int games = 0;
         int selected = 0;
         for (AppEntry e : allApps) {
@@ -914,6 +1449,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        Perks.removeListener(onPerks);
+        Shell.removeListener(onShell);
+        if (toolsTab != null) toolsTab.destroy();
+        if (deviceTab != null) deviceTab.setLive(false);
         // Let the icons go as soon as the screen closes; the background service stays light.
         allApps.clear();
         if (listCard != null) listCard.removeAllViews();
@@ -973,6 +1512,7 @@ public class MainActivity extends Activity {
     }
 
     private void refreshList() {
+        if (listCard == null) return;   // Apps tab not built yet
         listCard.removeAllViews();
         int shown = 0;
         for (AppEntry e : allApps) {
@@ -1112,7 +1652,7 @@ public class MainActivity extends Activity {
         GameCaps.Info caps = GameCaps.get(e.packageName);
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
-        final android.app.Dialog[] holder = new android.app.Dialog[1];
+        final Subpages.Handle[] holder = new Subpages.Handle[1];
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -1143,7 +1683,7 @@ public class MainActivity extends Activity {
         rateLabel.setPadding(dp(2), dp(22), 0, dp(10));
         c.addView(rateLabel);
         LinearLayout seg = new LinearLayout(this);
-        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, 0.28f), UiHelper.COL_OUTLINE, 16));
+        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
         List<TextView> opts = new ArrayList<>();
         int[] rates = FpsApplier.selectableRates(this);
@@ -1174,11 +1714,15 @@ public class MainActivity extends Activity {
         styleOptions(opts, FpsApplier.getGameFps(this, e.packageName));
         c.addView(seg, UiHelper.matchWrap(this, 0));
 
+        View community = Community.card(this, e.packageName);
+        if (community != null) c.addView(community);
+        Plus.gameSheet(this, c, e.packageName, e.label, e.icon);
+
         TextView report = UiHelper.button(this, getString(R.string.check_game_help), R.drawable.ui_gauge, false, v -> {
             holder[0].dismiss();
             showGameCheck(e);
         });
-        ((LinearLayout.LayoutParams) report.getLayoutParams()).topMargin = dp(20);
+        ((LinearLayout.LayoutParams) report.getLayoutParams()).topMargin = dp(10);
         c.addView(report);
         TextView close = UiHelper.button(this, getString(R.string.dlg_close), 0, false, v -> holder[0].dismiss());
         close.setBackground(UiHelper.ripple(this, null, 18));
@@ -1186,15 +1730,15 @@ public class MainActivity extends Activity {
         ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(4);
         c.addView(close);
 
-        holder[0] = UiHelper.sheet(this, c);
+        holder[0] = Subpages.page(this, c);
         holder[0].show();
     }
 
-    private void styleOptions(List<TextView> opts, int selected) {
+    void styleOptions(List<TextView> opts, int selected) {
         for (TextView o : opts) {
             boolean on = (Integer) o.getTag() == selected;
             o.setTextColor(on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED);
-            o.setBackground(on ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, 0xFF818CF8)
+            o.setBackground(on ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2)
                 : UiHelper.ripple(this, null, 12));
         }
     }
@@ -1205,7 +1749,7 @@ public class MainActivity extends Activity {
             if (selectedPackages.contains(entry.packageName)) candidates.add(entry);
         }
         if (candidates.isEmpty()) {
-            scrollTo(appsSection);
+            showTab(TAB_APPS);
             return;
         }
         String[] labels = new String[candidates.size()];
@@ -1213,7 +1757,7 @@ public class MainActivity extends Activity {
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(R.string.check_game_help)
             .setItems(labels, (dialog, index) -> showGameCheck(candidates.get(index)))
-            .setNegativeButton(R.string.check_browse_apps, (dialog, which) -> scrollTo(appsSection))
+            .setNegativeButton(R.string.check_browse_apps, (dialog, which) -> showTab(TAB_APPS))
             .show();
     }
 
@@ -1257,7 +1801,7 @@ public class MainActivity extends Activity {
             content.addView(preView, UiHelper.matchWrap(this, 10));
         }
 
-        android.app.Dialog dialog = UiHelper.sheet(this, content);
+        Subpages.Handle dialog = Subpages.page(this, content);
         if (pkOk) {
             content.addView(UiHelper.button(this, getString(R.string.dlg_report), R.drawable.ui_flag, true, v -> {
                 dialog.dismiss();
@@ -1344,7 +1888,8 @@ public class MainActivity extends Activity {
             + "- Hyper120 display test: " + (checkResultTarget > 0
                 ? String.format(Locale.US, "requested %d Hz | display %d Hz | Hyper120 test %.1f FPS",
                     checkResultTarget, checkDisplayHz, checkMeasuredFps) : "not run for current target") + "\n"
-            + FpsApplier.backgroundReport(this);
+            + FpsApplier.backgroundReport(this)
+            + (result.equals("Not sure") ? "" : Community.reportBlock(this, e.packageName, result.startsWith("Works")));
         try {
             UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new?title="
                 + java.net.URLEncoder.encode(title, "UTF-8") + "&body=" + java.net.URLEncoder.encode(body, "UTF-8"));
@@ -1359,11 +1904,11 @@ public class MainActivity extends Activity {
         GradientDrawable d;
         if (on) {
             d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{UiHelper.COL_PRIMARY, 0xFF818CF8});
+                new int[]{UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2});
         } else {
             d = new GradientDrawable();
             d.setColor(0);
-            d.setStroke(dp(2), 0xFF323B4E);
+            d.setStroke(dp(2), UiHelper.LIGHT ? 0xFFC3CAD6 : 0xFF323B4E);
         }
         d.setShape(GradientDrawable.OVAL);
         e.check.setBackground(d);
@@ -1384,7 +1929,7 @@ public class MainActivity extends Activity {
         else stopService(svc);
     }
 
-    private void applyNow(boolean animateBtn, String reason) {
+    void applyNow(boolean animateBtn, String reason) {
         FpsApplier.ApplyResult res = FpsApplier.apply120Hz(this, selectedPackages);
         updateStatusChip(res.powerKeeperFound);
         appCountText.setText(getResources().getQuantityString(R.plurals.apps_count, res.count, res.count));
@@ -1451,16 +1996,16 @@ public class MainActivity extends Activity {
         }
 
         void begin() {
-            FpsApplier.applyTargetFps(MainActivity.this, java.util.Collections.singleton(getPackageName()), fps);
+            FpsApplier.applyTargetFps(HomeActivity.this, java.util.Collections.singleton(getPackageName()), fps);
             setWindowRate(fps);
             ui.removeCallbacks(resetBtnRunnable);
             applyBtn.setText(getString(R.string.check_running, fps));
             setButtonIcon(R.drawable.ui_gauge);
             android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
-                UiHelper.gradientBg(MainActivity.this, 18, UiHelper.COL_PRIMARY, 0xFF818CF8), Gravity.START,
+                UiHelper.gradientBg(HomeActivity.this, 18, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2), Gravity.START,
                 android.graphics.drawable.ClipDrawable.HORIZONTAL);
             applyBtn.setBackground(new android.graphics.drawable.LayerDrawable(new Drawable[]{
-                UiHelper.gradientBg(MainActivity.this, 18, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.45f), UiHelper.alpha(0xFF818CF8, 0.45f)), fill}));
+                UiHelper.gradientBg(HomeActivity.this, 18, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.45f), UiHelper.alpha(UiHelper.COL_ACCENT_2, 0.45f)), fill}));
             anim = android.animation.ValueAnimator.ofInt(0, 10000);
             anim.setDuration(2400);
             anim.addUpdateListener(a -> fill.setLevel((Integer) a.getAnimatedValue()));
@@ -1576,7 +2121,7 @@ public class MainActivity extends Activity {
             else addCheckAction(R.string.check_report, v -> reportCheck(fps, displayHz, measured));
         } else {
             FpsApplier.recordVerifiedWorking(this);
-            if (FpsApplier.shouldShowCoffeePrompt(this)) {
+            if (FpsApplier.shouldShowCoffeePrompt(this) && Perks.tier(this) == Perks.TIER_FREE) {
                 ui.postDelayed(() -> {
                     if (!isFinishing() && !isDestroyed()) showCoffeeSheet();
                 }, 1400L);
@@ -1609,16 +2154,20 @@ public class MainActivity extends Activity {
         t.setPadding(0, dp(12), 0, dp(8));
         c.addView(t);
 
-        TextView b = UiHelper.text(this, getString(R.string.coffee_prompt_body), 14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        TextView b = UiHelper.text(this, getString(Plus.STORE ? R.string.coffee_prompt_body_play : R.string.coffee_prompt_body),
+            14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         b.setGravity(Gravity.CENTER);
         b.setLineSpacing(dp(4), 1f);
         b.setPadding(dp(4), 0, dp(4), 0);
         c.addView(b);
 
-        TextView support = UiHelper.button(this, getString(R.string.coffee_cta_1usd), R.drawable.ui_coffee, true, v -> {
+        TextView support = UiHelper.button(this, getString(Plus.STORE ? R.string.plus_title : R.string.coffee_cta_1usd),
+            Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, true, v -> {
             FpsApplier.dismissCoffeePrompt(this);
             holder[0].dismiss();
-            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+            // Play build: payments go through Google Play Billing only (Payments policy)
+            if (Plus.STORE) Plus.openStore(this);
+            else UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
         });
         support.setTextColor(0xFF1A1200);
         support.setBackground(UiHelper.ripple(this,
@@ -1681,8 +2230,7 @@ public class MainActivity extends Activity {
 
     /** Opens the FAQ card and scrolls to it. */
     private void openFaq() {
-        fillFaq(true);
-        scrollTo(faqSlot);
+        showTab(TAB_ABOUT);
     }
 
     private void scrollTo(View section) {
@@ -1709,14 +2257,14 @@ public class MainActivity extends Activity {
         applyBtn.setCompoundDrawables(d, null, null, null);
     }
 
-    private void appendLog(String msg) {
+    void appendLog(String msg) {
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         logLines.addLast(ts + "  " + msg);
         while (logLines.size() > 6) logLines.removeFirst();
         logText.setText(TextUtils.join("\n", logLines));
     }
 
-    private int dp(float v) {
+    int dp(float v) {
         return UiHelper.dp(this, v);
     }
 }

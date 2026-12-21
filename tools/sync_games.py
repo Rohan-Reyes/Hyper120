@@ -76,8 +76,17 @@ def sync_faq():
     write('web/faq.json', compact)
 
 
+def sync_community():
+    """data/community.json (tools/merge_results.py) -> bundled copy + the one the app fetches daily."""
+    with open(os.path.join(ROOT, 'data', 'community.json'), encoding='utf-8') as f:
+        compact = json.dumps(json.load(f), ensure_ascii=False, separators=(',', ':')) + '\n'
+    write('res/raw/community.json', compact)
+    write('web/community.json', compact)
+
+
 def main():
     data = load()
+    sync_community()
     games = data['games']
     compact = json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n'
     write('res/raw/games.json', compact)

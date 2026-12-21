@@ -1,0 +1,375 @@
+{
+ "version": 1,
+ "packages": [
+  {
+   "tier": "safe",
+   "pkg": "com.miui.msa.global",
+   "name": "MSA (system ads)",
+   "note": {
+    "en": "System ads daemon",
+    "es": "Demonio de anuncios del sistema",
+    "in": "Daemon iklan sistem"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.analytics",
+   "name": "Analytics",
+   "note": {
+    "en": "Usage and ad analytics",
+    "es": "Analítica de uso y anuncios",
+    "in": "Analitik penggunaan dan iklan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.daemon",
+   "name": "System Daemon",
+   "note": {
+    "en": "Background telemetry",
+    "es": "Telemetría en segundo plano",
+    "in": "Telemetri latar belakang"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.miservice",
+   "name": "Services & Feedback",
+   "note": {
+    "en": "Feedback app",
+    "es": "App de comentarios",
+    "in": "Aplikasi masukan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.bugreport",
+   "name": "Bug Report",
+   "note": {
+    "en": "Bug report uploader",
+    "es": "Subidor de informes de errores",
+    "in": "Pengunggah laporan bug"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.xiaomi.mipicks",
+   "name": "GetApps",
+   "note": {
+    "en": "Xiaomi app store (Global)",
+    "es": "Tienda de apps de Xiaomi",
+    "in": "Toko aplikasi Xiaomi"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.xiaomi.glgm",
+   "name": "Games",
+   "note": {
+    "en": "Game centre with ad recommendations",
+    "es": "Centro de juegos con anuncios",
+    "in": "Pusat game dengan rekomendasi iklan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.mi.globalminusscreen",
+   "name": "App Vault",
+   "note": {
+    "en": "Left home screen page, if unused",
+    "es": "Página izquierda, si no la usas",
+    "in": "Halaman kiri, jika tidak dipakai"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.mi.globalbrowser",
+   "name": "Mi Browser",
+   "note": {
+    "en": "If you use Chrome or Brave",
+    "es": "Si usas Chrome o Brave",
+    "in": "Jika memakai Chrome atau Brave"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.player",
+   "name": "Mi Music",
+   "note": {
+    "en": "Ad-heavy music player",
+    "es": "Reproductor con muchos anuncios",
+    "in": "Pemutar musik penuh iklan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.videoplayer",
+   "name": "Mi Video",
+   "note": {
+    "en": "Ad-heavy video player",
+    "es": "Reproductor de vídeo con anuncios",
+    "in": "Pemutar video penuh iklan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.yellowpage",
+   "name": "Yellow Pages",
+   "note": {
+    "en": "Caller lookup",
+    "es": "Identificación de llamadas",
+    "in": "Pencarian penelepon"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.hybrid",
+   "name": "Quick Apps",
+   "note": {
+    "en": "Quick Apps framework",
+    "es": "Marco de Quick Apps",
+    "in": "Kerangka Quick Apps"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.miui.hybrid.accessory",
+   "name": "Quick Apps accessory",
+   "note": {
+    "en": "Quick Apps helper",
+    "es": "Asistente de Quick Apps",
+    "in": "Pembantu Quick Apps"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.facebook.services",
+   "name": "Facebook Services",
+   "note": {
+    "en": "Pre-installed Facebook background service",
+    "es": "Servicio preinstalado de Facebook",
+    "in": "Layanan Facebook bawaan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.facebook.system",
+   "name": "Facebook App Installer",
+   "note": {
+    "en": "Pre-installed Facebook installer",
+    "es": "Instalador preinstalado de Facebook",
+    "in": "Penginstal Facebook bawaan"
+   }
+  },
+  {
+   "tier": "safe",
+   "pkg": "com.facebook.appmanager",
+   "name": "Facebook App Manager",
+   "note": {
+    "en": "Pre-installed Facebook updater",
+    "es": "Actualizador preinstalado de Facebook",
+    "in": "Pembaru Facebook bawaan"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.cloudservice",
+   "name": "Xiaomi Cloud",
+   "note": {
+    "en": "Breaks Mi Cloud and Find Device",
+    "es": "Rompe Mi Cloud y Buscar dispositivo",
+    "in": "Merusak Mi Cloud dan Find Device"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.cloudbackup",
+   "name": "Cloud Backup",
+   "note": {
+    "en": "Breaks Xiaomi cloud backups",
+    "es": "Rompe las copias en la nube",
+    "in": "Merusak cadangan cloud"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.micloudsync",
+   "name": "Mi Cloud Sync",
+   "note": {
+    "en": "Stops contacts/notes sync to Mi Cloud",
+    "es": "Detiene la sincronización con Mi Cloud",
+    "in": "Menghentikan sinkronisasi Mi Cloud"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.xiaomi.midrop",
+   "name": "ShareMe",
+   "note": {
+    "en": "File sharing app",
+    "es": "App para compartir archivos",
+    "in": "Aplikasi berbagi file"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.notes",
+   "name": "Notes",
+   "note": {
+    "en": "Your notes stay in the app data",
+    "es": "Tus notas quedan en los datos",
+    "in": "Catatan tetap di data aplikasi"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.compass",
+   "name": "Compass",
+   "note": {
+    "en": "Compass app",
+    "es": "App de brújula",
+    "in": "Aplikasi kompas"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.calculator",
+   "name": "Calculator",
+   "note": {
+    "en": "Calculator (also in Control Centre)",
+    "es": "Calculadora (también en el Centro de control)",
+    "in": "Kalkulator (juga di Pusat Kontrol)"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.miui.weather2",
+   "name": "Weather",
+   "note": {
+    "en": "Breaks lock screen and widget weather",
+    "es": "Rompe el tiempo en la pantalla de bloqueo",
+    "in": "Merusak cuaca di layar kunci"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.xiaomi.payment",
+   "name": "Mi Coin / Payment",
+   "note": {
+    "en": "Breaks Xiaomi store payments",
+    "es": "Rompe pagos de la tienda Xiaomi",
+    "in": "Merusak pembayaran toko Xiaomi"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.mipay.wallet.in",
+   "name": "Mi Pay (India)",
+   "note": {
+    "en": "Breaks Mi Pay",
+    "es": "Rompe Mi Pay",
+    "in": "Merusak Mi Pay"
+   }
+  },
+  {
+   "tier": "advanced",
+   "pkg": "com.tencent.soter.soterserver",
+   "name": "SOTER",
+   "note": {
+    "en": "Breaks fingerprint payments in WeChat/Alipay",
+    "es": "Rompe pagos con huella en WeChat/Alipay",
+    "in": "Merusak pembayaran sidik jari WeChat/Alipay"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.miui.securitycenter",
+   "name": "Security",
+   "note": {
+    "en": "Bootloop risk. Also runs Game Turbo, Autostart and permissions",
+    "es": "Riesgo de bucle de arranque",
+    "in": "Risiko bootloop"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.miui.miwallpaper",
+   "name": "Wallpaper",
+   "note": {
+    "en": "Breaks the lock screen and wallpaper picker",
+    "es": "Rompe la pantalla de bloqueo y fondos",
+    "in": "Merusak layar kunci dan pemilih wallpaper"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.miui.powerkeeper",
+   "name": "PowerKeeper",
+   "note": {
+    "en": "Breaks adaptive refresh rate and the Hyper120 override",
+    "es": "Rompe la tasa adaptativa y Hyper120",
+    "in": "Merusak refresh adaptif dan Hyper120"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.xiaomi.joyose",
+   "name": "Joyose",
+   "note": {
+    "en": "Breaks Game Turbo GPU tuning",
+    "es": "Rompe el ajuste de GPU de Game Turbo",
+    "in": "Merusak penyetelan GPU Game Turbo"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.xiaomi.xmsf",
+   "name": "Xiaomi Service Framework",
+   "note": {
+    "en": "Breaks HyperOS push and OTA updates",
+    "es": "Rompe las notificaciones push y OTA",
+    "in": "Merusak push dan update OTA"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.xiaomi.finddevice",
+   "name": "Find Device",
+   "note": {
+    "en": "Bootloop risk",
+    "es": "Riesgo de bucle de arranque",
+    "in": "Risiko bootloop"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.miui.home",
+   "name": "System launcher",
+   "note": {
+    "en": "Breaks the home screen and gesture navigation",
+    "es": "Rompe la pantalla de inicio y gestos",
+    "in": "Merusak layar utama dan navigasi gestur"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.mi.android.globallauncher",
+   "name": "POCO Launcher",
+   "note": {
+    "en": "Breaks the home screen and gesture navigation",
+    "es": "Rompe la pantalla de inicio y gestos",
+    "in": "Merusak layar utama dan navigasi gestur"
+   }
+  },
+  {
+   "tier": "protected",
+   "pkg": "com.xiaomi.bluetooth",
+   "name": "Xiaomi Bluetooth",
+   "note": {
+    "en": "Breaks the Bluetooth stack",
+    "es": "Rompe el Bluetooth",
+    "in": "Merusak Bluetooth"
+   }
+  }
+ ]
+}

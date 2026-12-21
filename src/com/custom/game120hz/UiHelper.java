@@ -29,21 +29,29 @@ public final class UiHelper {
     public static final String GITHUB_REPO_URL = "https://github.com/Rohan-Reyes/Hyper120";
 
     // Colour tokens
-    public static final int COL_BG = Color.parseColor("#0A0D14");
-    public static final int COL_SURFACE = Color.parseColor("#11161F");
-    public static final int COL_SURFACE_2 = Color.parseColor("#181E2A");
-    public static final int COL_SURFACE_SEL = Color.parseColor("#0F2231");
-    public static final int COL_OUTLINE = Color.parseColor("#222A3A");
-    public static final int COL_DIVIDER = Color.parseColor("#1A202C");
-    public static final int COL_PRIMARY = Color.parseColor("#38BDF8");
+    public static int COL_BG = Color.parseColor("#0A0D14");
+    public static int COL_SURFACE = Color.parseColor("#11161F");
+    public static int COL_SURFACE_2 = Color.parseColor("#181E2A");
+    public static int COL_SURFACE_SEL = Color.parseColor("#0F2231");
+    public static int COL_OUTLINE = Color.parseColor("#222A3A");
+    public static int COL_DIVIDER = Color.parseColor("#1A202C");
+    public static int COL_PRIMARY = Color.parseColor("#38BDF8");
+    /** Second gradient stop next to COL_PRIMARY; both follow the Gold accent theme. */
+    public static int COL_ACCENT_2 = Color.parseColor("#818CF8");
     public static final int COL_INDIGO = Color.parseColor("#6366F1");
-    public static final int COL_TEAL = Color.parseColor("#2DD4BF");
+    public static int COL_TEAL = Color.parseColor("#2DD4BF");
     public static final int COL_ON_PRIMARY = Color.parseColor("#04121C");
-    public static final int COL_TEXT = Color.parseColor("#F1F5F9");
-    public static final int COL_MUTED = Color.parseColor("#8B97AC");
-    public static final int COL_DIM = Color.parseColor("#5A6478");
-    public static final int COL_WARN = Color.parseColor("#FBBF24");
-    public static final int COL_ERROR = Color.parseColor("#F87171");
+    public static int COL_TEXT = Color.parseColor("#F1F5F9");
+    public static int COL_MUTED = Color.parseColor("#8B97AC");
+    public static int COL_DIM = Color.parseColor("#5A6478");
+    public static int COL_WARN = Color.parseColor("#FBBF24");
+    public static int COL_ERROR = Color.parseColor("#F87171");
+    public static final int COL_GOOD = Color.parseColor("#4ADE80");
+    /** True while the light theme is active (set by Theme.apply). */
+    public static boolean LIGHT = false;
+    /** Hero card gradient stops, log background: follow the theme. */
+    public static int COL_HERO_A = Color.parseColor("#0E2233"), COL_HERO_B = Color.parseColor("#141530");
+    public static int COL_LOG_BG = Color.parseColor("#070A10");
     public static final int COL_COFFEE_BG = Color.parseColor("#FFDD00");
     public static final int COL_COFFEE_FG = Color.parseColor("#101820");
 
@@ -63,9 +71,20 @@ public final class UiHelper {
     }
 
     public static void setupDarkBars(Activity act) {
+        Theme.apply(act);   // every screen calls this first, so the Gold accent/AMOLED theme lands before any view is built
         Window w = act.getWindow();
         w.setStatusBarColor(COL_BG);
         w.setNavigationBarColor(COL_BG);
+        View decor = w.getDecorView();
+        if (Build.VERSION.SDK_INT >= 30 && w.getInsetsController() != null) {
+            int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            w.getInsetsController().setSystemBarsAppearance(LIGHT ? mask : 0, mask);
+        } else {
+            int f = decor.getSystemUiVisibility();
+            int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            decor.setSystemUiVisibility(LIGHT ? f | light : f & ~light);
+        }
     }
 
     // ---------- Drawables ----------
@@ -86,12 +105,21 @@ public final class UiHelper {
         return gd;
     }
 
+    /** Liquid Glass surface (see {@link Glass}). */
+    public static Drawable glass(Activity act, int radiusDp) {
+        return Glass.surface(act.getResources().getDisplayMetrics().density, radiusDp);
+    }
+
+    public static Drawable glassTint(Activity act, int radiusDp, int tint) {
+        return Glass.tinted(act.getResources().getDisplayMetrics().density, radiusDp, tint);
+    }
+
     /** Wraps a background in a ripple so taps get Material feedback. */
     public static Drawable ripple(Activity act, Drawable content, int radiusDp) {
         GradientDrawable mask = new GradientDrawable();
         mask.setColor(Color.WHITE);
         mask.setCornerRadius(dp(act, radiusDp));
-        return new RippleDrawable(ColorStateList.valueOf(0x22FFFFFF), content, mask);
+        return new RippleDrawable(ColorStateList.valueOf(alpha(COL_TEXT, LIGHT ? 0.10f : 0.13f)), content, mask);
     }
 
     // ---------- Text ----------
@@ -139,7 +167,7 @@ public final class UiHelper {
     /** Circular 44dp icon button. */
     public static FrameLayout iconButton(Activity act, int resId, View.OnClickListener l) {
         FrameLayout f = new FrameLayout(act);
-        f.setBackground(ripple(act, pillBg(act, COL_SURFACE, COL_OUTLINE, 22), 22));
+        f.setBackground(ripple(act, glass(act, 22), 22));
         f.addView(icon(act, resId, COL_TEXT, 20),
             new FrameLayout.LayoutParams(dp(act, 20), dp(act, 20), Gravity.CENTER));
         f.setLayoutParams(new LinearLayout.LayoutParams(dp(act, 44), dp(act, 44)));
@@ -153,7 +181,7 @@ public final class UiHelper {
     public static LinearLayout card(Activity act) {
         LinearLayout c = new LinearLayout(act);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.setBackground(pillBg(act, COL_SURFACE, COL_OUTLINE, 24));
+        c.setBackground(glass(act, 24));
         c.setPadding(dp(act, 18), dp(act, 18), dp(act, 18), dp(act, 18));
         c.setLayoutParams(matchWrap(act, 12));
         return c;
@@ -212,6 +240,8 @@ public final class UiHelper {
             TextView s = text(act, subtitle, 12.5f, COL_MUTED, TF_REGULAR);
             s.setPadding(0, dp(act, 5), 0, 0);
             s.setLineSpacing(dp(act, 2), 1f);
+            s.setMaxLines(2);
+            s.setEllipsize(TextUtils.TruncateAt.END);
             s.setTag("subtitle");
             col.addView(s);
         }
@@ -318,7 +348,7 @@ public final class UiHelper {
         Switch sw = new Switch(act);
         int[][] states = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(states, new int[]{COL_PRIMARY, Color.parseColor("#9AA5B8")}));
-        sw.setTrackTintList(new ColorStateList(states, new int[]{alpha(COL_PRIMARY, 0.45f), COL_OUTLINE}));
+        sw.setTrackTintList(new ColorStateList(states, new int[]{alpha(COL_PRIMARY, 0.45f), alpha(COL_TEXT, LIGHT ? 0.18f : 0.22f)}));
         sw.setPadding(dp(act, 12), 0, 0, 0);
         return sw;
     }
@@ -338,24 +368,50 @@ public final class UiHelper {
             b.setCompoundDrawables(d, null, null, null);
             b.setCompoundDrawablePadding(dp(act, 8));
         }
+        centerWithIcon(b);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(act, 52));
         b.setLayoutParams(lp);
         b.setOnClickListener(l);
+        Motion.pressable(b);
         return b;
+    }
+
+    /**
+     * Centres icon + label as one group (a left compound drawable otherwise pushes the text right).
+     * Re-runs when the size or the text changes.
+     */
+    public static void centerWithIcon(TextView b) {
+        Runnable fit = () -> {
+            android.graphics.drawable.Drawable[] d = b.getCompoundDrawables();
+            int w = b.getWidth();
+            if (w == 0) return;
+            float text = b.getPaint().measureText(b.getText().toString());
+            int icon = d[0] != null ? d[0].getBounds().width() + b.getCompoundDrawablePadding() : 0;
+            int side = Math.max(0, Math.round((w - text - icon) / 2f) - 1);
+            if (b.getPaddingLeft() != side || b.getPaddingRight() != side) b.setPadding(side, b.getPaddingTop(), side, b.getPaddingBottom());
+        };
+        b.addOnLayoutChangeListener((v, l, t, r, bo, ol, ot, or, ob) -> { if (r - l != or - ol) v.post(fit); });
+        b.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence x, int i, int j, int k) {}
+            @Override public void onTextChanged(CharSequence x, int i, int j, int k) {}
+            @Override public void afterTextChanged(android.text.Editable e) { b.post(fit); }
+        });
     }
 
     public static void styleButton(Activity act, TextView b, boolean primary) {
         Drawable bg = primary
-            ? gradientBg(act, 18, COL_PRIMARY, Color.parseColor("#818CF8"))
-            : pillBg(act, COL_SURFACE_2, COL_OUTLINE, 18);
+            ? gradientBg(act, 18, COL_PRIMARY, COL_ACCENT_2)
+            : glass(act, 18);
         b.setBackground(ripple(act, bg, 18));
     }
 
     /** Status chip with a leading dot. */
     public static TextView chip(Activity act, String label, int color) {
+        if (LIGHT) color = Theme.mix(color, 0xFF000000, 0.32f);   // bright tier colours need contrast on white
         TextView c = text(act, label, 11.5f, color, TF_BOLD);
         c.setLetterSpacing(0.06f);
+        c.setGravity(Gravity.CENTER);
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         dot.setColor(color);
@@ -368,6 +424,7 @@ public final class UiHelper {
     }
 
     public static void setChip(Activity act, TextView c, String label, int color) {
+        if (LIGHT) color = Theme.mix(color, 0xFF000000, 0.32f);
         c.setText(label);
         c.setTextColor(color);
         GradientDrawable dot = new GradientDrawable();
@@ -407,6 +464,11 @@ public final class UiHelper {
             }
             v.setPadding(side, Math.max(topInset, dp(act, 24)) + extraTop, side, bottom + bottomInset);
             return insets;
+        });
+        // Views added to a window that is already up aren't sent the insets unless they ask.
+        root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { v.requestApplyInsets(); }
+            @Override public void onViewDetachedFromWindow(View v) {}
         });
         root.requestApplyInsets();
     }
@@ -463,7 +525,7 @@ public final class UiHelper {
         android.app.Dialog d = new android.app.Dialog(act);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         android.widget.ScrollView sv = new android.widget.ScrollView(act);
-        sv.setBackground(pillBg(act, COL_SURFACE, COL_OUTLINE, 28));
+        sv.setBackground(Glass.sheet(act.getResources().getDisplayMetrics().density, 30));
         sv.setPadding(dp(act, 20), dp(act, 22), dp(act, 20), dp(act, 20));
         sv.addView(content);
         d.setContentView(sv);

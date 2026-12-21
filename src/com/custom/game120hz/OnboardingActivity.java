@@ -102,10 +102,12 @@ public class OnboardingActivity extends Activity {
         UiHelper.setupDarkBars(this);
         updater = FpsApplier.isUpdateFromOlder(this);
         FaqData.init(this);
+        // Live supporter wall: redraw the support page if new names arrive while it is open.
+        Plus.refreshWall(this, () -> { if (!isFinishing() && page >= 3) render(); });
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(UiHelper.COL_BG);
+        root.setBackground(new Glass.Ambient());
         UiHelper.applyNotchSafePadding(this, root, 22, 12, 22);
 
         LinearLayout top = new LinearLayout(this);
@@ -171,6 +173,7 @@ public class OnboardingActivity extends Activity {
         if (page == 2) render();  // refresh checklist ticks after returning from Settings
     }
 
+    @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {
         if (page > 0) {
@@ -415,13 +418,16 @@ public class OnboardingActivity extends Activity {
         note.setGravity(Gravity.CENTER);
         card.addView(note);
 
-        TextView coffeeBtn = UiHelper.button(this, getString(R.string.coffee_cta_1usd), R.drawable.ui_coffee, true, v -> {
+        TextView coffeeBtn = UiHelper.button(this, getString(Plus.STORE ? R.string.plus_title : R.string.coffee_cta_1usd),
+            Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, true, v -> {
             v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
             supportSecondsLeft = 0;
             supportUnlocked = true;
             timerHandler.removeCallbacks(supportTick);
             styleNext();
-            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+            // Play build: Google Play Billing only; the coffee link stays on GitHub and the website
+            if (Plus.STORE) Plus.openStore(this);
+            else UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
         });
         coffeeBtn.setTextColor(0xFF1A1200);
         coffeeBtn.setBackground(UiHelper.ripple(this,
@@ -431,6 +437,9 @@ public class OnboardingActivity extends Activity {
         ((LinearLayout.LayoutParams) coffeeBtn.getLayoutParams()).topMargin = dp(18);
         card.addView(coffeeBtn);
         body.addView(card);
+
+        View wall = Plus.setupWall(this);
+        if (wall != null) body.addView(wall);
 
         TextView free = UiHelper.text(this, getString(R.string.ob4_free_note), 12.5f, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
         free.setGravity(Gravity.CENTER);
@@ -442,6 +451,7 @@ public class OnboardingActivity extends Activity {
             timerHandler.postDelayed(supportTick, 1000L);
         }
     }
+
 
     private void addSetupFaq(String... ids) {
         LinearLayout faq = UiHelper.card(this);

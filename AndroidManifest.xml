@@ -1,20 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Package, versions and SDK levels live in build.gradle.kts (tools/build.sh reads them from there). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.custom.game120hz"
-    android:versionCode="24"
-    android:versionName="4.6">
-
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Performance overlay (user turns it on and grants "Display over other apps"). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Only launchable apps are listed, so no QUERY_ALL_PACKAGES is needed. -->
     <queries>
         <package android:name="com.miui.powerkeeper" />
+        <!-- v5 Device/Tools tabs: version info and hidden-settings resolution only (no QUERY_ALL_PACKAGES). -->
+        <package android:name="com.xiaomi.joyose" />
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.miui.securitycore" />
+        <package android:name="com.miui.cit" />
+        <package android:name="com.xiaomi.misettings" />
+        <package android:name="com.android.settings" />
+        <package android:name="com.android.systemui" />
+        <package android:name="com.android.phone" />
+        <package android:name="com.android.permissioncontroller" />
+        <package android:name="com.google.android.permissioncontroller" />
+        <package android:name="com.google.android.gms" />
+        <package android:name="moe.shizuku.privileged.api" />
+        <package android:name="com.miui.notification" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -29,13 +42,20 @@
         android:allowBackup="false">
 
         <activity
+            android:name=".HomeActivity"
+            android:launchMode="singleTop"
+            android:exported="false" />
+
+        <!-- ".MainActivity" keeps the pre-5.0 component name so existing home-screen icons keep working. -->
+        <activity-alias
             android:name=".MainActivity"
+            android:targetActivity=".HomeActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
 
         <activity
             android:name=".OnboardingActivity"
@@ -45,9 +65,15 @@
             android:name=".AboutActivity"
             android:exported="false" />
 
-        <activity
-            android:name=".FpsTesterActivity"
-            android:exported="false" />
+        <!-- Shizuku (optional): lets the Shizuku app hand us its binder for Live FPS, debloat and ADB tweaks. -->
+        <provider
+            android:name="rikka.shizuku.ShizukuProvider"
+            android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
 
         <service
             android:name=".Auto120Service"
@@ -56,6 +82,15 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="game_refresh_rate_override" />
+        </service>
+
+        <service
+            android:name=".OverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="performance_overlay" />
         </service>
 
         <service
@@ -79,6 +114,16 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/hyper120_widget_info" />
+        </receiver>
+
+        <!-- Tasker / MacroDroid control. Does nothing until the user turns it on in About. -->
+        <receiver
+            android:name=".AutomationReceiver"
+            android:exported="true"
+            tools:ignore="ExportedReceiver">
+            <intent-filter>
+                <action android:name="com.custom.game120hz.SET" />
+            </intent-filter>
         </receiver>
 
         <receiver

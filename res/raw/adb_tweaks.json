@@ -1,0 +1,290 @@
+[
+ {
+  "key": "whitelist",
+  "title": {
+   "en": "Whitelist Hyper120 from background killing",
+   "es": "Excluir Hyper120 del cierre en segundo plano",
+   "in": "Kecualikan Hyper120 dari penutupan latar"
+  },
+  "desc": {
+   "en": "Doze whitelist + RUN_ANY_IN_BACKGROUND",
+   "es": "Lista blanca Doze + RUN_ANY_IN_BACKGROUND",
+   "in": "Daftar putih Doze + RUN_ANY_IN_BACKGROUND"
+  },
+  "apply": "dumpsys deviceidle whitelist +com.custom.game120hz; appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow",
+  "restore": "dumpsys deviceidle whitelist -com.custom.game120hz; appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND default",
+  "check": "dumpsys deviceidle whitelist | grep -c com.custom.game120hz",
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "ads",
+  "title": {
+   "en": "Disable system ads & telemetry",
+   "es": "Desactivar anuncios y telemetría",
+   "in": "Nonaktifkan iklan & telemetri sistem"
+  },
+  "desc": {
+   "en": "Disables msa, analytics and daemon for user 0",
+   "es": "Desactiva msa, analytics y daemon",
+   "in": "Nonaktifkan msa, analytics, dan daemon"
+  },
+  "apply": "for p in com.miui.msa.global com.miui.analytics com.miui.daemon; do pm disable-user --user 0 $p; done",
+  "restore": "for p in com.miui.msa.global com.miui.analytics com.miui.daemon; do pm enable $p; done",
+  "check": null,
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "anim05",
+  "title": {
+   "en": "Animation speed 0.5x",
+   "es": "Velocidad de animación 0.5x",
+   "in": "Kecepatan animasi 0.5x"
+  },
+  "desc": {
+   "en": "window, transition and animator scales",
+   "es": "escalas de ventana, transición y animador",
+   "in": "skala jendela, transisi, dan animator"
+  },
+  "apply": "settings put global window_animation_scale 0.5; settings put global transition_animation_scale 0.5; settings put global animator_duration_scale 0.5",
+  "restore": null,
+  "check": null,
+  "kind": "anim",
+  "danger": false
+ },
+ {
+  "key": "anim075",
+  "title": {
+   "en": "Animation speed 0.75x",
+   "es": "Velocidad de animación 0.75x",
+   "in": "Kecepatan animasi 0.75x"
+  },
+  "desc": {
+   "en": "window, transition and animator scales",
+   "es": "escalas de ventana, transición y animador",
+   "in": "skala jendela, transisi, dan animator"
+  },
+  "apply": "settings put global window_animation_scale 0.75; settings put global transition_animation_scale 0.75; settings put global animator_duration_scale 0.75",
+  "restore": null,
+  "check": null,
+  "kind": "anim",
+  "danger": false
+ },
+ {
+  "key": "anim10",
+  "title": {
+   "en": "Animation speed 1.0x",
+   "es": "Velocidad de animación 1.0x",
+   "in": "Kecepatan animasi 1.0x"
+  },
+  "desc": {
+   "en": "window, transition and animator scales",
+   "es": "escalas de ventana, transición y animador",
+   "in": "skala jendela, transisi, dan animator"
+  },
+  "apply": "settings put global window_animation_scale 1.0; settings put global transition_animation_scale 1.0; settings put global animator_duration_scale 1.0",
+  "restore": null,
+  "check": null,
+  "kind": "anim",
+  "danger": false
+ },
+ {
+  "key": "gesture",
+  "title": {
+   "en": "Hide gesture bar",
+   "es": "Ocultar barra de gestos",
+   "in": "Sembunyikan bilah gestur"
+  },
+  "desc": {
+   "en": "Full-screen indicator off; Circle to Search and one-handed mode stop working while hidden",
+   "es": "Sin indicador; Circle to Search y modo una mano no funcionan",
+   "in": "Indikator mati; Circle to Search dan mode satu tangan tidak berfungsi"
+  },
+  "apply": "settings put global hide_gesture_line 1",
+  "restore": "settings put global hide_gesture_line 0",
+  "check": "settings get global hide_gesture_line",
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "wmreset",
+  "title": {
+   "en": "Reset display size & density",
+   "es": "Restablecer tamaño y densidad",
+   "in": "Reset ukuran & kepadatan layar"
+  },
+  "desc": {
+   "en": "wm size reset + wm density reset",
+   "es": "wm size reset + wm density reset",
+   "in": "wm size reset + wm density reset"
+  },
+  "apply": "wm density reset; wm size reset",
+  "restore": null,
+  "check": "wm size; wm density",
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "rrkeys",
+  "title": {
+   "en": "Read refresh-rate keys",
+   "es": "Leer claves de Hz",
+   "in": "Baca kunci refresh rate"
+  },
+  "desc": {
+   "en": "min/peak/user/miui refresh rate values",
+   "es": "valores min/peak/user/miui",
+   "in": "nilai min/peak/user/miui"
+  },
+  "apply": "echo min=$(settings get system min_refresh_rate) peak=$(settings get system peak_refresh_rate) user=$(settings get system user_refresh_rate) miui=$(settings get secure miui_refresh_rate) user_secure=$(settings get secure user_refresh_rate)",
+  "restore": null,
+  "check": null,
+  "kind": "read",
+  "danger": false
+ },
+ {
+  "key": "rrreset",
+  "title": {
+   "en": "Reset refresh-rate keys",
+   "es": "Restablecer claves de Hz",
+   "in": "Reset kunci refresh rate"
+  },
+  "desc": {
+   "en": "Deletes min/peak refresh rate overrides",
+   "es": "Borra min/peak refresh rate",
+   "in": "Hapus override min/peak refresh rate"
+  },
+  "apply": "settings delete system min_refresh_rate; settings delete system peak_refresh_rate",
+  "restore": null,
+  "check": null,
+  "kind": "tweak",
+  "danger": true
+ },
+ {
+  "key": "verify",
+  "title": {
+   "en": "Refresh-rate verification dump",
+   "es": "Volcado de verificación de Hz",
+   "in": "Dump verifikasi refresh rate"
+  },
+  "desc": {
+   "en": "dumpsys display + PowerKeeper game list",
+   "es": "dumpsys display + lista de PowerKeeper",
+   "in": "dumpsys display + daftar game PowerKeeper"
+  },
+  "apply": "dumpsys display | grep -m 6 -E 'mActiveRenderFrameRate|mDisplayModeSpecs|mActiveModeId|renderFrameRate'; echo ---; dumpsys activity service com.miui.powerkeeper | grep -m 20 -E 'mPrivGames|fpsconfig|com.custom.game120hz'",
+  "restore": null,
+  "check": null,
+  "kind": "read",
+  "danger": false
+ },
+ {
+  "key": "thermal",
+  "title": {
+   "en": "Thermal inspection",
+   "es": "Inspección térmica",
+   "in": "Inspeksi termal"
+  },
+  "desc": {
+   "en": "dumpsys thermalservice (CPU/GPU/skin)",
+   "es": "dumpsys thermalservice (CPU/GPU/piel)",
+   "in": "dumpsys thermalservice (CPU/GPU/kulit)"
+  },
+  "apply": "dumpsys thermalservice | grep -m 40 -E 'Thermal Status|Temperature\\{'",
+  "restore": null,
+  "check": null,
+  "kind": "read",
+  "danger": false
+ },
+ {
+  "key": "dexopt",
+  "title": {
+   "en": "Optimize all apps (bg-dexopt)",
+   "es": "Optimizar todas las apps (bg-dexopt)",
+   "in": "Optimalkan semua aplikasi (bg-dexopt)"
+  },
+  "desc": {
+   "en": "Post-update smoothness fix; takes several minutes",
+   "es": "Mejora la fluidez tras actualizar; tarda minutos",
+   "in": "Perbaikan kelancaran pasca-update; butuh beberapa menit"
+  },
+  "apply": "cmd package bg-dexopt-job",
+  "restore": null,
+  "check": null,
+  "kind": "long",
+  "danger": false
+ },
+ {
+  "key": "compile",
+  "title": {
+   "en": "Speed-profile compile a game",
+   "es": "Compilar un juego (speed-profile)",
+   "in": "Kompilasi game (speed-profile)"
+  },
+  "desc": {
+   "en": "cmd package compile -m speed-profile -f <package>",
+   "es": "cmd package compile -m speed-profile -f <paquete>",
+   "in": "cmd package compile -m speed-profile -f <paket>"
+  },
+  "apply": "cmd package compile -m speed-profile -f {pkg}",
+  "restore": null,
+  "check": null,
+  "kind": "pick",
+  "danger": false
+ },
+ {
+  "key": "trim",
+  "title": {
+   "en": "Clear app caches",
+   "es": "Borrar cachés de apps",
+   "in": "Hapus cache aplikasi"
+  },
+  "desc": {
+   "en": "pm trim-caches; app data is kept",
+   "es": "pm trim-caches; conserva los datos",
+   "in": "pm trim-caches; data aplikasi tetap"
+  },
+  "apply": "pm trim-caches 999999999999",
+  "restore": null,
+  "check": null,
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "wss",
+  "title": {
+   "en": "Grant WRITE_SECURE_SETTINGS",
+   "es": "Conceder WRITE_SECURE_SETTINGS",
+   "in": "Beri WRITE_SECURE_SETTINGS"
+  },
+  "desc": {
+   "en": "Optional, for advanced diagnostics",
+   "es": "Opcional, para diagnósticos avanzados",
+   "in": "Opsional, untuk diagnostik lanjutan"
+  },
+  "apply": "pm grant com.custom.game120hz android.permission.WRITE_SECURE_SETTINGS",
+  "restore": "pm revoke com.custom.game120hz android.permission.WRITE_SECURE_SETTINGS",
+  "check": null,
+  "kind": "tweak",
+  "danger": false
+ },
+ {
+  "key": "overlayperm",
+  "title": {
+   "en": "Grant overlay permission",
+   "es": "Conceder permiso de superposición",
+   "in": "Beri izin overlay"
+  },
+  "desc": {
+   "en": "SYSTEM_ALERT_WINDOW for the FPS overlay",
+   "es": "SYSTEM_ALERT_WINDOW para la superposición",
+   "in": "SYSTEM_ALERT_WINDOW untuk overlay FPS"
+  },
+  "apply": "appops set com.custom.game120hz SYSTEM_ALERT_WINDOW allow",
+  "restore": "appops set com.custom.game120hz SYSTEM_ALERT_WINDOW default",
+  "check": null,
+  "kind": "tweak",
+  "danger": false
+ }
+]

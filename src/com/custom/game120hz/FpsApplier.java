@@ -294,6 +294,16 @@ public final class FpsApplier {
             || ((ai.flags & ApplicationInfo.FLAG_IS_GAME) != 0);
     }
 
+    /** A game by Android's own category, or one from our list. */
+    static boolean isGame(Context ctx, String pkg) {
+        if (GameCaps.get(pkg) != null) return true;
+        try {
+            return isGameApp(ctx.getPackageManager().getApplicationInfo(pkg, 0));
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     /** Auto-adds installed games and (when enabled) qualifying general apps unless manually unchecked. */
     public static Set<String> syncInstalledGames(Context ctx) {
         Set<String> pkgs = loadPackages(ctx);
@@ -391,7 +401,7 @@ public final class FpsApplier {
             int own = getGameFps(ctx, trimmed);
             Intent intent = new Intent(ACTION_OVERRIDE);
             intent.putExtra("override_pkg_name", trimmed);
-            int rate = trimmed.equals(ctx.getPackageName()) ? fps : effectiveRate(ctx, own > 0 ? own : fps);
+            int rate = trimmed.equals(ctx.getPackageName()) ? fps : Plus.cap(ctx, effectiveRate(ctx, own > 0 ? own : fps));
             intent.putExtra("override_freshrate", rate);
             intent.setPackage(POWERKEEPER_PKG);
             ctx.sendBroadcast(intent);
@@ -407,6 +417,33 @@ public final class FpsApplier {
     /** Rate chosen for one game, or 0 to follow the global target. */
     public static int getGameFps(Context ctx, String pkg) {
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_GAME_FPS_PREFIX + pkg, 0);
+    }
+
+    /** Every per-game rate that differs from the global target (package -> Hz). */
+    public static java.util.Map<String, Integer> gameRates(Context ctx) {
+        java.util.Map<String, Integer> out = new java.util.TreeMap<>();
+        for (java.util.Map.Entry<String, ?> e : ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getAll().entrySet()) {
+            if (e.getKey().startsWith(KEY_GAME_FPS_PREFIX) && e.getValue() instanceof Integer) {
+                out.put(e.getKey().substring(KEY_GAME_FPS_PREFIX.length()), (Integer) e.getValue());
+            }
+        }
+        return out;
+    }
+
+    /** Replaces all per-game rates (profiles and backup import). */
+    public static void setGameRates(Context ctx, java.util.Map<String, Integer> rates) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = sp.edit();
+        for (String k : sp.getAll().keySet()) if (k.startsWith(KEY_GAME_FPS_PREFIX)) e.remove(k);
+        for (java.util.Map.Entry<String, Integer> r : rates.entrySet()) {
+            if (r.getValue() != null && r.getValue() > 0) e.putInt(KEY_GAME_FPS_PREFIX + r.getKey(), r.getValue());
+        }
+        e.apply();
+    }
+
+    public static void saveIgnoredPackages(Context ctx, Set<String> pkgs) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putStringSet(KEY_IGNORED, new LinkedHashSet<>(pkgs)).apply();
     }
 
     public static int getEffectiveGameFps(Context ctx, String pkg) {
@@ -496,7 +533,7 @@ public final class FpsApplier {
 
     // ---------------------------------------------------------------- device / ROM info
 
-    private static String prop(String key) {
+    static String prop(String key) {
         try {
             Class<?> sp = Class.forName("android.os.SystemProperties");
             Object v = sp.getMethod("get", String.class).invoke(null, key);
@@ -603,6 +640,17 @@ public final class FpsApplier {
     }
 
     /** Records a distinct calendar day the user actively opened Hyper120. */
+    /** The random install ID used by the usage ping (created on first use). */
+    static String installId(Context ctx) {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String id = sp.getString(KEY_ANON_ID, null);
+        if (id == null || id.isEmpty()) {
+            id = UUID.randomUUID().toString();
+            sp.edit().putString(KEY_ANON_ID, id).apply();
+        }
+        return id;
+    }
+
     public static void recordAppActiveDay(Context ctx) {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String today = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());

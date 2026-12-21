@@ -1,0 +1,5 @@
+- New look: five tabs, glass design, light theme
+- Live FPS overlay (real game FPS with Shizuku)
+- Device tab and scored Device Check
+- Hidden HyperOS settings, reversible debloater, ADB tweaks, feature flags
+- Community results per game, Tasker control

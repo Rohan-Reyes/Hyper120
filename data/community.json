@@ -1,0 +1,762 @@
+{
+ "version": 1,
+ "updated": "2026-12-21",
+ "games": {
+  "com.ScarletWork.CounterFlame": {
+   "works": 0,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X7 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 14T Pro",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.activision.callofduty.shooter": {
+   "works": 4,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F6 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15 5G",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 14",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.axlebolt.standoff2": {
+   "works": 18,
+   "stuck": 7,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Redmi 13C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 14",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F6",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.catsbit.oxidesurvivalisland": {
+   "works": 2,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F9 Ultra",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 15T Pro",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.dts.freefiremax": {
+   "works": 34,
+   "stuck": 26,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X7 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 13C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 17 Pro 5G",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.dts.freefireth": {
+   "works": 49,
+   "stuck": 24,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X8 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI 15C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F7",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO F8 Pro",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.ea.gp.fifamobile": {
+   "works": 3,
+   "stuck": 3,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F5",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F6 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13 Pro",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.epicgames.fortnite": {
+   "works": 7,
+   "stuck": 6,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Mi 10T Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F9 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15 5G",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 15 5G",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.garena.ffvn": {
+   "works": 5,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F7",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO M6",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 17",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 10T",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.garena.game.codm": {
+   "works": 3,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 9",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 17T",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.garena.game.df": {
+   "works": 1,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "REDMI Note 15 Pro 5G",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi K40 Gaming",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.garena.game.ffi": {
+   "works": 1,
+   "stuck": 3,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13 5G",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.garena.game.kgth": {
+   "works": 15,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F5",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F6 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F8 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO M7",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X4 GT",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.geode.launcher": {
+   "works": 1,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "REDMI 15C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 15 5G",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.kiloo.subwaysurf": {
+   "works": 2,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "REDMI Note 17",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 10",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 14",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.mobile.legends": {
+   "works": 8,
+   "stuck": 7,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Redmi Note 13",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "REDMI 15C",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI Note 15 5G",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.mojang.minecraftpe": {
+   "works": 2,
+   "stuck": 5,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F6 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F7",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro Max",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI 15C",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.netease.newspike": {
+   "works": 9,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "REDMI 15C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X7 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 13C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 11S",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.olzhas.carparking.multyplayer": {
+   "works": 4,
+   "stuck": 0,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F7",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 13x",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 14",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Pad Pro",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.riotgames.league.wildrift": {
+   "works": 1,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F6",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO X6 Pro 5G",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 18 Pro Max",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.roblox.client": {
+   "works": 26,
+   "stuck": 12,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Redmi 14C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO X8 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 10",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 12 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F7",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.supercell.brawlstars": {
+   "works": 5,
+   "stuck": 5,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F5 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO F7",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "POCO F8 Ultra",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "REDMI 15C",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 14C",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.supercell.clashofclans": {
+   "works": 2,
+   "stuck": 0,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F5 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F6",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.supercell.clashroyale": {
+   "works": 1,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO X8 Pro Max",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 14",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Xiaomi 14",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.tencent.ig": {
+   "works": 11,
+   "stuck": 3,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Xiaomi 15T Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Mi 11 Ultra",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO C81 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F4 GT",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F5",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "com.tencent.igfit": {
+   "works": 2,
+   "stuck": 2,
+   "best": 0,
+   "devices": [
+    {
+     "name": "Redmi Note 8 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 14C",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 15 5G",
+     "works": false,
+     "fps": 0
+    }
+   ]
+  },
+  "com.zhiliaoapp.musically": {
+   "works": 1,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "REDMI Note 15 Pro",
+     "works": false,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  },
+  "jp.konami.pesam": {
+   "works": 7,
+   "stuck": 1,
+   "best": 0,
+   "devices": [
+    {
+     "name": "POCO F6 Pro",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "POCO F9 Ultra",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi 12 5G",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13",
+     "works": true,
+     "fps": 0
+    },
+    {
+     "name": "Redmi Note 13 Pro",
+     "works": true,
+     "fps": 0
+    }
+   ]
+  }
+ }
+}

@@ -29,6 +29,7 @@ public class Auto120Service extends Service {
         @Override
         public void run() {
             FpsApplier.markServiceAlive(Auto120Service.this);
+            Plus.serviceTick(Auto120Service.this);
             if (powerManager == null || powerManager.isInteractive()) {
                 applyInBackground(FpsApplier.loadPackages(Auto120Service.this));
             }
@@ -55,6 +56,7 @@ public class Auto120Service extends Service {
         };
         registerReceiver(screenReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
         handler.post(periodicApply);
+        Plus.serviceStarted(this);
     }
 
     @Override
@@ -74,6 +76,7 @@ public class Auto120Service extends Service {
 
     @Override
     public void onDestroy() {
+        Plus.serviceStopped();
         if (handler != null) {
             handler.removeCallbacks(periodicApply);
         }
@@ -99,7 +102,7 @@ public class Auto120Service extends Service {
     }
 
     private Notification buildNotification() {
-        Intent openIntent = new Intent(this, MainActivity.class);
+        Intent openIntent = new Intent(this, HomeActivity.class);
         PendingIntent pi = PendingIntent.getActivity(
             this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE);
         int fps = FpsApplier.getEffectiveTargetFps(this);

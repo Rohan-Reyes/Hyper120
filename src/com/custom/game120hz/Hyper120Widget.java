@@ -95,7 +95,8 @@ public class Hyper120Widget extends AppWidgetProvider {
     }
 
     private static RemoteViews build(Context ctx) {
-        RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_hyper120);
+        int layout = Plus.widgetLayout(ctx);
+        RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
         boolean on = FpsApplier.isAutoEnabled(ctx);
         int fps = FpsApplier.getTargetFps(ctx);
         int apps = FpsApplier.loadPackages(ctx).size();
@@ -104,13 +105,17 @@ public class Hyper120Widget extends AppWidgetProvider {
         v.setTextViewText(R.id.widget_status, "● " + ctx.getString(on ? R.string.widget_status_on : R.string.widget_status_off));
         v.setTextColor(R.id.widget_status, on ? UiHelper.COL_TEAL : UiHelper.COL_DIM);
         v.setTextViewText(R.id.widget_apps, ctx.getResources().getQuantityString(R.plurals.apps_count, apps, apps));
-        v.setTextViewText(R.id.widget_toggle, ctx.getString(on ? R.string.widget_turn_off : R.string.widget_turn_on));
+        if (Plus.widgetIconToggle(ctx)) {
+            v.setTextColor(R.id.widget_toggle, on ? UiHelper.COL_TEAL : UiHelper.COL_DIM);
+        } else {
+            v.setTextViewText(R.id.widget_toggle, ctx.getString(on ? R.string.widget_turn_off : R.string.widget_turn_on));
+        }
         v.setTextViewText(R.id.widget_rate, "→ " + nextRate(ctx) + "Hz");
 
         v.setOnClickPendingIntent(R.id.widget_toggle, broadcast(ctx, ACTION_TOGGLE, 1));
         v.setOnClickPendingIntent(R.id.widget_rate, broadcast(ctx, ACTION_NEXT_RATE, 2));
         v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 3,
-            new Intent(ctx, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            new Intent(ctx, HomeActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;
     }
 

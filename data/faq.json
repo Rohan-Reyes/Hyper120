@@ -1,5 +1,5 @@
 {
-  "version": 6,
+  "version": 7,
   "_format": "Answers: one line per paragraph. Lines starting with '1. ' are numbered steps, '- ' are bullets, **text** is bold. q/a keys: en (required), es, in. Edit, run tools/sync_games.py, deploy web/faq.json — apps pick it up within a day.",
   "items": [
     {
@@ -23,9 +23,9 @@
         "in": "Apakah aman?"
       },
       "a": {
-        "en": "Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does.\n- **Open source:** all the code is public on GitHub.\n- **No root,** and no system files are changed.\n- **No ads, no account.** The app sends a random install ID and app version at most every 12 hours for the active-user count. This is always on.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
-        "es": "Sí. Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo.\n- **Código abierto:** todo el código es público en GitHub.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** La app envía un ID aleatorio y la versión cada 12 horas como máximo para contar usuarios activos. Siempre está activo.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
-        "in": "Ya. Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo.\n- **Open source:** semua kodenya publik di GitHub.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Aplikasi mengirim ID instalasi acak dan versi aplikasi maksimal tiap 12 jam untuk menghitung pengguna aktif. Fitur ini selalu aktif.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site."
+        "en": "Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does.\n- **Open source core:** the GitHub version's code is public.\n- **No root,** and no system files are changed.\n- **No ads, no account.** The app sends a random install ID and app version at most every 12 hours for the active-user count. This is always on.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
+        "es": "Sí. Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo.\n- **Núcleo de código abierto:** el código de la versión de GitHub es público.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** La app envía un ID aleatorio y la versión cada 12 horas como máximo para contar usuarios activos. Siempre está activo.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
+        "in": "Ya. Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo.\n- **Inti open source:** kode versi GitHub bersifat publik.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Aplikasi mengirim ID instalasi acak dan versi aplikasi maksimal tiap 12 jam untuk menghitung pengguna aktif. Fitur ini selalu aktif.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site."
       }
     },
     {
@@ -49,9 +49,9 @@
         "in": "Perlu root, Shizuku, atau PC?"
       },
       "a": {
-        "en": "**No.** Install the APK and pick your games. That's it.",
-        "es": "**No.** Instala el APK y elige tus juegos. Eso es todo.",
-        "in": "**Tidak.** Pasang APK dan pilih game kamu. Itu saja."
+        "en": "**No.** Install it and pick your games. That's it.\nShizuku is optional: it adds live game FPS, the debloater and one-tap tweaks.",
+        "es": "**No.** Instálala y elige tus juegos. Eso es todo.\nShizuku es opcional: añade los FPS reales del juego, el debloater y ajustes en un toque.",
+        "in": "**Tidak.** Pasang dan pilih game kamu. Itu saja.\nShizuku opsional: menambah FPS game asli, debloater dan tweak sekali ketuk."
       }
     },
     {

@@ -26,7 +26,7 @@
 <main>
   <p><a href="/">← Hyper120</a></p>
   <h1>Privacy policy</h1>
-  <p class="muted">Last updated: 20 December 2026 · applies to Hyper120 4.7 and later (Google Play and GitHub builds)</p>
+  <p class="muted">Last updated: 21 December 2026 · applies to Hyper120 5.0 and later (Google Play and GitHub builds)</p>
 
   <div class="card">
     <strong>Short version:</strong> Hyper120 sends one anonymous ping (a random install ID and the app version) at most every 12 hours so we can count active users. It has no ads, no analytics SDKs, no accounts, and it never reads your other apps' content, your location, contacts, files or messages.
@@ -37,7 +37,7 @@
   <table>
     <tr><th>Field</th><th>Example</th><th>Why</th></tr>
     <tr><td>Random install ID</td><td><code>3f2c…-…-…</code> (UUID)</td><td>Counts each install once. It is generated on your phone, is not tied to your Google account, phone number, IMEI or advertising ID, and is replaced if you reinstall.</td></tr>
-    <tr><td>App version</td><td><code>4.7</code></td><td>Shows how many people have updated.</td></tr>
+    <tr><td>App version</td><td><code>5.0</code></td><td>Shows how many people have updated.</td></tr>
   </table>
   <p>Like any web request, your IP address and the app's user agent reach our server and appear in its standard access logs. We use them only to keep the service running and to filter out abuse, never to identify you, and we don't sell or share them. The ping is shown on the setup screen before it is sent, and described in <em>About → Anonymous usage</em>. Since version 4.6 it cannot be switched off; uninstalling the app stops it.</p>
 
@@ -49,7 +49,7 @@
   </ul>
 
   <h2>3. What stays on your phone</h2>
-  <p>Your selected apps, per-game rates, profiles, theme, overlay settings, purchase status and supporter code are stored only on your phone. Hyper120 lists installed launchable apps so you can pick games; that list never leaves the device. Backups you export are files you choose a location for; we never receive them.</p>
+  <p>Your selected apps, per-game rates, profiles, theme, overlay settings, recorded sessions, purchase status and supporter code are stored only on your phone. Hyper120 lists installed launchable apps so you can pick games; that list never leaves the device. Backups you export are files you choose a location for; we never receive them.</p>
 
   <h2>4. Purchases (Google Play build)</h2>
   <p>Gold, Support Creator and Diamond are sold through Google Play Billing. Google processes the payment; we never see your card or payment details. The app only receives from Google Play which products are active on your account, and caches that on your phone so perks work offline. Subscriptions are managed and cancelled in Google Play.</p>
@@ -60,14 +60,25 @@
   <h2>5b. Diamond supporter wall (optional)</h2>
   <p>Diamond supporters can choose to add a name or nickname to the public supporter wall. If you do, the app sends the name together with proof of Diamond (your supporter code, or the Google Play purchase receipt for the Diamond product) to <code>https://hyper120.aten-systems.site/api/supporter</code>. The name is then shown publicly on every setup screen and on this website. We keep the name and a one-way fingerprint of the proof so you can change it later. Ask us on GitHub to remove it at any time.</p>
 
+  <h2>5c. Support Creator vote (Google Play build, optional)</h2>
+  <p>If you vote, the app sends your choice with proof of the subscription (your supporter code, or the Google Play purchase receipt) to <code>https://hyper120.aten-systems.site/api/vote</code>. We keep the choice and a one-way fingerprint of the proof, so each subscription counts once. Only the totals are published.</p>
+
   <h2>6. Performance overlay</h2>
-  <p>If you turn it on, the overlay reads the display's refresh rate, battery temperature and level, and memory use, and shows them on screen. These readings are never stored or sent.</p>
+  <p>If you turn it on, the overlay reads the display's refresh rate, battery temperature and level, and memory use, and shows them on screen. With Shizuku connected it also reads frame statistics and the name of the app in front from Android, to show real game FPS. The overlay itself stores and sends nothing.</p>
+
+  <h2>6b. Session recording and game profiles (Google Play build, optional)</h2>
+  <p>A recorded session holds the game's name, frame rate, battery temperature, power use and battery level over time. Sessions stay on your phone until you delete them, and are never uploaded; a session card is an image that only goes where you share it. Automatic game profiles and automatic recording need to know which app is in front. For that you can grant <strong>Usage access</strong>, or use Shizuku. Hyper120 reads only the name of the app currently in front, uses it on the phone to tell when a game starts and ends, and doesn't keep a history of the apps you use.</p>
+
+  <h2>6c. Shizuku tools (optional)</h2>
+  <p>If you install and allow Shizuku, Hyper120 can run the commands you tap in Tools (for example disabling a pre-installed app). They run on your phone and their output isn't sent anywhere.</p>
 
   <h2>7. Permissions</h2>
   <table>
-    <tr><td>Internet</td><td>The ping, game list, FAQ and (GitHub build) update check.</td></tr>
+    <tr><td>Internet</td><td>The ping, game list, community results, FAQ and (GitHub build) update check.</td></tr>
     <tr><td>Foreground service, notifications, run at startup</td><td>Keeps the 120 Hz override and the optional overlay running.</td></tr>
     <tr><td>Display over other apps (optional)</td><td>Only for the performance overlay, when you turn it on.</td></tr>
+    <tr><td>Usage access (Play build, optional)</td><td>Only for automatic game profiles and recording, when you grant it.</td></tr>
+    <tr><td>Shizuku (optional)</td><td>Live game FPS, the debloater and ADB tweaks, when you allow it.</td></tr>
     <tr><td>Google Play Billing (Play build)</td><td>Optional supporter purchases.</td></tr>
   </table>
 

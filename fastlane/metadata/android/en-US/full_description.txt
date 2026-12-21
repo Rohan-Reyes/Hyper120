@@ -1,4 +1,4 @@
-Hyper120 lifts HyperOS and MIUI's 60Hz cap for selected games and apps on Xiaomi, Redmi and POCO devices — with no root, no Shizuku, and no PC required.
+Hyper120 lifts HyperOS and MIUI's 60Hz cap for selected games and apps on Xiaomi, Redmi and POCO devices — with no root and no PC required. Shizuku is optional.
 
 Instead of disabling PowerKeeper (which hurts standby battery life), Hyper120 sends the same per-game refresh-rate override broadcast that Xiaomi's own Joyose service uses:
 com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE -> com.miui.powerkeeper
@@ -12,6 +12,10 @@ Features:
 - Self-verifying Apply & Check override: tests display mode and measures real frames inside the app.
 - Diagnostics: warns about Battery Saver, display refresh settings, Game Turbo Balanced mode, or missing PowerKeeper.
 - OTA game-limit tags: 64 games tagged UP TO 120, 90 MAX or 60 MAX (updated daily from hyper120.aten-systems.site).
+- Live FPS overlay: real game FPS through Shizuku, or the display rate without it (always labelled).
+- Device details and a scored Device Check.
+- HyperOS tools: hidden settings, reversible debloater, ADB tweaks and feature flags.
+- Community results per game, and Tasker / MacroDroid control (off by default).
 - Quick Settings tile, home-screen widget, per-game rate override, activity log and built-in FAQ.
 - Languages: English, Español, Bahasa Indonesia.
 
@@ -21,4 +25,4 @@ Notes:
 - On HyperOS, enable Autostart and set Battery saver -> No restrictions for Hyper120.
 
 Privacy disclosure:
-No account, no ads, no third-party analytics SDKs. Sends an anonymous ping (random install ID + app version only) at most once every 12 hours to hyper120.aten-systems.site/api/ping to count active installs. Also fetches games.json, faq.json and version.json daily.
+No account, no ads, no third-party analytics SDKs. Sends an anonymous ping (random install ID + app version only) at most once every 12 hours to hyper120.aten-systems.site/api/ping to count active installs. Also fetches games.json, community.json, faq.json and version.json daily.

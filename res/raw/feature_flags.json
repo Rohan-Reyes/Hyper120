@@ -1,0 +1,178 @@
+[
+ {
+  "flag": "settings_enable_monitor_phantom_procs",
+  "default": false,
+  "title": {
+   "en": "Phantom process killer",
+   "es": "Cierre de procesos fantasma",
+   "in": "Pembunuh proses hantu"
+  },
+  "desc": {
+   "en": "Off stops Android killing child processes (Termux, emulators, some game launchers). Also sets max_phantom_processes to unlimited.",
+   "es": "Desactivado evita que Android cierre procesos hijos (Termux, emuladores).",
+   "in": "Mati mencegah Android menutup proses anak (Termux, emulator)."
+  },
+  "extraFalse": "device_config put activity_manager max_phantom_processes 2147483647",
+  "extraReset": "device_config delete activity_manager max_phantom_processes"
+ },
+ {
+  "flag": "settings_bluetooth_hearing_aid",
+  "default": true,
+  "title": {
+   "en": "Bluetooth hearing aid support",
+   "es": "Soporte de audífonos Bluetooth",
+   "in": "Dukungan alat bantu dengar Bluetooth"
+  },
+  "desc": {
+   "en": "ASHA hearing aid page in Bluetooth settings",
+   "es": "Página de audífonos ASHA en Bluetooth",
+   "in": "Halaman alat bantu dengar ASHA"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_app_locale_opt_in_enabled",
+  "default": false,
+  "title": {
+   "en": "Per-app language for every app",
+   "es": "Idioma por app para todas",
+   "in": "Bahasa per aplikasi untuk semua"
+  },
+  "desc": {
+   "en": "Off lets you set a language for apps that didn't opt in",
+   "es": "Desactivado permite elegir idioma para cualquier app",
+   "in": "Mati memungkinkan bahasa untuk aplikasi apa pun"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_volume_panel_in_systemui",
+  "default": true,
+  "title": {
+   "en": "Volume panel in System UI",
+   "es": "Panel de volumen en System UI",
+   "in": "Panel volume di System UI"
+  },
+  "desc": {
+   "en": "Newer AOSP volume panel where the ROM still ships it",
+   "es": "Panel de volumen AOSP más nuevo",
+   "in": "Panel volume AOSP baru"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_need_connected_ble_device_for_broadcast",
+  "default": false,
+  "title": {
+   "en": "Auracast without a connected device",
+   "es": "Auracast sin dispositivo conectado",
+   "in": "Auracast tanpa perangkat terhubung"
+  },
+  "desc": {
+   "en": "Lets LE Audio broadcast settings open without earbuds connected",
+   "es": "Abre ajustes de LE Audio sin auriculares",
+   "in": "Buka pengaturan LE Audio tanpa earbud"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_new_keyboard_ui",
+  "default": true,
+  "title": {
+   "en": "New physical keyboard settings",
+   "es": "Nuevos ajustes de teclado físico",
+   "in": "Pengaturan keyboard fisik baru"
+  },
+  "desc": {
+   "en": "For controllers/keyboards over USB or Bluetooth",
+   "es": "Para teclados por USB o Bluetooth",
+   "in": "Untuk keyboard via USB atau Bluetooth"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_new_keyboard_trackpad",
+  "default": true,
+  "title": {
+   "en": "Trackpad settings",
+   "es": "Ajustes de trackpad",
+   "in": "Pengaturan trackpad"
+  },
+  "desc": {
+   "en": "Trackpad speed and gesture settings",
+   "es": "Velocidad y gestos del trackpad",
+   "in": "Kecepatan dan gestur trackpad"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_new_keyboard_modifier_key",
+  "default": true,
+  "title": {
+   "en": "Keyboard modifier keys",
+   "es": "Teclas modificadoras",
+   "in": "Tombol pengubah keyboard"
+  },
+  "desc": {
+   "en": "Remap Ctrl / Alt / Meta on hardware keyboards",
+   "es": "Reasigna Ctrl / Alt / Meta",
+   "in": "Petakan ulang Ctrl / Alt / Meta"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_enable_spa",
+  "default": true,
+  "title": {
+   "en": "Settings SPA pages",
+   "es": "Páginas SPA de Ajustes",
+   "in": "Halaman SPA Pengaturan"
+  },
+  "desc": {
+   "en": "Newer AOSP app-info pages (may look different on HyperOS)",
+   "es": "Páginas de info de apps más nuevas",
+   "in": "Halaman info aplikasi AOSP baru"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_hide_second_layer_page_navigate_up_button_in_two_pane",
+  "default": true,
+  "title": {
+   "en": "Two-pane settings back button",
+   "es": "Botón atrás en ajustes de dos paneles",
+   "in": "Tombol kembali pengaturan dua panel"
+  },
+  "desc": {
+   "en": "Tablets and foldables only",
+   "es": "Solo tabletas y plegables",
+   "in": "Hanya tablet dan lipat"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ },
+ {
+  "flag": "settings_remote_device_credential_validation",
+  "default": true,
+  "title": {
+   "en": "Remote credential validation",
+   "es": "Validación remota de credenciales",
+   "in": "Validasi kredensial jarak jauh"
+  },
+  "desc": {
+   "en": "Check another device's lock screen during setup",
+   "es": "Verifica el bloqueo de otro dispositivo",
+   "in": "Cek kunci layar perangkat lain"
+  },
+  "extraFalse": null,
+  "extraReset": null
+ }
+]

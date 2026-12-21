@@ -58,10 +58,15 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 | **Auto-add games** | Installed games are ticked on first launch, and new ones are added the moment you install them. Untick a game and it stays unticked. |
 | **Smart-add apps** | Optional toggle to auto-enable general apps that benefit from 120Hz (browsers, social, messaging, video, music, maps, readers) while skipping core system utilities. Tagged `120HZ APP`. |
 | **Background override** | A small foreground service re-sends the override every 15 s while the screen is on and again after every reboot. |
+| **Live FPS overlay** | Real game FPS, frame time and 1% low with [Shizuku](https://shizuku.rikka.app). Without it, the overlay shows the display rate and says so. Drag, snap, touch lock, hide outside your games. |
+| **Device & Device Check** | ROM build and region, panel modes, battery watts, thermal state, and a scored audit with a measured 60 → 90 → 120Hz sweep. |
+| **HyperOS tools** | Hidden settings your ROM actually has, an activity explorer, a debloater that only does reversible user-0 changes, ADB tweaks with reset, and feature flags. Without Shizuku, each action gives you the `adb` command to copy. |
+| **Community results** | A game's page shows what other players reported, by phone model. Built from GitHub issues with `tools/merge_results.py`. |
+| **Tasker / MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay`. |
 | **Check override** | Apply checks itself automatically. The full screen points the override at Hyper120 itself, asks for the matching display mode and counts real frames. Test 60, 90 and 120Hz one after another to see exactly where your ROM stops. |
 | **Game limit tags** | Known games are tagged `UP TO 120`, `90 MAX` or `60 MAX`, so you can tell when the game itself is the limit. The list updates itself daily from the website, no app update needed. |
 | **Rate per game** | Long-press a game to give it its own rate, e.g. 120 for MLBB and 90 for Free Fire. |
-| **Report a game** | Long-press → *Report how it runs* opens a GitHub issue with the game version, your phone, ROM version and region filled in. |
+| **Report a game** | Long-press → *Check this game* → *Report* opens a GitHub issue with the game version, your phone, ROM version and region filled in. |
 | **Setup guide & health check** | A first-launch guide explains game limits and walks you through Autostart and battery settings. The home screen warns you if HyperOS stopped Hyper120 in the background. |
 | **Home-screen widget** | Shows the current rate and lets you switch it or turn Hyper120 on/off. Add it from **About → Add home-screen widget**, or long-press your home screen → **Widgets** → **Hyper120** (with preview). On HyperOS, first allow **App info → Other permissions → Home screen shortcuts**; the app walks you through it. |
 | **Languages** | English, Español, Bahasa Indonesia. |
@@ -72,7 +77,7 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 
 ## Install
 
-> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). The open-source GitHub APK will stay free. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
+> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). The open-source GitHub APK stays free, with no locked features. The Play version adds optional paid extras (session recording, automatic game profiles, themes) whose code is not in this repo. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
 
 1. Download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) on your phone, or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) for automatic updates.
 2. Open it and allow installs from unknown sources if asked.
@@ -104,7 +109,7 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow
 
 ## Does it work on my phone?
 
-Tap **Apply**. Hyper120 shows the requested rate, the active display mode and the FPS measured on its own screen. For full details, open **Check override** (gauge icon, top right).
+Tap **Apply**. Hyper120 shows the requested rate, the active display mode and the FPS measured on its own screen. For full details, open **Check** on the home screen.
 
 | Status | Devices |
 |---|---|
@@ -276,14 +281,12 @@ fpsconfig mPrivGames={com.mobile.legends=120, com.garena.game.codm=120, com.moja
 
 ## Build from source
 
-No Gradle: the APK is built straight from the Android SDK tools (build-tools 36.0.0, `platforms;android-36.1`, JDK 11+).
+Built with Gradle (JDK 17+, build-tools 36.0.0, `platforms;android-36.1`). Without a release key the APK is signed with a local debug key.
 
 ```bash
 git clone https://github.com/Rohan-Reyes/Hyper120.git
 cd Hyper120
-export ANDROID_SDK=/path/to/Android/Sdk   # defaults to %LOCALAPPDATA%\Android\Sdk on Windows
-mkdir -p build && keytool -genkeypair -keystore build/debug.jks -storepass android -alias androiddebugkey \
-  -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+export ANDROID_HOME=/path/to/Android/Sdk   # defaults to %LOCALAPPDATA%\Android\Sdk on Windows
 tools/build.sh             # build/Hyper120.apk
 tools/build.sh --install   # build and adb install
 ```
