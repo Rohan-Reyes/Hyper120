@@ -23,8 +23,48 @@ final class Plus {
 
     static void init(Activity a) {}
     static void resume(Activity a) {}
+    static void glassChanged(Activity a) {}
     static void pause(Activity a) {}
     static void celebrate(Activity a) {}
+    static View banner(HomeActivity h) {
+        LinearLayout c = new LinearLayout(h);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.addView(h.buildCoffeeBanner());
+        c.addView(teaserRow(h));
+        return c;
+    }
+
+    static final String BETA_URL = "https://hyper120.aten-systems.site/beta/";
+
+    /** One line on Home, so the app list still starts on the first screen; the full card is on Features. */
+    private static View teaserRow(HomeActivity h) {
+        LinearLayout c = new LinearLayout(h);
+        c.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        c.setLayoutParams(UiHelper.matchWrap(h, 8));
+        c.setPadding(h.dp(16), h.dp(11), h.dp(14), h.dp(11));
+        c.setBackground(UiHelper.ripple(h, UiHelper.glassTint(h, 20, UiHelper.COL_TEAL), 20));
+        c.setOnClickListener(v -> UiHelper.openUrl(h, BETA_URL));
+        c.addView(UiHelper.text(h, h.getString(R.string.beta_title), 14, UiHelper.COL_TEXT, UiHelper.TF_BOLD), new LinearLayout.LayoutParams(0, -2, 1f));
+        c.addView(UiHelper.text(h, h.getString(R.string.beta_join), 13, UiHelper.COL_TEAL, UiHelper.TF_BOLD));
+        return c;
+    }
+
+    /** The Google Play version is coming: a page on our site takes the sign-up, the app itself sends nothing. */
+    static View teaser(HomeActivity h) {
+        LinearLayout c = UiHelper.card(h);
+        c.setPadding(h.dp(16), h.dp(14), h.dp(16), h.dp(14));
+        c.setBackground(UiHelper.glassTint(h, 22, UiHelper.COL_TEAL));
+        c.addView(UiHelper.text(h, h.getString(R.string.beta_title), 16, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        TextView s = UiHelper.text(h, h.getString(R.string.beta_body), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        s.setPadding(0, h.dp(5), 0, 0);
+        c.addView(s);
+        TextView b = UiHelper.button(h, h.getString(R.string.beta_join), 0, false, v -> UiHelper.openUrl(h, BETA_URL));
+        ((LinearLayout.LayoutParams) b.getLayoutParams()).topMargin = h.dp(12);
+        c.addView(b);
+        return c;
+    }
+    static void verified(Activity a) {}
+    static void booted(Context c) {}
     static void openStore(Activity a) { UiHelper.openUrl(a, UiHelper.BUY_ME_A_COFFEE_URL); }
     static void bindBadge(Activity a, TextView badge) { badge.setVisibility(View.GONE); }
     static View[] featureTiles(HomeActivity h, int group) { return new View[0]; }

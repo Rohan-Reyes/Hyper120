@@ -230,7 +230,7 @@ public class ScreensTest {
         assertEquals(Intent.ACTION_VIEW, started().getAction());
         if (Plus.STORE) {
             tap(h, R.string.about_backup_short);
-            assertNotNull(find(decor(), h.getString(R.string.about_import)));
+            assertNotNull(find(decor(), h.getString(h.getResources().getIdentifier("about_import", "string", h.getPackageName()))));
             back();
             assertNull(find(decor(), h.getString(R.string.about_update)));
         } else {

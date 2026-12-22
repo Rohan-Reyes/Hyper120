@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_120">HASTA 120</string>
+    <string name="tag_90">90 MÁX</string>
+    <string name="tag_60">60 MÁX</string>
+    <string name="tag_limited">PUEDE QUEDAR EN 60</string>
+    <string name="game_limited_note">Este juego decide qué teléfonos pueden superar los 60 FPS. Hyper120 puede poner la pantalla a 120 Hz, pero no puede subir un límite interno del juego.</string>
+    <string name="tag_game">JUEGO</string>
+    <string name="about_section_plus">Tu apoyo</string>
+    <string name="about_privacy">Política de privacidad</string>
+    <string name="overlay_title">Superposición de rendimiento</string>
+    <string name="overlay_show">Mostrar superposición</string>
+    <string name="overlay_show_sub">Requiere \"Mostrar sobre otras apps\"</string>
+    <string name="overlay_perm">Permite \"Mostrar sobre otras apps\" a Hyper120 y vuelve</string>
+    <string name="overlay_style">Estilo</string>
+    <string name="overlay_channel">Superposición de rendimiento</string>
+    <string name="overlay_notif">La superposición de rendimiento está activa</string>
+    <string name="overlay_reset">Restablecer posición</string>
+    <string name="overlay_reset_done">La superposición volvió al borde izquierdo</string>
+</resources>

@@ -274,6 +274,8 @@
     <string name="health_turbo_body">El modo Equilibrado de Game Turbo limita muchos juegos a 90 FPS. En Game Turbo, cambia el juego a Rendimiento.</string>
     <string name="health_open_turbo">Abrir Game Turbo</string>
     <string name="health_got_it">Entendido</string>
+    <string name="health_refused_title">Tu teléfono bloqueó la solicitud de 120 Hz</string>
+    <string name="health_refused_body">Revisa esto y pulsa Aplicar otra vez: pon el juego en Rendimiento en Game Turbo, activa el Inicio automático de Hyper120 y pon su Ahorro de batería en \"Sin restricciones\" (Quitar límites).</string>
     <string name="dev_sec_rom">ROM e identidad</string>
     <string name="dev_sec_display">Pantalla y frecuencia</string>
     <string name="dev_sec_stack">Componentes de juego de HyperOS</string>
@@ -428,7 +430,7 @@
     <string name="about_backup_value">Exportar · importar</string>
     <string name="about_more">Más</string>
     <string name="about_faq_short">Preguntas</string>
-    <string name="about_appinfo_short">Info de la app · Autoinicio</string>
+    <string name="about_appinfo_short">Info de la app · Inicio automático</string>
     <string name="about_widget_short">Añadir widget</string>
     <string name="about_report_short">Informar un error</string>
     <string name="mini_check">Probar</string>
@@ -502,7 +504,7 @@
     <string name="goal_system">Sistema</string>
     <string name="hidden_top_title">Aprovecha al máximo los 120 Hz</string>
     <string name="hidden_top_refresh">Frecuencia de pantalla</string>
-    <string name="hidden_top_saver">Ahorro por app</string>
+    <string name="hidden_top_saver">Ahorro de batería</string>
     <string name="hidden_top_autostart">Inicio automático</string>
     <string name="hidden_search">Buscar ajustes</string>
     <string name="hidden_empty">Ningún ajuste coincide</string>
@@ -513,4 +515,22 @@
     <string name="phones_tile">Informes</string>
     <string name="phones_tile_value">%1$d de %2$d personas\npasaron de 60 FPS</string>
     <string name="phones_first">Sé el primero\nen informar</string>
+    <string name="tour_rate">Elige tu tasa</string>
+    <string name="tour_rate_body">Elige la tasa a la que deben ir tus juegos.</string>
+    <string name="tour_games">Elige tus juegos</string>
+    <string name="tour_games_body">Los juegos instalados se añaden solos. Busca para añadir otros. Mantén pulsado un juego para darle su propia tasa.</string>
+    <string name="tour_apply">Aplica y juega</string>
+    <string name="tour_apply_body">Tócalo una vez antes de tu primer juego. El override en segundo plano lo mantiene después.</string>
+    <string name="tour_check">Comprueba si funcionó</string>
+    <string name="tour_check_body">Probar mide tu pantalla. Algunos juegos se quedan en 60 por su propio límite.</string>
+    <string name="tour_more">Hay más</string>
+    <string name="tour_more_body">La superposición, los perfiles de juego y los ajustes ocultos están en Funciones.</string>
+    <string name="glass_level">Cristal líquido</string>
+    <string name="glass_level_sub">Ligero es lo más fluido en teléfonos lentos.</string>
+    <string name="glass_lite">Ligero</string>
+    <string name="glass_simple">Simple</string>
+    <string name="glass_max">Máximo</string>
+    <string name="beta_title">Pronto en Google Play</string>
+    <string name="beta_body">Actualizaciones con un toque, temas con foto e historial de sesiones. Los testers lo reciben primero.</string>
+    <string name="beta_join">Apúntate para probarla</string>
 </resources>

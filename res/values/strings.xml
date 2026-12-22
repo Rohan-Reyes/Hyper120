@@ -29,6 +29,8 @@
     <string name="tag_120">UP TO 120</string>
     <string name="tag_90">90 MAX</string>
     <string name="tag_60">60 MAX</string>
+    <string name="tag_limited">MAY STAY AT 60</string>
+    <string name="game_limited_note">This game decides which phones can go above 60 FPS. Hyper120 can set the screen to 120 Hz, but it cannot raise a limit inside the game.</string>
     <string name="tag_game">GAME</string>
     <string name="last_sent">Last sent %1$dHz to %2$d apps at %3$s</string>
     <string name="pk_not_found_long">PowerKeeper not found. This ROM may not support the override.</string>
@@ -237,7 +239,6 @@
     <!-- 4.7: supporter tiers and overlay -->
     <string name="plus_title">Support Hyper120</string>
 
-    <string name="coffee_prompt_body_play">I built Hyper120 during my free time and I’m still in high school. It’s free with no ads. Even $1 a month as a Support Creator helps me keep fixing bugs and shipping updates.</string>
 
     <string name="about_section_plus">Your support</string>
     <string name="about_privacy">Privacy policy</string>
@@ -301,6 +302,8 @@
     <string name="health_turbo_body">Game Turbo\'s Balanced mode caps many games at 90 FPS. In Game Turbo, switch the game to Performance.</string>
     <string name="health_open_turbo">Open Game Turbo</string>
     <string name="health_got_it">Got it</string>
+    <string name="health_refused_title">Your phone blocked the 120Hz request</string>
+    <string name="health_refused_body">Check these, then tap Apply again: set the game to Performance in Game Turbo, turn Autostart on for Hyper120, and set its Battery saver to \"No restrictions\" (Remove limits).</string>
     <string name="dev_sec_rom">ROM &amp; identity</string>
     <string name="dev_sec_display">Display &amp; refresh rate</string>
     <string name="dev_sec_stack">HyperOS gaming stack</string>
@@ -540,4 +543,22 @@
     <string name="phones_tile">Player reports</string>
     <string name="phones_tile_value">%1$d of %2$d people\ngot above 60 FPS</string>
     <string name="phones_first">Be the first\nto report</string>
+    <string name="tour_rate">Pick your refresh rate</string>
+    <string name="tour_rate_body">Choose the rate your games should run at.</string>
+    <string name="tour_games">Choose your games</string>
+    <string name="tour_games_body">Installed games are added for you. Search to add others. Hold a game to give it its own rate.</string>
+    <string name="tour_apply">Apply, then play</string>
+    <string name="tour_apply_body">Tap it once before your first game. Background override keeps it on after that.</string>
+    <string name="tour_check">See if it worked</string>
+    <string name="tour_check_body">Check measures your screen. Some games stay at 60 because of their own limit.</string>
+    <string name="tour_more">There is more</string>
+    <string name="tour_more_body">Overlay, game profiles and hidden settings are in Features.</string>
+    <string name="glass_level">Liquid glass</string>
+    <string name="glass_level_sub">Lite is the smoothest on slower phones.</string>
+    <string name="glass_lite">Lite</string>
+    <string name="glass_simple">Simple</string>
+    <string name="glass_max">Max</string>
+    <string name="beta_title">Coming to Google Play</string>
+    <string name="beta_body">One-tap updates, photo themes and session history. Testers get it first.</string>
+    <string name="beta_join">Sign up to test</string>
 </resources>

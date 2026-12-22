@@ -273,6 +273,8 @@
     <string name="health_turbo_body">Mode Seimbang Game Turbo membatasi banyak game di 90 FPS. Di Game Turbo, ubah game ke Performa.</string>
     <string name="health_open_turbo">Buka Game Turbo</string>
     <string name="health_got_it">Mengerti</string>
+    <string name="health_refused_title">Ponsel memblokir permintaan 120Hz</string>
+    <string name="health_refused_body">Periksa ini lalu ketuk Terapkan lagi: ubah game ke Performa di Game Turbo, aktifkan Mulai otomatis untuk Hyper120, dan atur Penghemat baterainya ke \"Tanpa batasan\" (Hapus batasan).</string>
     <string name="dev_sec_rom">ROM &amp; identitas</string>
     <string name="dev_sec_display">Layar &amp; refresh rate</string>
     <string name="dev_sec_stack">Komponen game HyperOS</string>
@@ -512,4 +514,22 @@
     <string name="phones_tile">Laporan pemain</string>
     <string name="phones_tile_value">%1$d dari %2$d orang\ndapat di atas 60 FPS</string>
     <string name="phones_first">Jadilah yang\npertama melapor</string>
+    <string name="tour_rate">Pilih refresh rate</string>
+    <string name="tour_rate_body">Pilih rate untuk game kamu.</string>
+    <string name="tour_games">Pilih game kamu</string>
+    <string name="tour_games_body">Game yang terpasang ditambahkan otomatis. Cari untuk menambah yang lain. Tahan sebuah game untuk memberi rate sendiri.</string>
+    <string name="tour_apply">Terapkan, lalu main</string>
+    <string name="tour_apply_body">Ketuk sekali sebelum game pertamamu. Setelah itu override latar menjaganya tetap aktif.</string>
+    <string name="tour_check">Cek hasilnya</string>
+    <string name="tour_check_body">Cek mengukur layarmu. Beberapa game tetap di 60 karena batasnya sendiri.</string>
+    <string name="tour_more">Masih ada lagi</string>
+    <string name="tour_more_body">Overlay, profil game, dan setelan tersembunyi ada di Fitur.</string>
+    <string name="glass_level">Kaca cair</string>
+    <string name="glass_level_sub">Ringan paling lancar di ponsel lambat.</string>
+    <string name="glass_lite">Ringan</string>
+    <string name="glass_simple">Simpel</string>
+    <string name="glass_max">Maks</string>
+    <string name="beta_title">Segera hadir di Google Play</string>
+    <string name="beta_body">Update sekali ketuk, tema foto, dan riwayat sesi. Penguji dapat lebih dulu.</string>
+    <string name="beta_join">Daftar jadi penguji</string>
 </resources>

@@ -220,10 +220,9 @@ final class ToolsTab {
             R.drawable.ui_plug, true, v -> { h[0].dismiss(); openShizuku(a); });
         ((LinearLayout.LayoutParams) get.getLayoutParams()).topMargin = UiHelper.dp(a, 16);
         c.addView(get);
-        TextView dev = UiHelper.button(a, a.getString(R.string.adb_open_dev), R.drawable.ui_code, false, v -> {
-            try { a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)); }
-            catch (Exception e) { a.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); }
-        });
+        TextView dev = UiHelper.button(a, a.getString(R.string.adb_open_dev), R.drawable.ui_code, false,
+            v -> UiHelper.openSettings(a, new Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+                new Intent(android.provider.Settings.ACTION_SETTINGS)));
         ((LinearLayout.LayoutParams) dev.getLayoutParams()).topMargin = UiHelper.dp(a, 8);
         c.addView(dev);
         TextView guide = UiHelper.button(a, a.getString(R.string.adb_full_guide), 0, false,

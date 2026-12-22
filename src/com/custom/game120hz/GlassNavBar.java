@@ -179,10 +179,18 @@ final class GlassNavBar extends FrameLayout {
         // Android 12 blur gets a tint over it; Android 13+ tints inside the lens shader instead.
         tintBlur = light ? UiHelper.alpha(0xFFFFFFFF, 0.66f) : UiHelper.alpha(UiHelper.COL_SURFACE, 0.60f);
         tintDense = UiHelper.alpha(light ? 0xFFFFFFFF : UiHelper.COL_SURFACE, light ? 0.94f : 0.95f);
-        pillPaint.setColor(UiHelper.alpha(UiHelper.COL_PRIMARY, Build.VERSION.SDK_INT >= 33 ? (light ? 0.08f : 0.06f) : (light ? 0.14f : 0.20f)));
-        pillAlpha = pillPaint.getAlpha();
-        pillRim.setColor(UiHelper.alpha(UiHelper.COL_PRIMARY, Build.VERSION.SDK_INT >= 33 ? 0.22f : (light ? 0.35f : 0.45f)));
+        pillColors();
         applyTabs();
+    }
+
+    private boolean lensColors;
+
+    private void pillColors() {
+        boolean light = UiHelper.LIGHT;
+        lensColors = Glass.lensSupported();
+        pillPaint.setColor(UiHelper.alpha(UiHelper.COL_PRIMARY, lensColors ? (light ? 0.08f : 0.06f) : (light ? 0.14f : 0.20f)));
+        pillAlpha = pillPaint.getAlpha();
+        pillRim.setColor(UiHelper.alpha(UiHelper.COL_PRIMARY, lensColors ? 0.22f : (light ? 0.35f : 0.45f)));
     }
 
     private static int blend(int a, int b, float t) {
@@ -561,7 +569,7 @@ final class GlassNavBar extends FrameLayout {
 
     /** Called when what is behind the bar moved (scroll, page change). */
     void backdropChanged() {
-        if (Build.VERSION.SDK_INT >= 31) invalidate();
+        if (Build.VERSION.SDK_INT >= 31 && Glass.quality > Glass.BASIC) invalidate();
     }
 
     // ---------------------------------------------------------------- drawing
@@ -576,12 +584,12 @@ final class GlassNavBar extends FrameLayout {
         pillRect(pill);
         float pr = Math.min(pill.width(), pill.height()) / 2f;
         boolean hw = c.isHardwareAccelerated() && backdrop != null;
-        boolean lens = hw && Build.VERSION.SDK_INT >= 33;
-        boolean blur = hw && Build.VERSION.SDK_INT >= 31;
+        boolean lens = hw && Glass.lensSupported();
+        boolean blur = hw && Build.VERSION.SDK_INT >= 31 && Glass.quality > Glass.BASIC;
         float up = clamp01(lift);
-        if (lens) {
-            drawBackdrop(c, true);   // the shader draws the shape, tint, live rim and droplet shadow
-        } else {
+        if (lens) lens = drawBackdrop(c, true);   // the shader draws the shape, tint, live rim and droplet shadow
+        if (lensColors != Glass.lensSupported()) pillColors();
+        if (!lens) {
             if (!clipFor.equals(bar)) {
                 clipFor.set(bar);
                 clip.reset();
@@ -617,6 +625,7 @@ final class GlassNavBar extends FrameLayout {
     private final int[] me = new int[2], behind = new int[2];
     private final float[] uniforms = new float[11], applied = new float[11];
     private boolean lensApplied;
+    private int appliedQuality;
 
     @android.annotation.TargetApi(31)
     private void initBlur() {
@@ -628,7 +637,7 @@ final class GlassNavBar extends FrameLayout {
      * RenderThread. The node is larger than the bar so the lifted droplet has pixels to refract.
      */
     @android.annotation.TargetApi(31)
-    private void drawBackdrop(Canvas c, boolean lens) {
+    private boolean drawBackdrop(Canvas c, boolean lens) {
         RenderNode node = (RenderNode) blurNode;
         int pad = dp(16);
         getLocationInWindow(me);
@@ -636,7 +645,7 @@ final class GlassNavBar extends FrameLayout {
         node.setPosition(-pad, -pad, getWidth() + pad, getHeight() + pad);
         Canvas rc = node.beginRecording();
         View rootView = getRootView();
-        Glass.BACKDROP.setBounds(0, 0, rootView.getWidth(), rootView.getHeight());
+        if (Glass.BACKDROP.getBounds().isEmpty()) Glass.BACKDROP.setBounds(0, 0, rootView.getWidth(), rootView.getHeight());
         rc.save();
         rc.translate(pad - me[0], pad - me[1]);
         Glass.BACKDROP.draw(rc);
@@ -645,7 +654,12 @@ final class GlassNavBar extends FrameLayout {
         backdrop.draw(rc);   // children reuse their display lists: only a few ops are re-recorded
         node.endRecording();
         if (lens) {
-            applyLens(node, pad);
+            try {
+                applyLens(node, pad);
+            } catch (RuntimeException e) {
+                Glass.lensFailed(e);
+                return false;
+            }
         } else {
             if (hardBlur == null) {
                 hardBlur = RenderEffect.createBlurEffect(dp(22), dp(22), Shader.TileMode.CLAMP);
@@ -653,6 +667,7 @@ final class GlassNavBar extends FrameLayout {
             }
         }
         c.drawRenderNode(node);
+        return true;
     }
 
     @android.annotation.TargetApi(33)
@@ -670,6 +685,8 @@ final class GlassNavBar extends FrameLayout {
         u[9] = Glass.Light.I.x;
         u[10] = Glass.Light.I.y;
         boolean same = lensApplied;
+        if (appliedQuality != Glass.quality) same = false;
+        appliedQuality = Glass.quality;
         for (int i = 0; same && i < u.length; i++) same = u[i] == applied[i];
         if (same) return;   // the effect captures its uniforms, so it is only rebuilt when they change
         System.arraycopy(u, 0, applied, 0, u.length);
@@ -687,10 +704,12 @@ final class GlassNavBar extends FrameLayout {
         sh.setFloatUniform("lift", u[8]);
         sh.setFloatUniform("light", u[9], u[10]);
         sh.setFloatUniform("px", density);
+        sh.setFloatUniform("taps", 1f);
         sh.setFloatUniform("bright", light ? 0.75f : 1f);
         sh.setFloatUniform("veilColor", ((veil >> 16) & 0xFF) / 255f, ((veil >> 8) & 0xFF) / 255f, (veil & 0xFF) / 255f);
         sh.setFloatUniform("veil", light ? 0.42f : 0.36f, 0.80f);
-        node.setRenderEffect(RenderEffect.createChainEffect(
-            RenderEffect.createRuntimeShaderEffect(sh, "content"), (RenderEffect) softBlur));
+        // the shader softens the middle by itself; a real blur first is nicer but costs two more passes
+        RenderEffect bent = RenderEffect.createRuntimeShaderEffect(sh, "content");
+        node.setRenderEffect(Glass.quality == Glass.FULL ? RenderEffect.createChainEffect(bent, (RenderEffect) softBlur) : bent);
     }
 }

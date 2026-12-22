@@ -47,14 +47,10 @@ public class Hyper120Widget extends AppWidgetProvider {
 
     /** HyperOS / MIUI per-app permission screen; falls back to App info. */
     public static void openMiuiPermissions(android.app.Activity act) {
-        try {
-            Intent i = new Intent("miui.intent.action.APP_PERM_EDITOR");
-            i.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
-            i.putExtra("extra_pkgname", act.getPackageName());
-            act.startActivity(i);
-        } catch (Exception e) {
-            UiHelper.openAppInfo(act);
-        }
+        Intent i = new Intent("miui.intent.action.APP_PERM_EDITOR");
+        i.setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity");
+        i.putExtra("extra_pkgname", act.getPackageName());
+        UiHelper.openSettings(act, i);
     }
 
     @Override
@@ -71,7 +67,7 @@ public class Hyper120Widget extends AppWidgetProvider {
             FpsApplier.setAutoEnabled(ctx, next);
             Intent svc = new Intent(ctx, Auto120Service.class);
             if (next) {
-                ctx.startForegroundService(svc);
+                Auto120Service.start(ctx);
                 FpsApplier.apply120Hz(ctx, FpsApplier.syncInstalledGames(ctx));
             } else {
                 ctx.stopService(svc);
@@ -79,7 +75,7 @@ public class Hyper120Widget extends AppWidgetProvider {
         } else if (ACTION_NEXT_RATE.equals(action)) {
             FpsApplier.setTargetFps(ctx, nextRate(ctx));
             FpsApplier.apply120Hz(ctx, FpsApplier.loadPackages(ctx));
-            if (FpsApplier.isAutoEnabled(ctx)) ctx.startForegroundService(new Intent(ctx, Auto120Service.class));
+            if (FpsApplier.isAutoEnabled(ctx)) Auto120Service.start(ctx);
         } else {
             return;
         }

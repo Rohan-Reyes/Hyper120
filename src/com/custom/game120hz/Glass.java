@@ -1,11 +1,11 @@
 package com.custom.game120hz;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
@@ -34,6 +34,9 @@ import java.util.List;
 final class Glass {
     private Glass() {}
 
+    /** Look knobs a build may set before surfaces are made; 1 is the stock glass. */
+    static float refraction = 1f, paneAlpha = 1f;
+
     private static final String SHAPE =
         "float sdRound(float2 p, float2 b, float r) {\n"
       + "  float2 q = abs(p) - b + r;\n"
@@ -44,33 +47,42 @@ final class Glass {
       + "  return (step(0.0, p) * 2.0 - 1.0) * q / max(length(q), 0.001);\n"
       + "}\n";
 
-    /** AGSL lens of the glass tiles (API 33+), in content pixels. Every uniform must be set before use. */
-    static final String LENS_AGSL = SHAPE
+    /**
+     * AGSL edge of the glass tiles and pills (API 33+): the bar's rounded bezel, drawn straight from
+     * {@link Still} with no layer of its own. Only the bezel is painted; it fades out toward the flat
+     * middle, which needs no lens because clear glass shows what is behind it anyway.
+     */
+    static String LENS_AGSL = SHAPE
       + "uniform shader content;\n"
-      + "uniform float2 size;\n"
+      + "uniform float4 box;\n"      // left, top, width, height in canvas pixels
+      + "uniform float2 win;\n"      // canvas to content
       + "uniform float radius;\n"
+      + "uniform float bezel;\n"
       + "uniform float2 light;\n"
       + "uniform float px;\n"
       + "uniform float bright;\n"
       + "uniform float strength;\n"
+      + "uniform float4 veil;\n"
+      + "uniform float4 edge;\n"
       + "half4 main(float2 xy) {\n"
-      + "  float2 ext = max(size * 0.5, float2(1.0, 1.0));\n"
-      + "  float d = sdRound(xy - ext, ext, radius);\n"
-      + "  float cover = clamp(0.5 - d, 0.0, 1.0);\n"
+      + "  float2 ext = box.zw * 0.5;\n"
+      + "  float2 p = xy - box.xy - ext;\n"
+      + "  float d = sdRound(p, ext, radius);\n"
+      + "  float x = clamp(1.0 + min(d, 0.0) / bezel, 0.0, 1.0);\n"
+      + "  float cover = clamp(0.5 - d, 0.0, 1.0) * smoothstep(0.0, 0.35, x);\n"
       + "  if (cover <= 0.0) return half4(0.0);\n"
-      + "  float edge = clamp(1.0 + min(d, 0.0) / (radius * 0.85 + px), 0.0, 1.0);\n"
-      + "  float2 dir = xy - ext;\n"
-      + "  dir.x *= ext.y / ext.x;\n"
-      + "  float2 n = normalize(dir + float2(0.0001, 0.0001));\n"
-      + "  float2 s = xy - n * pow(edge, 2.4) * radius * 0.72 * strength;\n"
-      + "  float2 ca = n * pow(edge, 3.5) * 3.0 * px * strength;\n"
+      + "  float2 n = normal(p, ext, radius);\n"
+      + "  float x3 = x * x * x;\n"
+      + "  float2 s = xy + win - n * (1.0 - sqrt(max(1.0 - x * x, 0.0))) * bezel * 2.6 * strength;\n"
+      + "  float2 ca = n * x3 * 4.0 * px * strength;\n"
       + "  float3 rgb = float3(content.eval(s - ca).r, content.eval(s).g, content.eval(s + ca).b);\n"
-      + "  float facing = clamp(dot(n, light) * 0.5 + 0.5, 0.0, 1.0);\n"
-      + "  float spec = pow(facing, 4.0);\n"
-      + "  float rim = smoothstep(-2.0 * px, -0.2 * px, d);\n"
-      + "  rgb += float3(rim * (0.16 + 0.78 * spec) * bright);\n"
-      + "  rgb += float3(smoothstep(-9.0 * px, 0.0, d) * 0.21 * spec * bright);\n"
-      + "  rgb += float3(pow(facing, 2.0) * pow(1.0 - edge, 0.5) * 0.035 * bright);\n"
+      + "  rgb = mix(rgb, veil.rgb, veil.a * (1.0 - 0.6 * x));\n"
+      + "  rgb *= 1.0 - 0.28 * bright * bright * x * (1.0 - x);\n"
+      + "  float f = dot(n, light);\n"
+      + "  float g = pow(clamp(f, 0.0, 1.0), 3.0) + 0.45 * pow(clamp(-f, 0.0, 1.0), 3.0);\n"
+      + "  float line = smoothstep(-1.7 * px, -0.3 * px, d);\n"
+      + "  rgb = mix(rgb, edge.rgb, line * edge.a);\n"
+      + "  rgb += float3((line * (0.10 + 0.66 * g) + x3 * (0.03 + 0.15 * g)) * bright);\n"
       + "  return half4(half3(clamp(rgb, 0.0, 1.0) * cover), half(cover));\n"
       + "}\n";
 
@@ -81,7 +93,7 @@ final class Glass {
      * toward {@code veilColor} (by {@code veil}: min, max; the more a pixel stands out, the harder),
      * so labels stay readable without reading pixels back.
      */
-    static final String BAR_AGSL = SHAPE
+    static String BAR_AGSL = SHAPE
       + "uniform shader content;\n"
       + "uniform float4 bar;\n"
       + "uniform float4 pill;\n"
@@ -91,6 +103,7 @@ final class Glass {
       + "uniform float bright;\n"
       + "uniform float3 veilColor;\n"
       + "uniform float2 veil;\n"
+      + "uniform float taps;\n"
       + "float bezel(float d, float width) { return clamp(1.0 + min(d, 0.0) / width, 0.0, 1.0); }\n"
       + "float bulge(float x) { return 1.0 - sqrt(max(1.0 - x * x, 0.0)); }\n"
       + "float glint(float2 n) {\n"
@@ -128,7 +141,7 @@ final class Glass {
       + "  float3 rgb = float3(content.eval(s - ca).r, content.eval(s).g, content.eval(s + ca).b);\n"
       + "  float clear = max(bx, px1);\n"
       + "  float soft = (1.0 - smoothstep(0.0, 0.55, clear)) * (1.0 - 0.6 * held);\n"
-      + "  if (soft > 0.01) {\n"
+      + "  if (soft * taps > 0.01) {\n"
       + "    float a = 2.2 * px;\n"
       + "    float b = 4.6 * px;\n"
       + "    float3 sum = content.eval(s + float2(0.92, 0.38) * a).rgb + content.eval(s - float2(0.92, 0.38) * a).rgb\n"
@@ -160,22 +173,201 @@ final class Glass {
 
     private static final List<WeakReference<Runnable>> BACKDROPS = new ArrayList<>();
 
-    /** Redraws every page background, for builds whose backdrop moves. */
-    static void redrawBackdrops() {
+    /** Redraws every page background: the picture behind the glass changed. */
+    static void redrawBackdrops() { redrawBackdrops(false); }
+
+    /** {@code moving}: it will change again in a moment, so a coarser copy is enough for the lenses. */
+    static void redrawBackdrops(boolean moving) {
+        Still.drop(moving);
         for (Iterator<WeakReference<Runnable>> it = BACKDROPS.iterator(); it.hasNext(); ) {
             Runnable r = it.next().get();
             if (r == null) it.remove(); else r.run();
         }
     }
 
+    // ---------------------------------------------------------------- how much this phone can take
+
+    static final int BASIC = 0, LITE = 1, FULL = 2;
+    /** FULL: everything. LITE: fixed light, single-pass bar. BASIC: flat panes, no shaders or gradients. */
+    static int quality = FULL, X;
+
+    /** Starts from the phone's memory, then trusts what {@link Watch} measured. */
+    static void init(Context c) {
+        android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+        android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();
+        if (am != null) am.getMemoryInfo(m);
+        X = prefs(c).getInt("x", 0);
+        quality = Math.min(startQuality(m.totalMem, am != null && am.isLowRamDevice()),
+            prefs(c).getInt(QUALITY, FULL));
+        chosen = prefs(c).contains(CHOSEN);
+        if (chosen) quality = Math.max(BASIC, Math.min(FULL, prefs(c).getInt(CHOSEN, FULL)));
+    }
+
+    private static final String CHOSEN = "chosen";
+    private static boolean chosen;   // set by hand: the app never changes it again
+
+    static void choose(android.app.Activity a, int level) {
+        chosen = true;
+        prefs(a).edit().putInt(CHOSEN, level).apply();
+        apply(a, level);
+    }
+
+    /** Switches every pane, the bar and the backdrop over without rebuilding a page. */
+    private static void apply(android.app.Activity a, int level) {
+        quality = level;
+        if (level < FULL) Light.I.stop(); else Light.I.start(a);
+        redrawBackdrops();
+        Plus.glassChanged(a);
+        Light.I.poke();
+        a.getWindow().getDecorView().invalidate();
+    }
+
+    private static final String QUALITY = "quality_1";   // raise the number when drawing gets cheaper: phones are measured again
+
+    static int startQuality(long totalMem, boolean lowRam) {
+        if (lowRam) return BASIC;
+        return totalMem > 0 && totalMem < 4_300_000_000L ? LITE : FULL;   // "4 GB" phones report about 3.7
+    }
+
+    private static android.content.SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences("hyper120_glass", Context.MODE_PRIVATE);
+    }
+
+    /** Watches the first frames people really see and steps the glass down when too many are late; then stops. */
+    static final class Watch implements android.view.Window.OnFrameMetricsAvailableListener {
+        private static final int BATCH = 90, BATCHES = 12, WARM_UP = 2;
+        private final android.app.Activity a;
+        private final long limit;
+        private int seen, late, batches, bad;
+        private boolean on;
+
+        Watch(android.app.Activity a) {
+            this.a = a;
+            float hz = a.getWindowManager().getDefaultDisplay().getRefreshRate();
+            limit = limitNanos(hz);
+        }
+
+        static long limitNanos(float hz) { return (long) Math.min(24e6, 2e9 / Math.max(30f, hz)); }
+
+        /** The level to use after a batch with this many late frames. */
+        static int next(int level, int late, int frames) { return late * 4 > frames && level > BASIC ? level - 1 : level; }
+
+        void start() {
+            if (on || chosen || batches >= BATCHES || quality == BASIC) return;
+            on = true;
+            a.getWindow().addOnFrameMetricsAvailableListener(this, new android.os.Handler(android.os.Looper.getMainLooper()));
+        }
+
+        void stop() {
+            if (!on) return;
+            on = false;
+            a.getWindow().removeOnFrameMetricsAvailableListener(this);
+        }
+
+        @Override public void onFrameMetricsAvailable(android.view.Window w, android.view.FrameMetrics f, int dropped) {
+            if (chosen) stop();
+            if (!on || f.getMetric(android.view.FrameMetrics.FIRST_DRAW_FRAME) == 1) return;
+            seen++;
+            if (f.getMetric(android.view.FrameMetrics.TOTAL_DURATION) > limit) late++;
+            if (seen < BATCH) return;
+            // starting up is slow on any phone, and one rough patch says little: two in a row do
+            bad = ++batches > WARM_UP && next(FULL, late, seen) != FULL ? bad + 1 : 0;
+            int level = bad >= 2 ? quality - 1 : quality;
+            seen = late = 0;
+            if (level != quality) {
+                bad = 0;
+                prefs(a).edit().putInt(QUALITY, level).apply();
+                Glass.apply(a, level);
+            }
+            if (batches >= BATCHES || quality == BASIC) stop();
+        }
+    }
+
+    // ---------------------------------------------------------------- the picture behind the glass
+
+    /** A small copy of the page background that every lens samples, made once and kept until it changes. */
+    static final class Still {
+        private static final Bitmap[] RING = new Bitmap[3];   // a frame may still be reading the last one
+        private static int next;
+        private static boolean valid, coarse;
+        private static android.graphics.BitmapShader shader;
+        static int made;
+
+        static void drop(boolean moving) { valid = false; coarse = moving; }
+
+        static android.graphics.BitmapShader shader(android.view.View root) {
+            if (BACKDROP.getBounds().isEmpty()) BACKDROP.setBounds(0, 0, root.getWidth(), root.getHeight());
+            make();
+            return shader;
+        }
+
+        /** Whether the page itself shows this copy: a quarter of the pixels to read each frame, and of the memory. */
+        static boolean pages() { return !coarse && (quality < FULL || android.os.Build.VERSION.SDK_INT < 29); }
+
+        static void drawPage(Canvas c, Rect b) {
+            make();
+            c.drawBitmap(bitmap, null, b, SMOOTH);
+        }
+
+        private static final Paint SMOOTH = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
+        private static Bitmap bitmap;
+
+        private static void make() {
+            if (valid) return;
+            Rect b = BACKDROP.getBounds();
+            int scale = coarse ? 8 : pages() ? 2 : 3, w = Math.max(1, b.width() / scale), h = Math.max(1, b.height() / scale);
+            Bitmap m = RING[next];
+            if (m == null || m.getWidth() != w || m.getHeight() != h) m = RING[next] = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            next = (next + 1) % RING.length;
+            Canvas c = new Canvas(m);
+            c.scale(w / (float) b.width(), h / (float) b.height());
+            BACKDROP.paint(c);
+            shader = new android.graphics.BitmapShader(m, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            if (android.os.Build.VERSION.SDK_INT >= 33) shader.setFilterMode(android.graphics.BitmapShader.FILTER_MODE_LINEAR);
+            android.graphics.Matrix up = new android.graphics.Matrix();
+            up.setScale(b.width() / (float) w, b.height() / (float) h);
+            shader.setLocalMatrix(up);
+            bitmap = m;
+            valid = true;
+            made++;
+        }
+    }
+
     /** One page background everyone refracts: the root's Ambient, in window coordinates. */
     static final Ambient BACKDROP = new Ambient();
 
-    static boolean lensSupported() { return android.os.Build.VERSION.SDK_INT >= 33; }
+    static boolean lensSupported() { return android.os.Build.VERSION.SDK_INT >= 33 && !lensBroken && quality > BASIC; }
 
-    static Surface surface(float density, float radiusDp) { return new Surface(density, radiusDp, 0, false); }
-    static Surface tinted(float density, float radiusDp, int tint) { return new Surface(density, radiusDp, tint, false); }
-    static Surface sheet(float density, float radiusDp) { return new Surface(density, radiusDp, 0, true); }
+    private static boolean lensBroken;
+
+    /** A ROM's GPU stack refused the shader: frosted glass for the rest of this process. */
+    static void lensFailed(RuntimeException e) {
+        lensBroken = true;
+        android.util.Log.w("Hyper120", "glass lens off: " + e);
+    }
+
+    static Surface surface(float density, float radiusDp) { return new Surface(density, radiusDp, 0, false, 0, 0); }
+    static Surface tinted(float density, float radiusDp, int tint) { return new Surface(density, radiusDp, tint, false, 0, 0); }
+    static Surface sheet(float density, float radiusDp) { return new Surface(density, radiusDp, 0, true, 0, 0); }
+    /** A pill, chip or tile with its own see-through fill and edge colour. */
+    static Surface pill(float density, float radiusDp, int fill, int stroke) { return new Surface(density, radiusDp, 0, false, fill, stroke); }
+
+    static float bezel(float radius, float density) { return Math.max(density, Math.min(14f * density, radius * 0.72f)); }
+
+    /** Everything of {@link #LENS_AGSL} except where its content sits. */
+    @android.annotation.TargetApi(33)
+    static void uniforms(android.graphics.RuntimeShader sh, float l, float t, float w, float h, float radius, float bezel,
+                         float density, float strength, int veil, int edge) {
+        sh.setFloatUniform("box", l, t, w, h);
+        sh.setFloatUniform("radius", radius);
+        sh.setFloatUniform("bezel", bezel);
+        sh.setFloatUniform("light", Light.I.x, Light.I.y);
+        sh.setFloatUniform("px", density);
+        sh.setFloatUniform("bright", UiHelper.LIGHT ? 0.6f : 0.9f);
+        sh.setFloatUniform("strength", strength);
+        sh.setFloatUniform("veil", ((veil >> 16) & 0xFF) / 255f, ((veil >> 8) & 0xFF) / 255f, (veil & 0xFF) / 255f, (veil >>> 24) / 255f);
+        sh.setFloatUniform("edge", ((edge >> 16) & 0xFF) / 255f, ((edge >> 8) & 0xFF) / 255f, (edge & 0xFF) / 255f, (edge >>> 24) / 255f);
+    }
 
     // ---------------------------------------------------------------- live light
 
@@ -186,18 +378,19 @@ final class Glass {
         float x = -0.35f, y = -0.94f;
         private float tx = x, ty = y;
         private boolean running, frameQueued;
+        private long last, poked;
         private SensorManager sm;
         private final List<WeakReference<Runnable>> listeners = new ArrayList<>();
         private final float[] rot = new float[9], orient = new float[3];
 
         void start(Context c) {
-            if (running) return;
+            if (running || quality < FULL) return;
             sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
             if (sm == null) return;
             Sensor s = sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR);
             if (s == null) s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
             if (s == null) return;
-            running = sm.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME);
+            running = sm.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
         }
 
         void stop() {
@@ -216,11 +409,15 @@ final class Glass {
 
         /** Something moved under the glass (scroll, page change): redraw every lens. */
         void poke() {
+            poked = android.view.animation.AnimationUtils.currentAnimationTimeMillis();
             for (Iterator<WeakReference<Runnable>> it = listeners.iterator(); it.hasNext(); ) {
                 Runnable r = it.next().get();
                 if (r == null) it.remove(); else r.run();
             }
         }
+
+        /** The same, for pages without a scroll listener of their own: skipped when this frame was handled. */
+        void settle() { if (poked != android.view.animation.AnimationUtils.currentAnimationTimeMillis()) poke(); }
 
         @Override public void onSensorChanged(SensorEvent e) {
             float pitch, roll;
@@ -240,15 +437,21 @@ final class Glass {
             float len = (float) Math.hypot(lx, ly);
             tx = lx / len;
             ty = ly / len;
-            if (!frameQueued) { frameQueued = true; Choreographer.getInstance().postFrameCallback(this); }
+            // a phone lying still or in a steady hand: nothing to redraw
+            if (!frameQueued && Math.abs(tx - x) + Math.abs(ty - y) > 0.03f) { frameQueued = true; Choreographer.getInstance().postFrameCallback(this); }
         }
 
         @Override public void onAccuracyChanged(Sensor s, int a) {}
 
         @Override public void doFrame(long t) {
+            if (t - last < 12_000_000L) {   // 60 steps a second are plenty for a highlight
+                Choreographer.getInstance().postFrameCallback(this);
+                return;
+            }
+            last = t;
             frameQueued = false;
-            float nx = x + (tx - x) * 0.18f, ny = y + (ty - y) * 0.18f;   // critically damped follow
-            boolean moving = Math.abs(nx - x) + Math.abs(ny - y) > 0.0015f;
+            float nx = x + (tx - x) * 0.26f, ny = y + (ty - y) * 0.26f;   // critically damped follow
+            boolean moving = Math.abs(nx - x) + Math.abs(ny - y) > 0.003f;
             x = nx;
             y = ny;
             if (!moving) return;
@@ -265,14 +468,12 @@ final class Glass {
 
     static final class Surface extends Drawable {
         private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint plain = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint sheen = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint rimBase = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint touch = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
-        private final Path clip = new Path();
-        private final RectF clipFor = new RectF();
-        private float clipRadius = -1;
         private final float radius, stroke, density;
         private final int tint;
         private final boolean dense;
@@ -280,9 +481,13 @@ final class Glass {
         private float hx = -1, hy = -1;
         private boolean pressed;
         private float pressAmt;
-        private final Runnable onLight = this::invalidateSelf;
+        private final Runnable onLight = this::check;
+        private final int own, ownEdge;   // a pill's fill and edge; 0 = the theme's pane
+        private int veil, rimColor;
 
-        Surface(float density, float radiusDp, int tint, boolean dense) {
+        Surface(float density, float radiusDp, int tint, boolean dense, int own, int ownEdge) {
+            this.own = own;
+            this.ownEdge = ownEdge;
             this.density = density;
             this.radius = radiusDp * density;
             this.stroke = Math.max(1f, density * 0.9f);
@@ -296,17 +501,31 @@ final class Glass {
         }
 
         @Override protected void onBoundsChange(Rect b) {
+            lastLx = 9;   // rebuild light shaders on next draw
+            if (own != 0 || ownEdge != 0) {
+                fill.setColor(own);
+                veil = own;
+                rimColor = ownEdge;
+                rimBase.setColor(ownEdge);
+                return;
+            }
             boolean light = UiHelper.LIGHT;
             int base = tint != 0 ? Theme.mix(UiHelper.COL_SURFACE, tint, light ? 0.10f : 0.16f) : UiHelper.COL_SURFACE;
             float aTop, aBottom;
             if (light) { aTop = dense ? 0.96f : 0.74f; aBottom = dense ? 0.92f : 0.58f; }
             else { aTop = dense ? 0.94f : 0.56f; aBottom = dense ? 0.90f : 0.38f; }
+            if (!dense) { aTop = Math.min(1f, aTop * paneAlpha); aBottom = Math.min(1f, aBottom * paneAlpha); }
             int top = UiHelper.alpha(light ? 0xFFFFFFFF : Theme.mix(base, 0xFFFFFFFF, 0.06f), aTop);
             fill.setShader(new LinearGradient(0, b.top, 0, b.bottom, top, UiHelper.alpha(base, aBottom), Shader.TileMode.CLAMP));
             int baseRim = tint != 0 ? UiHelper.alpha(tint, 0.22f) : UiHelper.alpha(light ? 0xFF94A3B8 : 0xFFFFFFFF, light ? 0.30f : 0.07f);
             rimBase.setColor(baseRim);
-            lastLx = 9;   // rebuild light shaders on next draw
+            rimColor = baseRim;
+            plain.setColor(UiHelper.alpha(light ? 0xFFFFFFFF : Theme.mix(base, 0xFFFFFFFF, 0.05f), (aTop + aBottom) / 2f));
+            veil = UiHelper.alpha(light ? 0xFFFFFFFF : base, (aTop + aBottom) / 2f * thin() / 255f);
         }
+
+        /** How much of the pane's tint stays over a lens. */
+        private static int thin() { return UiHelper.LIGHT ? 150 : 120; }
 
         /** Rebuilds the light-dependent shaders when the light moved. */
         private void relight(Rect b) {
@@ -330,80 +549,102 @@ final class Glass {
                 new int[]{UiHelper.alpha(0xFFFFFFFF, light ? 0.45f : 0.075f), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
         }
 
-        private Object node, shader;   // RenderNode + RuntimeShader on API 33+
-        private final int[] loc = new int[2];
+        private static Object lensShader;   // RuntimeShader; one for all, each draw keeps its own uniforms
+        private static final Paint LENS = new Paint();
+        private static Object fed;
+        private static final java.util.WeakHashMap<android.view.View, Boolean> ROOTS = new java.util.WeakHashMap<>();
+        private final int[] loc = new int[2], at = new int[2];
+        private float drawnLx, drawnLy;
+        private int drawnMade;
+        private boolean lensed;
 
-        /** Draws the refracted, live-lit backdrop; returns false when the lens isn't available. */
+        /** The view this is drawn on, also through ripples and insets. */
+        private android.view.View host() {
+            Callback cb = getCallback();
+            while (cb instanceof Drawable) cb = ((Drawable) cb).getCallback();
+            return cb instanceof android.view.View ? (android.view.View) cb : null;
+        }
+
+        /** The light, the page or the backdrop moved: redraw only if this pane is on screen and looks different now. */
+        private void check() {
+            if (dense) return;
+            android.view.View v = host();
+            if (v == null || !v.isShown()) return;   // checked again when its page is shown
+            if (!lensed) {
+                if (Math.abs(Light.I.x - lastLx) + Math.abs(Light.I.y - lastLy) >= 0.004f || lensSupported()) invalidateSelf();
+                return;
+            }
+            v.getLocationInWindow(at);
+            android.view.View root = v.getRootView();
+            if (at[1] + v.getHeight() < 0 || at[1] > root.getHeight()) return;
+            if (at[0] == loc[0] && at[1] == loc[1] && drawnLx == Light.I.x && drawnLy == Light.I.y
+                && Still.valid && drawnMade == Still.made && lensSupported()) return;
+            invalidateSelf();
+        }
+
+        /** Paints the bent, lit edge; false when the lens isn't available. */
         private boolean drawLens(Canvas c, Rect b, float rr) {
             if (dense || !lensSupported() || !c.isHardwareAccelerated()) return false;
-            if (!(getCallback() instanceof android.view.View)) return false;
-            android.view.View v = (android.view.View) getCallback();
-            android.view.View root = v.getRootView();
+            android.view.View v = host();
+            android.view.View root = v == null ? null : v.getRootView();
             if (root == null || root.getWidth() == 0) return false;
-            if (b.height() > root.getHeight()) return false;   // long lists: a layer that tall costs too much, or won't draw
-            drawLensApi33(c, b, rr, v, root);
+            try {
+                drawLensApi33(c, b, rr, v, root);
+            } catch (RuntimeException e) {
+                lensFailed(e);
+                return false;
+            }
             return true;
         }
 
         @android.annotation.TargetApi(33)
         private void drawLensApi33(Canvas c, Rect b, float rr, android.view.View v, android.view.View root) {
-            if (node == null) {
-                node = new android.graphics.RenderNode("glass-tile");
-                shader = new android.graphics.RuntimeShader(LENS_AGSL);
+            android.graphics.RuntimeShader sh = (android.graphics.RuntimeShader) lensShader;
+            if (sh == null) lensShader = sh = new android.graphics.RuntimeShader(LENS_AGSL);
+            android.graphics.BitmapShader still = Still.shader(root);
+            if (fed != still) {
+                sh.setInputShader("content", still);
+                fed = still;
             }
-            android.graphics.RenderNode n = (android.graphics.RenderNode) node;
-            android.graphics.RuntimeShader sh = (android.graphics.RuntimeShader) shader;
+            if (ROOTS.put(root, true) == null) {   // pages that don't report their own scrolling
+                root.getViewTreeObserver().addOnScrollChangedListener(Light.I::settle);
+                root.getViewTreeObserver().addOnGlobalLayoutListener(Light.I::poke);
+            }
             v.getLocationInWindow(loc);
-            n.setPosition(0, 0, b.width(), b.height());
-            Canvas rc = n.beginRecording();
-            BACKDROP.setBounds(0, 0, root.getWidth(), root.getHeight());
-            rc.translate(-loc[0] - b.left, -loc[1] - b.top);
-            BACKDROP.draw(rc);
-            n.endRecording();
-            sh.setFloatUniform("size", b.width(), b.height());
-            sh.setFloatUniform("radius", rr);
-            sh.setFloatUniform("light", Light.I.x, Light.I.y);
-            sh.setFloatUniform("px", density);
-            sh.setFloatUniform("bright", UiHelper.LIGHT ? 0.55f : 0.8f);
-            sh.setFloatUniform("strength", tint != 0 ? 1.1f : 1f);
-            n.setRenderEffect(android.graphics.RenderEffect.createRuntimeShaderEffect(sh, "content"));
-            c.save();
-            c.translate(b.left, b.top);
-            c.drawRenderNode(n);
-            c.restore();
+            drawnLx = Light.I.x;
+            drawnLy = Light.I.y;
+            drawnMade = Still.made;
+            float bezel = bezel(rr, density);
+            sh.setFloatUniform("win", loc[0], loc[1]);
+            uniforms(sh, b.left, b.top, b.width(), b.height(), rr, bezel, density, refraction, veil, rimColor);
+            LENS.setShader(sh);
+            // only the frame around the flat middle
+            float in = Math.min(b.height() / 2f, (float) Math.ceil(rr)), side = Math.min(b.width() / 2f, (float) Math.ceil(bezel));
+            c.drawRect(b.left, b.top, b.right, b.top + in, LENS);
+            c.drawRect(b.left, b.bottom - in, b.right, b.bottom, LENS);
+            if (b.height() > in * 2) {
+                c.drawRect(b.left, b.top + in, b.left + side, b.bottom - in, LENS);
+                c.drawRect(b.right - side, b.top + in, b.right, b.bottom - in, LENS);
+            }
         }
 
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
-            if (b.isEmpty()) return;
-            relight(b);
-            float rr = Math.min(radius, b.height() / 2f);
+            if (b.isEmpty() || (X & 16) != 0) return;
+            float rr = Math.min(radius, Math.min(b.width(), b.height()) / 2f);
             r.set(b);
-            boolean lens = false;
-            if (!dense) {
-                if (rr != clipRadius || !clipFor.equals(r)) {
-                    clipRadius = rr;
-                    clipFor.set(r);
-                    clip.reset();
-                    clip.addRoundRect(r, rr, rr, Path.Direction.CW);
-                }
-                c.save();
-                c.clipPath(clip);
-                lens = drawLens(c, b, rr);
-                c.restore();
-            }
-            if (lens) {
-                // thin tint over the refracted backdrop; the shader already drew the lit rim and sheen
-                fill.setAlpha(UiHelper.LIGHT ? 150 : 120);
-                c.drawRoundRect(r, rr, rr, fill);
-                fill.setAlpha(255);
-            } else {
-                boolean list = !dense && lensSupported() && b.height() > 2 * b.width();
-                // a long list: the sheen would wash over all of it, so match the lens cards' thin tint
-                if (list) fill.setAlpha(UiHelper.LIGHT ? 150 : 120);
-                c.drawRoundRect(r, rr, rr, fill);
-                if (list) fill.setAlpha(255);
-                else c.drawRoundRect(r, rr, rr, sheen);
+            boolean pill = own != 0 || ownEdge != 0;
+            boolean lens = !dense && lensSupported() && c.isHardwareAccelerated();
+            if (lens && !pill) fill.setAlpha(thin());
+            if (quality == BASIC && !dense && !pill) c.drawRoundRect(r, rr, rr, plain);
+            else c.drawRoundRect(r, rr, rr, fill);
+            if (!pill) fill.setAlpha(255);
+            if (lens) lens = drawLens(c, b, rr);
+            lensed = lens;
+            boolean flat = !lens && !dense && quality == BASIC;
+            if (!lens && !flat) {
+                relight(b);
+                if (b.height() <= 2 * b.width()) c.drawRoundRect(r, rr, rr, sheen);   // it would wash over a long list
             }
             if (pressAmt > 0.01f && hx >= 0) {   // light follows the finger while pressed
                 touch.setShader(new RadialGradient(hx, hy, Math.max(b.width(), b.height()) * 0.6f,
@@ -412,8 +653,10 @@ final class Glass {
             }
             float i = stroke / 2f;
             r.inset(i, i);
-            c.drawRoundRect(r, rr - i, rr - i, rimBase);
-            if (!lens) c.drawRoundRect(r, rr - i, rr - i, rim);
+            if (!lens) {
+                c.drawRoundRect(r, rr - i, rr - i, rimBase);
+                if (!flat) c.drawRoundRect(r, rr - i, rr - i, rim);
+            }
             if (pressed && pressAmt < 1f) { pressAmt = Math.min(1f, pressAmt + 0.2f); invalidateSelf(); }
             else if (!pressed && pressAmt > 0f) { pressAmt = Math.max(0f, pressAmt - 0.12f); invalidateSelf(); }
         }
@@ -452,7 +695,9 @@ final class Glass {
         private final Paint g1 = new Paint(Paint.ANTI_ALIAS_FLAG), g2 = new Paint(Paint.ANTI_ALIAS_FLAG), g3 = new Paint(Paint.ANTI_ALIAS_FLAG);
         private float s;
 
-        private final Runnable redraw = this::invalidateSelf;
+        private final Runnable redraw = () -> { stale = true; invalidateSelf(); };
+        private boolean stale = true;
+        private Object layer;   // RenderNode kept as a texture (API 29+)
 
         Ambient() {
             p.setColor(UiHelper.COL_BG);
@@ -462,10 +707,14 @@ final class Glass {
         /** Re-reads the theme colours (theme/accent changes recreate the activity). */
         void refresh() {
             p.setColor(UiHelper.COL_BG);
+            layer = null;
+            Still.drop(false);
             if (!getBounds().isEmpty()) onBoundsChange(getBounds());
         }
 
         @Override protected void onBoundsChange(Rect b) {
+            stale = true;
+            if (this == BACKDROP) Still.drop(false);
             float w = b.width();
             boolean light = UiHelper.LIGHT;
             s = light ? 0.22f : (UiHelper.COL_BG == 0xFF000000 ? 0.11f : 0.20f);
@@ -484,7 +733,42 @@ final class Glass {
             c.restore();
         }
 
+        /** Three glows and maybe a photo over the whole screen are the dearest pixels here: paint them once, then copy. */
         @Override public void draw(Canvas c) {
+            Rect b = getBounds();
+            if (b.isEmpty()) return;
+            if ((X & 1) != 0) { c.drawColor(UiHelper.COL_BG); return; }
+            if (this != BACKDROP && b.equals(BACKDROP.getBounds())) BACKDROP.draw(c);   // same picture, one texture
+            else if (this == BACKDROP && c.isHardwareAccelerated() && Still.pages()) {
+                layer = null;
+                Still.drawPage(c, b);
+            }
+            else if (android.os.Build.VERSION.SDK_INT >= 29 && c.isHardwareAccelerated()) drawLayer(c, b);
+            else paint(c);
+        }
+
+        @android.annotation.TargetApi(29)
+        private void drawLayer(Canvas c, Rect b) {
+            android.graphics.RenderNode n = (android.graphics.RenderNode) layer;
+            if (n == null) {
+                layer = n = new android.graphics.RenderNode("backdrop");
+                n.setUseCompositingLayer(true, null);
+            }
+            if (stale || !n.hasDisplayList()) {
+                n.setPosition(b);
+                Canvas rc = n.beginRecording();
+                try {
+                    rc.translate(-b.left, -b.top);
+                    paint(rc);
+                } finally {
+                    n.endRecording();
+                }
+                stale = false;
+            }
+            c.drawRenderNode(n);
+        }
+
+        private void paint(Canvas c) {
             Rect b = getBounds();
             float w = b.width(), h = b.height();
             c.drawRect(b, p);

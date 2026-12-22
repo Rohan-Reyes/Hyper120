@@ -107,6 +107,7 @@ public class OnboardingActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
+        Glass.init(this);
         root.setBackground(new Glass.Ambient());
         UiHelper.applyNotchSafePadding(this, root, 22, 12, 22);
 
@@ -192,6 +193,7 @@ public class OnboardingActivity extends Activity {
     }
 
     private void finishGuide() {
+        if (!updater || FpsApplier.isOnboarded(this)) Tour.request(this);   // new installs, and when the guide is replayed; not after an update
         FpsApplier.setOnboarded(this);
         FpsApplier.setUsageSharingEnabled(this, true);
         finish();
@@ -199,11 +201,26 @@ public class OnboardingActivity extends Activity {
 
     // ---------------------------------------------------------------- pages
 
+    /** Said before anything else, so nobody sets up an app that can't work on their phone. */
+    private View otherPhone() {
+        LinearLayout c = UiHelper.card(this);
+        c.setPadding(dp(18), dp(16), dp(18), dp(16));
+        c.setBackground(UiHelper.glassTint(this, 22, UiHelper.COL_WARN));
+        c.addView(UiHelper.text(this, getString(R.string.health_unsupported_title), 16, UiHelper.COL_WARN, UiHelper.TF_BOLD));
+        TextView b = UiHelper.text(this, getString(R.string.health_unsupported_body), 13.5f, UiHelper.COL_TEXT, UiHelper.TF_REGULAR);
+        b.setLineSpacing(dp(3), 1f);
+        b.setPadding(0, dp(6), 0, 0);
+        c.addView(b);
+        ((LinearLayout.LayoutParams) c.getLayoutParams()).bottomMargin = dp(18);
+        return c;
+    }
+
     private int renderedPage = -1;
 
     private void render() {
         timerHandler.removeCallbacks(supportTick);
         body.removeAllViews();
+        if (page == 0 && !FpsApplier.isPowerKeeperInstalled(this)) body.addView(otherPhone());
         if (page == 0 && updater) pageWhatsNew();
         else if (page == 0) pageIntro();
         else if (page == 1) pageRequirements();

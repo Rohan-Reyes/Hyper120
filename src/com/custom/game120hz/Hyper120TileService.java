@@ -32,7 +32,7 @@ public class Hyper120TileService extends TileService {
         FpsApplier.setAutoEnabled(this, next);
         Intent svc = new Intent(this, Auto120Service.class);
         if (next) {
-            startForegroundService(svc);
+            Auto120Service.start(this);
             FpsApplier.apply120Hz(this, FpsApplier.syncInstalledGames(this));
         } else {
             stopService(svc);

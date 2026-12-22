@@ -77,7 +77,7 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 
 ## Install
 
-> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). The open-source GitHub APK stays free, with no locked features. The Play version adds optional paid extras (session recording, automatic game profiles, themes) whose code is not in this repo. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
+> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). **[Sign up to test it first](https://hyper120.aten-systems.site/beta/).** The open-source GitHub APK stays free, with no locked features. The Play version adds optional paid extras (session recording, automatic game profiles, themes) whose code is not in this repo. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
 
 1. Download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) on your phone, or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) for automatic updates.
 2. Open it and allow installs from unknown sources if asked.

@@ -88,14 +88,14 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private TextView hzNumber;
     private TextView applyBtn;
     private TextView lastApplied;
-    private View appsSection;
+    private View appsSection, checkButton;
     private EditText appSearch;
     private int listPass;   // the running refreshList; older batches stop
     private TextView selectedCountText;
     private LinearLayout listCard;
     private TextView emptyText;
     private Switch autoSwitch;
-    private LinearLayout healthSlot;
+    private LinearLayout healthSlot, bannerSlot;
     private TextView heroCaption;
     private int checkResultTarget;
     private int checkDisplayHz;
@@ -116,6 +116,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private FrameLayout pages;
     private final ScrollView[] pageViews = new ScrollView[4];
     private GlassNavBar nav;
+    private Glass.Watch watch;
     private int currentTab = TAB_HOME;
     private DeviceTab deviceTab;
     private ToolsTab toolsTab;
@@ -136,10 +137,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         Community.init(this);
         Phones.init(this);
         FaqData.init(this);
-        // A stale heartbeat means HyperOS killed the background service while we were away.
+        // A stale heartbeat means HyperOS killed the background service while we were away. An app update stops it too.
         long beat = FpsApplier.lastServiceBeat(this);
         serviceWasKilled = FpsApplier.isAutoEnabled(this) && beat > 0
-            && System.currentTimeMillis() - beat > 60_000L;
+            && System.currentTimeMillis() - beat > 60_000L && beat > FpsApplier.updatedAt(this);
 
         Shell.init(this);
         buildShell(savedInstanceState != null ? savedInstanceState.getInt(EXTRA_TAB, TAB_HOME)
@@ -173,8 +174,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (android.os.Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
 
         FrameLayout root = new FrameLayout(this);
+        Glass.init(this);
+        watch = new Glass.Watch(this);
         Glass.BACKDROP.refresh();
         root.setBackground(Glass.BACKDROP);
+        getWindow().setBackgroundDrawable(null);   // the root covers every pixel: painting under it is wasted
         pages = new FrameLayout(this);
         root.addView(pages, new FrameLayout.LayoutParams(-1, -1));
         subpages = new Subpages.Host(this, pages, () -> {
@@ -195,10 +199,13 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         np.rightMargin = dp(14);
         np.bottomMargin = dp(12);
         root.addView(nav, np);
+        if ((Glass.X & 2) != 0) nav.setVisibility(View.GONE);
+        if ((Glass.X & 4) != 0) nav.setElevation(0);
         // Status-bar scrim: content scrolls under a soft fade instead of colliding with the clock/icons.
         View scrim = new View(this);
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
             new int[]{UiHelper.COL_BG, UiHelper.alpha(UiHelper.COL_BG, 0.85f), UiHelper.alpha(UiHelper.COL_BG, 0f)}));
+        if ((Glass.X & 8) != 0) scrim.setVisibility(View.GONE);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, dp(40), Gravity.TOP));
         int[] last = {-1, -1};
         root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -243,13 +250,18 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 content = aboutPage.build();
         }
         // the free build lives on tips, so its coffee pill is on Features and Device too (About has its own row)
-        if (!Plus.STORE && (tab == TAB_FEATURES || tab == TAB_DEVICE)) ((LinearLayout) content).addView(buildCoffeeBanner());
+        if (!Plus.STORE && (tab == TAB_FEATURES || tab == TAB_DEVICE)) {
+            ((LinearLayout) content).addView(buildCoffeeBanner());
+            View teaser = tab == TAB_FEATURES ? Plus.teaser(this) : null;
+            if (teaser != null) ((LinearLayout) content).addView(teaser);
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         scroll.addView(content);
+        if ((Glass.X & 32) != 0) content.setVisibility(View.INVISIBLE);
         // bottom padding clears the floating bar (66 dp + margins) plus the system nav inset
         UiHelper.applyNotchSafePadding(this, scroll, 16, 12, 66 + 12 + 28);
         scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { nav.backdropChanged(); nav.onScroll(y - oy); Glass.Light.I.poke(); });
@@ -277,6 +289,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         ScrollView out = prev >= 0 ? pageViews[prev] : null;
         currentTab = tab;
         mainScroll = in;
+        if (tab == TAB_HOME) updateHealth();   // another tab's apply may have been refused or gone through
         float dir = prev < 0 ? 0 : (tab > prev ? 1 : -1);
         if (out != null) {
             out.animate().cancel();
@@ -330,6 +343,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
     public void onBackPressed() {   // Android 12 and older
+        if (Tour.back()) return;
         if (subpages != null && subpages.back()) return;
         if (currentTab != TAB_HOME) { showTab(TAB_HOME); return; }
         super.onBackPressed();
@@ -350,8 +364,12 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         healthSlot.setOrientation(LinearLayout.VERTICAL);
         content.addView(healthSlot);
         content.addView(buildHero());
+        bannerSlot = new LinearLayout(this);
+        bannerSlot.setOrientation(LinearLayout.VERTICAL);
+        if (!Plus.STORE) content.addView(bannerSlot);   // tips are all that pays for this build: ask right under the main card
         content.addView(buildSettings());
-        if (Perks.tier(this) == Perks.TIER_FREE) content.addView(buildCoffeeBanner());   // supporters already helped
+        if (Plus.STORE) content.addView(bannerSlot);
+        refreshBanner();
         appsSection = buildAppsSection();
         content.addView(appsSection);
         Motion.stagger(content, 6);
@@ -386,12 +404,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             b.setChecked(false);
             OverlayService.sp(this).edit().putBoolean(OverlayService.K_ON, true).apply();
             Toast.makeText(this, getString(R.string.overlay_perm), Toast.LENGTH_LONG).show();
-            try {
-                startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    android.net.Uri.parse("package:" + getPackageName())));
-            } catch (Exception ex) {
-                UiHelper.openAppInfo(this);
-            }
+            UiHelper.openSettings(this, new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                android.net.Uri.parse("package:" + getPackageName())));
             return;
         }
         OverlayService.setOn(this, checked);
@@ -420,7 +434,15 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (isFinishing() || isDestroyed()) return;
         if (!themeKey().equals(themeKey)) { recreate(); return; }
         bindTierBadge();
+        refreshBanner();
         Plus.celebrate(this);
+    }
+
+    private void refreshBanner() {
+        if (bannerSlot == null) return;
+        bannerSlot.removeAllViews();
+        View b = Plus.banner(this);
+        if (b != null) bannerSlot.addView(b);
     }
 
     private void bindTierBadge() {
@@ -434,6 +456,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         super.onPause();
         if (deviceTab != null) deviceTab.setLive(false);
         Glass.Light.I.stop();
+        if (watch != null) watch.stop();
         CheckPage.onActivityPause();
         if (check != null) {   // don't leave the window pinned to a rate or the button half-filled
             check.cancel();
@@ -455,14 +478,29 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (!themeKey().equals(themeKey)) { recreate(); return; }
         Plus.resume(this);
         Glass.Light.I.start(this);
+        if (watch != null) watch.start();
         CheckPage.onActivityResume();   // live glass lighting follows device tilt while the app is visible
         OverlayService.sync(this);   // starts it once "Display over other apps" was granted
+        if (FpsApplier.isServiceBlocked(this) && FpsApplier.isAutoEnabled(this)) syncServiceState(true);
         updateHealth();
         if (hzNumber != null) updateSegments();
         refreshOverlayCard();
         if (deviceTab != null) deviceTab.setLive(currentTab == TAB_DEVICE);
         ensureOnboarded();
         checkForUpdate();
+        if (Tour.pending(this) && FpsApplier.isOnboarded(this)) nav.postDelayed(this::startTour, 450);
+    }
+
+    private void startTour() {
+        if (isFinishing() || isDestroyed() || !Tour.pending(this) || segments.isEmpty()) return;
+        if (currentTab != TAB_HOME || !subpages.isEmpty()) showTab(TAB_HOME);
+        nav.expand();
+        Tour.show(this, pageViews[TAB_HOME],
+            new Tour.Stop((View) segments.get(0).getParent(), R.string.tour_rate, R.string.tour_rate_body, 60),
+            new Tour.Stop(appsSection, R.string.tour_games, R.string.tour_games_body, 250),
+            new Tour.Stop(applyBtn, R.string.tour_apply, R.string.tour_apply_body, 70),
+            new Tour.Stop(checkButton, R.string.tour_check, R.string.tour_check_body, 60),
+            new Tour.Stop(nav, R.string.tour_more, R.string.tour_more_body, 80));
     }
 
     /** Re-tags rows after a newer game list was downloaded. */
@@ -484,17 +522,21 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             actions.removeAllViews();
             actions.addView(actionChip(getString(R.string.check_faq), UiHelper.COL_WARN, v -> openFaq()));
             healthSlot.addView(card);
+        } else if (FpsApplier.sendRefusal(this) != null) {
+            LinearLayout card = (LinearLayout) healthCard(R.string.health_refused_title, R.string.health_refused_body, null);
+            LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
+            actions.removeViewAt(actions.getChildCount() - 1);   // no dismiss: it clears when a request goes through
+            LinearLayout more = new LinearLayout(this);
+            more.setPadding(dp(30), dp(8), 0, 0);
+            more.addView(actionChip(getString(R.string.health_open_turbo), UiHelper.COL_WARN, v -> openGameTurbo()));
+            card.addView(more);
+            healthSlot.addView(card);
         } else if (FpsApplier.isBatterySaverOn(this)) {
             LinearLayout card = (LinearLayout) healthCard(R.string.health_saver_title, R.string.health_saver_body, null);
             LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
             actions.removeAllViews();
-            actions.addView(actionChip(getString(R.string.health_open_battery), UiHelper.COL_WARN, v -> {
-                try {
-                    startActivity(new Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS));
-                } catch (Exception ignored) {
-                    UiHelper.openDisplaySettings(this);
-                }
-            }));
+            actions.addView(actionChip(getString(R.string.health_open_battery), UiHelper.COL_WARN,
+                v -> UiHelper.openSettings(this, new Intent(android.provider.Settings.ACTION_BATTERY_SAVER_SETTINGS))));
             healthSlot.addView(card);
         } else if (FpsApplier.isSystemRefreshTooLow(this)) {
             LinearLayout card = (LinearLayout) healthCard(R.string.health_refresh_title, R.string.health_refresh_body, null);
@@ -532,18 +574,20 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             LinearLayout card = (LinearLayout) healthCard(R.string.health_turbo_title, R.string.health_turbo_body, null);
             LinearLayout actions = (LinearLayout) card.getChildAt(card.getChildCount() - 1);
             actions.removeAllViews();
-            actions.addView(actionChip(getString(R.string.health_open_turbo), UiHelper.COL_WARN, v -> {
-                for (Catalog.Setting st : Catalog.hiddenSettings(this)) {
-                    if ("gameturbo".equals(st.key) && Catalog.open(this, st)) return;
-                }
-                Toast.makeText(this, getString(R.string.hidden_blocked), Toast.LENGTH_SHORT).show();
-            }));
+            actions.addView(actionChip(getString(R.string.health_open_turbo), UiHelper.COL_WARN, v -> openGameTurbo()));
             actions.addView(actionChip(getString(R.string.health_got_it), UiHelper.COL_MUTED, v -> {
                 getSharedPreferences("hyper120_tips", MODE_PRIVATE).edit().putBoolean(K_TIP_TURBO, true).apply();
                 updateHealth();
             }));
             healthSlot.addView(card);
         }
+    }
+
+    private void openGameTurbo() {
+        for (Catalog.Setting st : Catalog.hiddenSettings(this)) {
+            if ("gameturbo".equals(st.key) && Catalog.open(this, st)) return;
+        }
+        Toast.makeText(this, getString(R.string.hidden_blocked), Toast.LENGTH_SHORT).show();
     }
 
     // ---------------------------------------------------------------- updates
@@ -778,6 +822,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         testLp.rightMargin = 0;
         testLp.bottomMargin = dp(10);
         numRow.addView(test);
+        checkButton = test;
         hero.addView(numRow);
 
         heroCaption = UiHelper.text(this, getString(R.string.main_caption),
@@ -1141,7 +1186,31 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
 
 
+    /** Solid yellow in every theme, with the cup: the one thing on the page that looks like this. */
+    private View bigCoffee() {
+        int dark = 0xFF1A1300;
+        LinearLayout c = new LinearLayout(this);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setLayoutParams(UiHelper.matchWrap(this, 12));
+        c.setPadding(dp(16), dp(15), dp(14), dp(15));
+        c.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 22, UiHelper.COL_COFFEE_BG, 0xFFFFF0A3), 22));
+        c.setOnClickListener(v -> showCoffeeSheet());
+        ImageView ic = UiHelper.icon(this, R.drawable.ui_coffee, dark, 30);
+        ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(14);
+        c.addView(ic);
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(UiHelper.text(this, getString(Plus.BANNER[0]), 18, dark, UiHelper.TF_BOLD));
+        TextView s = UiHelper.text(this, getString(Plus.BANNER[1]), 12.5f, 0xCC1A1300, UiHelper.TF_MEDIUM);
+        s.setPadding(0, dp(3), 0, 0);
+        col.addView(s);
+        c.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        c.addView(UiHelper.icon(this, R.drawable.ui_chevron, dark, 18));
+        return c;
+    }
+
     View buildCoffeeBanner() {
+        if (!Plus.STORE) return bigCoffee();
         int gold = UiHelper.LIGHT ? 0xFF8A6100 : UiHelper.COL_COFFEE_BG;   // yellow text vanishes on white
         LinearLayout coffee = new LinearLayout(this);
         coffee.setOrientation(LinearLayout.HORIZONTAL);
@@ -1380,6 +1449,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
     @Override
     protected void onDestroy() {
+        Tour.drop(this);
         Perks.removeListener(onPerks);
         if (toolsTab != null) toolsTab.destroy();
         if (deviceTab != null) deviceTab.setLive(false);
@@ -1555,7 +1625,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         String tag = null;
         int tagColor = UiHelper.COL_TEAL;
         if (caps != null) {
-            if (caps.cap == GameCaps.MAX_60) {
+            if (caps.limited) {
+                tag = getString(R.string.tag_limited);
+                tagColor = UiHelper.COL_WARN;
+            } else if (caps.cap == GameCaps.MAX_60) {
                 tag = getString(R.string.tag_60);
                 tagColor = UiHelper.COL_WARN;
             } else if (caps.cap == GameCaps.MAX_90) {
@@ -1615,6 +1688,12 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         head.addView(hc, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         c.addView(head);
 
+        if (caps != null && caps.limited) {
+            TextView warn = UiHelper.text(this, getString(R.string.game_limited_note), 14, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
+            warn.setLineSpacing(dp(4), 1f);
+            warn.setPadding(0, dp(16), 0, 0);
+            c.addView(warn);
+        }
         TextView tip = UiHelper.text(this, caps != null ? caps.note : getString(R.string.dlg_tip_unknown),
             14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         tip.setLineSpacing(dp(4), 1f);
@@ -1724,6 +1803,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             UiHelper.TF_REGULAR);
         guideText.setLineSpacing(dp(3), 1f);
         content.addView(guideText, UiHelper.matchWrap(this, 10));
+        if (caps != null && caps.limited) {
+            TextView warn = UiHelper.text(this, getString(R.string.game_limited_note), 13, UiHelper.COL_WARN, UiHelper.TF_REGULAR);
+            warn.setLineSpacing(dp(3), 1f);
+            content.addView(warn, UiHelper.matchWrap(this, 10));
+        }
 
         // Pre-flight reminders for common false "Stuck at 60" causes
         StringBuilder preflight = new StringBuilder();
@@ -1868,7 +1952,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
     private void syncServiceState(boolean enabled) {
         Intent svc = new Intent(this, Auto120Service.class);
-        if (enabled) startForegroundService(svc);
+        if (enabled) Auto120Service.start(this);
         else stopService(svc);
     }
 
@@ -1877,9 +1961,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         updateStatusChip(res.powerKeeperFound);
         appCountText.setText(getResources().getQuantityString(R.plurals.apps_count, res.count, res.count));
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
-        lastApplied.setText(res.powerKeeperFound
+        lastApplied.setText(res.refused ? getString(R.string.health_refused_title)
+            : res.powerKeeperFound
             ? getString(R.string.last_sent, res.fps, res.count, ts)
             : getString(R.string.pk_not_found_long));
+        updateHealth();
 
         String preview = "";
         if (!res.packages.isEmpty()) {
@@ -1893,7 +1979,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             preview = " [" + sb + "]";
         }
         appendLog(reason + ": " + res.fps + "Hz → " + res.count + " apps"
-            + (res.powerKeeperFound ? "" : " (PowerKeeper missing)") + preview);
+            + (res.refused ? " (refused)" : res.powerKeeperFound ? "" : " (PowerKeeper missing)") + preview);
 
         if (animateBtn) animateApplyButton(res);
         Hyper120Widget.updateAll(this);
@@ -1906,13 +1992,13 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         applyBtn.setScaleY(0.96f);
         applyBtn.animate().scaleX(1f).scaleY(1f).setDuration(240)
             .setInterpolator(new DecelerateInterpolator()).start();
-        if (res.powerKeeperFound) {
+        if (res.powerKeeperFound && !res.refused) {
             applyBtn.setText(getString(R.string.btn_sent, res.fps, res.count));
             setButtonIcon(R.drawable.ui_check);
             applyBtn.setBackground(UiHelper.ripple(this,
                 UiHelper.gradientBg(this, 18, UiHelper.COL_TEAL, 0xFF5EEAD4), 18));
         } else {
-            applyBtn.setText(getString(R.string.btn_pk_not_found));
+            applyBtn.setText(getString(res.refused ? R.string.health_refused_title : R.string.btn_pk_not_found));
             applyBtn.setBackground(UiHelper.ripple(this,
                 UiHelper.gradientBg(this, 18, UiHelper.COL_WARN, 0xFFFCD34D), 18));
         }
@@ -2018,7 +2104,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         checkResultTarget = 0;
         updateSegments();
         int fps = FpsApplier.getEffectiveTargetFps(this);
-        if (!FpsApplier.isPowerKeeperInstalled(this)) return;
+        // A refused request means there is nothing to measure.
+        if (!FpsApplier.isPowerKeeperInstalled(this) || FpsApplier.sendRefusal(this) != null) return;
         check = new OverrideCheck(fps);
         check.begin();
     }
@@ -2064,7 +2151,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             else addCheckAction(R.string.check_report, v -> reportCheck(fps, displayHz, measured));
         } else {
             FpsApplier.recordVerifiedWorking(this);
-            if (FpsApplier.shouldShowCoffeePrompt(this) && Perks.tier(this) == Perks.TIER_FREE) {
+            Plus.verified(this);
+            if (!Plus.STORE && FpsApplier.shouldShowCoffeePrompt(this)) {
                 ui.postDelayed(() -> {
                     if (!isFinishing() && !isDestroyed()) showCoffeeSheet();
                 }, 1400L);
@@ -2077,6 +2165,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         checkBox.setVisibility(View.VISIBLE);
     }
 
+    /** GitHub build only: Google Play payments must go through Play Billing. */
     private void showCoffeeSheet() {
         final android.app.Dialog[] holder = new android.app.Dialog[1];
         LinearLayout c = new LinearLayout(this);
@@ -2097,20 +2186,17 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         t.setPadding(0, dp(12), 0, dp(8));
         c.addView(t);
 
-        TextView b = UiHelper.text(this, getString(Plus.STORE ? R.string.coffee_prompt_body_play : R.string.coffee_prompt_body),
+        TextView b = UiHelper.text(this, getString(R.string.coffee_prompt_body),
             14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         b.setGravity(Gravity.CENTER);
         b.setLineSpacing(dp(4), 1f);
         b.setPadding(dp(4), 0, dp(4), 0);
         c.addView(b);
 
-        TextView support = UiHelper.button(this, getString(Plus.STORE ? R.string.plus_title : R.string.coffee_cta_1usd),
-            Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, true, v -> {
+        TextView support = UiHelper.button(this, getString(R.string.coffee_cta_1usd), R.drawable.ui_coffee, true, v -> {
             FpsApplier.dismissCoffeePrompt(this);
             holder[0].dismiss();
-            // Play build: payments go through Google Play Billing only (Payments policy)
-            if (Plus.STORE) Plus.openStore(this);
-            else UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
         });
         support.setTextColor(0xFF1A1200);
         support.setBackground(UiHelper.ripple(this,

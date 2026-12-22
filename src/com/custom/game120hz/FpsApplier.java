@@ -312,6 +312,7 @@ public final class FpsApplier {
         if (!addGames && !addApps) {
             return pkgs;
         }
+        GameCaps.init(ctx);
         Set<String> ignored = loadIgnoredPackages(ctx);
         PackageManager pm = ctx.getPackageManager();
         List<ApplicationInfo> apps = pm.getInstalledApplications(0);
@@ -321,7 +322,7 @@ public final class FpsApplier {
             if (selfPkg.equals(ai.packageName)) continue;
             if (pm.getLaunchIntentForPackage(ai.packageName) == null) continue;
             if (ignored.contains(ai.packageName)) continue;
-            boolean qualify = (addGames && isGameApp(ai)) || (addApps && isSmartAppCandidate(ai));
+            boolean qualify = (addGames && (isGameApp(ai) || GameCaps.get(ai.packageName) != null)) || (addApps && isSmartAppCandidate(ai));
             if (qualify && pkgs.add(ai.packageName)) {
                 changed = true;
             }
@@ -348,6 +349,8 @@ public final class FpsApplier {
         public final int fps;
         public final boolean powerKeeperFound;
         public final List<String> packages;
+        /** The ROM threw on the broadcast; see {@link #sendRefusal}. */
+        public boolean refused;
 
         ApplyResult(int count, int fps, boolean powerKeeperFound, List<String> packages) {
             this.count = count;
@@ -387,6 +390,7 @@ public final class FpsApplier {
     public static ApplyResult applyTargetFps(Context ctx, Set<String> pkgs, int fps) {
         boolean pkFound = isPowerKeeperInstalled(ctx);
         List<String> sent = new ArrayList<>();
+        String refusal = null;
         PackageManager pm = ctx.getPackageManager();
         for (String pkg : pkgs) {
             String trimmed = pkg.trim();
@@ -404,12 +408,43 @@ public final class FpsApplier {
             int rate = trimmed.equals(ctx.getPackageName()) ? fps : Plus.cap(ctx, effectiveRate(ctx, own > 0 ? own : fps));
             intent.putExtra("override_freshrate", rate);
             intent.setPackage(POWERKEEPER_PKG);
-            ctx.sendBroadcast(intent);
+            try {
+                ctx.sendBroadcast(intent);
+            } catch (RuntimeException e) {   // some ROM builds guard PowerKeeper; the rest would fail the same way
+                refusal = e.toString();
+                Log.w(TAG, "override refused: " + refusal);
+                break;
+            }
             if (pkFound) lastRequests.put(trimmed, new SentRequest(rate));
             sent.add(trimmed);
         }
         Log.i(TAG, "applyTargetFps: fps=" + fps + " sent=" + sent.size() + " powerKeeperFound=" + pkFound + " pkgs=" + sent);
-        return new ApplyResult(sent.size(), fps, pkFound, sent);
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (refusal != null) sp.edit().putString(KEY_SEND_REFUSED, refusal).apply();
+        else if (!sent.isEmpty() && sp.contains(KEY_SEND_REFUSED)) sp.edit().remove(KEY_SEND_REFUSED).apply();
+        ApplyResult result = new ApplyResult(sent.size(), fps, pkFound, sent);
+        result.refused = refusal != null;
+        return result;
+    }
+
+    // ---------------------------------------------------------------- ROM refusals
+
+    private static final String KEY_SEND_REFUSED = "rom_send_refused";
+    private static final String KEY_SERVICE_BLOCKED = "rom_service_blocked";
+
+    /** Why the last override broadcast was refused, or null once one has gone through again. */
+    static String sendRefusal(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_SEND_REFUSED, null);
+    }
+
+    /** The background service was not allowed to start, so the next app open has to start it. */
+    static boolean isServiceBlocked(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SERVICE_BLOCKED, false);
+    }
+
+    static void setServiceBlocked(Context ctx, boolean blocked) {
+        if (blocked == isServiceBlocked(ctx)) return;
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_SERVICE_BLOCKED, blocked).apply();
     }
 
     // ---------------------------------------------------------------- per-game rate
@@ -466,6 +501,14 @@ public final class FpsApplier {
             .putLong(KEY_SERVICE_BEAT, System.currentTimeMillis()).apply();
     }
 
+    static long updatedAt(Context ctx) {
+        try {
+            return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
     public static long lastServiceBeat(Context ctx) {
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_SERVICE_BEAT, 0L);
     }
@@ -480,7 +523,9 @@ public final class FpsApplier {
         return "- Background override: " + (isAutoEnabled(ctx) ? "on" : "off")
             + "\n- Last service heartbeat: " + reportAge(now, lastServiceBeat(ctx))
             + "\n- Last background request sent: " + reportAge(now,
-                ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_SERVICE_SENT, 0L)) + "\n";
+                ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_SERVICE_SENT, 0L)) + "\n"
+            + (sendRefusal(ctx) == null ? "" : "- Override refused: " + sendRefusal(ctx) + "\n")
+            + (isServiceBlocked(ctx) ? "- Background service start: refused\n" : "");
     }
 
     private static String reportAge(long now, long timestamp) {
@@ -665,6 +710,11 @@ public final class FpsApplier {
     public static void recordVerifiedWorking(Context ctx) {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         sp.edit().putInt(KEY_VERIFIED_COUNT, sp.getInt(KEY_VERIFIED_COUNT, 0) + 1).apply();
+    }
+
+    /** How often the override was measured working on this phone. */
+    static int verifiedCount(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_VERIFIED_COUNT, 0);
     }
 
     /** True when the app is verified working and actively used, and the user hasn't dismissed/snoozed. */

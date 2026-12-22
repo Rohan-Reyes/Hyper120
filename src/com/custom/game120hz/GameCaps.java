@@ -42,11 +42,14 @@ final class GameCaps {
         final String name;
         final int cap;
         final String note;
+        /** The game itself decides which phones may go above 60 FPS. */
+        final boolean limited;
 
-        Info(String name, int cap, String note) {
+        Info(String name, int cap, String note, boolean limited) {
             this.name = name;
             this.cap = cap;
             this.note = note;
+            this.limited = limited;
         }
     }
 
@@ -130,7 +133,7 @@ final class GameCaps {
             int cap = g.getInt("cap");
             if (cap != MAX_60 && cap != MAX_90 && cap != UP_TO_120) continue;
             String tip = g.optString("tip_" + lang, g.optString("tip", ""));
-            Info info = new Info(g.optString("name", ""), cap, tip);
+            Info info = new Info(g.optString("name", ""), cap, tip, g.optBoolean("limited"));
             JSONArray pkgs = g.getJSONArray("packages");
             for (int j = 0; j < pkgs.length(); j++) next.put(pkgs.getString(j), info);
         }

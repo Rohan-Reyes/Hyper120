@@ -46,7 +46,7 @@ public class AutomationReceiver extends BroadcastReceiver {
             Plus.automation(c, b);
             FpsApplier.apply120Hz(c, FpsApplier.loadPackages(c));
             Intent svc = new Intent(c, Auto120Service.class);
-            if (FpsApplier.isAutoEnabled(c)) c.startForegroundService(svc);
+            if (FpsApplier.isAutoEnabled(c)) Auto120Service.start(c);
             else c.stopService(svc);
         } catch (Exception e) {   // bad extras, or Android refused a background service start
             Log.w("Hyper120", "automation: " + e);

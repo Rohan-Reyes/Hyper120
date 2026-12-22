@@ -53,7 +53,9 @@ android {
     }
     testOptions {
         unitTests { isReturnDefaultValues = true; isIncludeAndroidResources = true }
-        unitTests.all { it.maxParallelForks = 4; it.jvmArgs("--enable-native-access=ALL-UNNAMED") }
+        unitTests.all { it.maxParallelForks = 4; it.jvmArgs("--enable-native-access=ALL-UNNAMED")
+            // no internet in tests: they start the real app code, which would count as installs on the live server
+            for (k in listOf("http", "https")) it.jvmArgs("-D$k.proxyHost=127.0.0.1", "-D$k.proxyPort=9") }
     }
     dependenciesInfo { includeInApk = false }   // F-Droid and IzzyOnDroid reject the encrypted blob
 }

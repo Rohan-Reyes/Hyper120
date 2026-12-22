@@ -89,7 +89,11 @@ public final class UiHelper {
 
     // ---------- Drawables ----------
 
-    public static GradientDrawable pillBg(Activity act, int fillColor, int strokeColor, int radiusDp) {
+    /** Edged, see-through fills are liquid glass; solid fills, plain badges and selection frames stay flat. */
+    public static Drawable pillBg(Activity act, int fillColor, int strokeColor, int radiusDp) {
+        if (strokeColor != 0 && (fillColor >>> 24) < 0xD0 && (fillColor != 0 || radiusDp == 99)) {
+            return Glass.pill(act.getResources().getDisplayMetrics().density, radiusDp, fillColor, strokeColor);
+        }
         GradientDrawable gd = new GradientDrawable();
         gd.setColor(fillColor);
         gd.setCornerRadius(dp(act, radiusDp));
@@ -374,6 +378,7 @@ public final class UiHelper {
         b.setLayoutParams(lp);
         b.setOnClickListener(l);
         Motion.pressable(b);
+        b.setMinHeight(dp(act, 52));   // callers with an exact height still win
         return b;
     }
 
@@ -494,28 +499,40 @@ public final class UiHelper {
 
     /** HyperOS / MIUI Autostart manager; falls back to App info on other ROMs. */
     public static void openAutostart(Activity act) {
-        try {
-            Intent i = new Intent();
-            i.setComponent(new android.content.ComponentName("com.miui.securitycenter",
-                "com.miui.permcenter.autostart.AutoStartManagementActivity"));
-            act.startActivity(i);
-        } catch (Exception e) {
-            openAppInfo(act);
-        }
+        openSettings(act, new Intent().setComponent(new android.content.ComponentName("com.miui.securitycenter",
+            "com.miui.permcenter.autostart.AutoStartManagementActivity")));
     }
 
     /** Settings → Display, where HyperOS keeps "Refresh rate". */
     public static void openDisplaySettings(Activity act) {
-        try {
-            act.startActivity(new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS));
-        } catch (Exception e) {
-            act.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS));
-        }
+        openSettings(act, new Intent(android.provider.Settings.ACTION_DISPLAY_SETTINGS),
+            new Intent(android.provider.Settings.ACTION_SETTINGS));
     }
 
     public static void openAppInfo(Activity act) {
-        act.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.fromParts("package", act.getPackageName(), null)));
+        openSettings(act);
+    }
+
+    /**
+     * Opens the first of these screens the ROM allows, else App info, else says it can't.
+     * ROMs remove settings activities or guard them, so this never throws.
+     */
+    static boolean openSettings(Activity act, Intent... screens) {
+        for (Intent i : screens) if (tryStart(act, i)) return true;
+        if (tryStart(act, new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", act.getPackageName(), null)))) return true;
+        android.widget.Toast.makeText(act, R.string.hidden_blocked, android.widget.Toast.LENGTH_LONG).show();
+        return false;
+    }
+
+    private static boolean tryStart(Activity act, Intent i) {
+        try {
+            act.startActivity(i);
+            return true;
+        } catch (RuntimeException e) {   // ActivityNotFoundException, SecurityException
+            android.util.Log.w("Hyper120", "settings screen refused: " + e);
+            return false;
+        }
     }
 
     // ---------- Bottom sheet ----------

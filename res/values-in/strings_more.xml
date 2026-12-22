@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tag_120">HINGGA 120</string>
+    <string name="tag_90">90 MAX</string>
+    <string name="tag_60">60 MAX</string>
+    <string name="tag_limited">BISA TETAP 60</string>
+    <string name="game_limited_note">Game ini menentukan ponsel mana yang bisa di atas 60 FPS. Hyper120 bisa mengatur layar ke 120 Hz, tetapi tidak bisa menaikkan batas di dalam game.</string>
+    <string name="tag_game">GAME</string>
+    <string name="about_section_plus">Dukunganmu</string>
+    <string name="about_privacy">Kebijakan privasi</string>
+    <string name="overlay_title">Overlay performa</string>
+    <string name="overlay_show">Tampilkan overlay</string>
+    <string name="overlay_show_sub">Perlu \"Tampilkan di atas aplikasi lain\"</string>
+    <string name="overlay_perm">Izinkan \"Tampilkan di atas aplikasi lain\" untuk Hyper120, lalu kembali</string>
+    <string name="overlay_style">Gaya</string>
+    <string name="overlay_channel">Overlay performa</string>
+    <string name="overlay_notif">Overlay performa aktif</string>
+    <string name="overlay_reset">Atur ulang posisi</string>
+    <string name="overlay_reset_done">Overlay dikembalikan ke tepi kiri</string>
+</resources>

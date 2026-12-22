@@ -1,0 +1,47 @@
+name: Release build
+
+# A version tag builds, tests and signs Hyper120.apk and prepares a DRAFT release.
+# Nothing is public until the maintainer presses Publish on it.
+on:
+  push:
+    tags: ["v[0-9]*"]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - name: Check that the tag matches the app version
+        run: |
+          v=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' build.gradle.kts)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME, app $v"; exit 1; }
+      - name: Test
+        run: chmod +x gradlew && ./gradlew testGithubDebugUnitTest --console=plain
+      - name: Signing key
+        env:
+          KEYS: ${{ secrets.SIGNING_KEYS_TGZ_B64 }}   # base64 of a tgz with legacy-debug.jks, release.jks, release.pass, lineage.bin
+        run: |
+          [ -n "$KEYS" ] || { echo "::error::SIGNING_KEYS_TGZ_B64 is not set. Build and sign with tools/build.sh instead."; exit 1; }
+          mkdir -m 700 "$RUNNER_TEMP/keys"
+          printf %s "$KEYS" | base64 -d | tar xz -C "$RUNNER_TEMP/keys"
+      - name: Build and sign
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" > /dev/null
+          HYPER120_KEYS="$RUNNER_TEMP/keys" bash tools/build.sh | tee build.log
+          grep -q "signed with release key" build.log
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify build/Hyper120.apk
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" build/Hyper120.apk --draft --verify-tag --title "Hyper120 $GITHUB_REF_NAME" --generate-notes
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

@@ -97,11 +97,8 @@ final class GamePages {
         dialog(h).setTitle(R.string.auto_access)
             .setMessage(R.string.auto_disclosure)
             .setPositiveButton(R.string.auto_disclosure_ok, (d, w) -> {
-                try {
-                    h.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + h.getPackageName())));
-                } catch (Exception e) {
-                    h.startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-                }
+                UiHelper.openSettings(h, new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + h.getPackageName())),
+                    new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
             })
             .setNegativeButton(R.string.dlg_cancel, null).show();
     }

@@ -119,7 +119,8 @@ final class CheckPage implements Choreographer.FrameCallback {
         TextView re = UiHelper.button(a, s(R.string.tester_reapply, FpsApplier.getTargetFps(a)), R.drawable.ui_refresh, true, v -> {
             FpsApplier.ApplyResult res = FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));
             startTest(testFps);
-            Toast.makeText(a, s(R.string.btn_sent, res.fps, res.count), Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, res.refused ? s(R.string.health_refused_title) : s(R.string.btn_sent, res.fps, res.count),
+                Toast.LENGTH_SHORT).show();
         });
         ((LinearLayout.LayoutParams) re.getLayoutParams()).topMargin = dp(14);
         root.addView(re);

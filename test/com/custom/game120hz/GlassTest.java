@@ -228,10 +228,10 @@ public class GlassTest {
         s.setFloatUniform("lift", 1f);
         s.setFloatUniform("veilColor", 0f, 0f, 0f);
         s.setFloatUniform("veil", 0.5f, 0.9f);
+        s.setFloatUniform("taps", 1f);
         RuntimeShader tile = shader(Glass.LENS_AGSL);
-        tile.setFloatUniform("size", 4f, 4f);
-        tile.setFloatUniform("radius", 2f);
-        tile.setFloatUniform("strength", 1f);
+        tile.setFloatUniform("win", 0f, 0f);
+        Glass.uniforms(tile, 0, 0, 4, 4, 2, 1, 3, 1, 0x40101010, 0x20FFFFFF);
     }
 
     private static RuntimeShader shader(String agsl) {
@@ -242,6 +242,56 @@ public class GlassTest {
         s.setFloatUniform("px", 3f);
         s.setFloatUniform("bright", 1f);
         return s;
+    }
+
+    @Test public void slowPhonesGetSimplerGlass() {
+        assertEquals(Glass.BASIC, Glass.startQuality(8_000_000_000L, true));
+        assertEquals(Glass.LITE, Glass.startQuality(3_700_000_000L, false));
+        assertEquals(Glass.FULL, Glass.startQuality(7_600_000_000L, false));
+        assertEquals("a few late frames are fine", Glass.FULL, Glass.Watch.next(Glass.FULL, 20, 90));
+        assertEquals(Glass.LITE, Glass.Watch.next(Glass.FULL, 40, 90));
+        assertEquals(Glass.BASIC, Glass.Watch.next(Glass.LITE, 40, 90));
+        assertEquals(Glass.BASIC, Glass.Watch.next(Glass.BASIC, 90, 90));
+        assertTrue(Glass.Watch.limitNanos(120) > 1e9 / 120 && Glass.Watch.limitNanos(60) > 1e9 / 60);
+        int was = Glass.quality;
+        Glass.quality = Glass.BASIC;
+        assertFalse(Glass.lensSupported());
+        Glass.quality = was;
+    }
+
+    @Test public void sliderSetsTheGlassAndItSticks() {
+        int was = Glass.quality;
+        GlassSlider s = new GlassSlider(h);
+        ((ViewGroup) h.getWindow().getDecorView()).addView(s, new ViewGroup.LayoutParams((int) (300 * d), (int) (50 * d)));
+        settle();
+        float y = s.getHeight() / 2f, w = s.getWidth();
+        touch(s, MotionEvent.ACTION_DOWN, w * 0.1f, y);
+        touch(s, MotionEvent.ACTION_UP, w * 0.1f, y);
+        assertEquals(Glass.BASIC, Glass.quality);
+        assertFalse(Glass.lensSupported());
+        settle();
+        touch(s, MotionEvent.ACTION_DOWN, w * 0.1f, y);
+        touch(s, MotionEvent.ACTION_MOVE, w * 0.45f, y);
+        assertEquals("changes while dragging", Glass.LITE, Glass.quality);
+        touch(s, MotionEvent.ACTION_MOVE, w * 0.95f, y);
+        touch(s, MotionEvent.ACTION_UP, w * 0.95f, y);
+        assertEquals(Glass.FULL, Glass.quality);
+        assertTrue(s.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD, null));
+        assertEquals(Glass.LITE, Glass.quality);
+        Glass.quality = Glass.FULL;
+        Glass.init(h);
+        assertEquals("kept for the next start", Glass.LITE, Glass.quality);
+        h.getSharedPreferences("hyper120_glass", 0).edit().clear().commit();
+        Glass.init(h);
+        Glass.quality = was;
+    }
+
+    @Test public void backdropCopyIsKeptUntilItChanges() {
+        View root = h.getWindow().getDecorView();
+        Object one = Glass.Still.shader(root);
+        assertSame(one, Glass.Still.shader(root));
+        Glass.redrawBackdrops();
+        assertNotSame(one, Glass.Still.shader(root));
     }
 
     @Test(expected = IllegalArgumentException.class)

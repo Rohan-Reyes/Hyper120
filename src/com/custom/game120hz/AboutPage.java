@@ -252,7 +252,11 @@ final class AboutPage {
         lr.setOnClickListener(v -> light.toggle());
         look.addView(lr);
         Plus.appearance(a, look);
-        return look;
+        LinearLayout both = new LinearLayout(a);
+        both.setOrientation(LinearLayout.VERTICAL);
+        both.addView(look);
+        both.addView(GlassSlider.card(a));
+        return both;
     }
 
     /** Tasker / MacroDroid switch with the intent to copy. Off until the user turns it on. */

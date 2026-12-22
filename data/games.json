@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "updated": "2026-12-19",
+  "version": 9,
+  "updated": "2026-12-23",
   "games": [
     {
       "name": "Mobile Legends: Bang Bang",
@@ -431,8 +431,9 @@
         "com.garena.game.ffi",
         "com.garena.ffvn"
       ],
-      "short": "Up to 90 FPS where supported; mixed results on some devices",
-      "tip": "Use the highest in-game FPS setting and set Game Turbo to Performance mode. Results vary by device/whitelist and graphics preset."
+      "short": "Free Fire decides which phones go above 60 FPS",
+      "tip": "In Free Fire, open Settings > Display and choose the highest High FPS option. On a Xiaomi 14 (game 1.135.1) the highest was High, and matches stayed at 60 FPS with the screen at 120 Hz.",
+      "limited": true
     },
     {
       "name": "RoV / Arena of Valor",

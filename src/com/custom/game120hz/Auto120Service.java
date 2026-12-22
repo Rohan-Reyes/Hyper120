@@ -13,6 +13,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.util.Log;
 import java.util.Set;
 
 /** Lightweight background service that keeps PowerKeeper's 120Hz overrides active. */
@@ -24,6 +25,20 @@ public class Auto120Service extends Service {
     private Handler handler;
     private PowerManager powerManager;
     private BroadcastReceiver screenReceiver;
+    private final PackageReceiver packageReceiver = new PackageReceiver();
+    private boolean refused;
+
+    /** Starts the service; a ROM or Android refusal is remembered so the next app open retries. */
+    static boolean start(Context c) {
+        try {
+            c.startForegroundService(new Intent(c, Auto120Service.class));
+            return true;
+        } catch (RuntimeException e) {   // ForegroundServiceStartNotAllowedException, SecurityException
+            Log.w("Hyper120", "service start refused: " + e);
+            FpsApplier.setServiceBlocked(c, true);
+            return false;
+        }
+    }
 
     private final Runnable periodicApply = new Runnable() {
         @Override
@@ -43,7 +58,16 @@ public class Auto120Service extends Service {
         handler = new Handler(Looper.getMainLooper());
         powerManager = (PowerManager) getSystemService(Context.POWER_SERVICE);
         createChannel();
-        startForeground(NOTIF_ID, buildNotification());
+        try {
+            startForeground(NOTIF_ID, buildNotification());
+        } catch (RuntimeException e) {
+            Log.w("Hyper120", "foreground refused: " + e);
+            refused = true;
+            FpsApplier.setServiceBlocked(this, true);
+            stopSelf();
+            return;
+        }
+        FpsApplier.setServiceBlocked(this, false);
 
         screenReceiver = new BroadcastReceiver() {
             @Override
@@ -55,12 +79,17 @@ public class Auto120Service extends Service {
             }
         };
         registerReceiver(screenReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
+        // Android does not deliver this one to manifest receivers, so it only works from here
+        IntentFilter added = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
+        added.addDataScheme("package");
+        registerReceiver(packageReceiver, added);
         handler.post(periodicApply);
         GameWatcher.start(this);
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (refused) return START_NOT_STICKY;
         applyInBackground(FpsApplier.syncInstalledGames(this));
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) {
@@ -82,6 +111,7 @@ public class Auto120Service extends Service {
         }
         if (screenReceiver != null) {
             unregisterReceiver(screenReceiver);
+            unregisterReceiver(packageReceiver);
         }
         super.onDestroy();
     }
