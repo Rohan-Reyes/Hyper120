@@ -7,6 +7,11 @@ on:
 permissions:
   issues: write
 
+# one run per issue at a time, so two runs can never both see "no reply yet"
+concurrency:
+  group: triage-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
 jobs:
   triage:
     runs-on: ubuntu-latest
@@ -25,12 +30,33 @@ jobs:
               await github.rest.issues.addLabels({ owner, repo, issue_number, labels });
             };
 
+            const MARK = "<!-- hyper120-triage -->";
+
+            // Someone gets one reply: skip it when the bot or the maintainer already answered.
+            const answered = async () => {
+              const { data } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
+              return data.some((c) => c.body?.includes(MARK) || c.user?.type === "Bot" || c.user?.login === owner);
+            };
+
             const closeIssue = async (state_reason, comment) => {
-              if (comment) {
-                await github.rest.issues.createComment({ owner, repo, issue_number, body: comment });
+              if (comment && !(await answered())) {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body: comment + "\n\n" + MARK });
               }
               await github.rest.issues.update({ owner, repo, issue_number, state: "closed", state_reason });
             };
+
+            // Same person, same report again: close it quietly, the first one already got the reply.
+            if (/^\[(App|Game|Compatibility)\]\s*\S/i.test(title) && !/<Device Model>/i.test(title)) {   // an untouched form title says nothing
+              const same = (t) => (t || "").trim().replace(/\s+/g, " ").toLowerCase();
+              const { data } = await github.rest.issues.listForRepo({
+                owner, repo, creator: issue.user.login, state: "all", sort: "created", direction: "desc", per_page: 100,
+              });
+              if (data.some((i) => !i.pull_request && i.number < issue_number && same(i.title) === same(title))) {
+                await addLabels(["duplicate"]);
+                await closeIssue("not_planned");
+                return;
+              }
+            }
 
             if (/^\[App\]/i.test(title)) {
               await addLabels(["not-a-game"]);
@@ -70,7 +96,7 @@ jobs:
 
             if (/^\[Compatibility\]/i.test(title)) {
               const labels = ["compatibility"];
-              if (/Works\b/i.test(title) && !/Apply check/i.test(title)) {
+              if (/\b(Works|Working)\b/i.test(title) && !/Not Working|Apply check/i.test(title)) {
                 labels.push("works");
                 await addLabels(labels);
                 await closeIssue(
