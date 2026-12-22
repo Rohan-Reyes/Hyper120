@@ -36,7 +36,7 @@ public final class UiHelper {
     public static int COL_OUTLINE = Color.parseColor("#222A3A");
     public static int COL_DIVIDER = Color.parseColor("#1A202C");
     public static int COL_PRIMARY = Color.parseColor("#38BDF8");
-    /** Second gradient stop next to COL_PRIMARY; both follow the Gold accent theme. */
+    /** Second gradient stop next to COL_PRIMARY; both follow the accent theme. */
     public static int COL_ACCENT_2 = Color.parseColor("#818CF8");
     public static final int COL_INDIGO = Color.parseColor("#6366F1");
     public static int COL_TEAL = Color.parseColor("#2DD4BF");
@@ -71,7 +71,7 @@ public final class UiHelper {
     }
 
     public static void setupDarkBars(Activity act) {
-        Theme.apply(act);   // every screen calls this first, so the Gold accent/AMOLED theme lands before any view is built
+        Theme.apply(act);   // every screen calls this first, so the theme lands before any view is built
         Window w = act.getWindow();
         w.setStatusBarColor(COL_BG);
         w.setNavigationBarColor(COL_BG);

@@ -24,9 +24,7 @@ import android.view.ViewConfiguration;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -43,16 +41,16 @@ import java.util.Set;
 public class OverlayService extends Service {
     static final String PREFS = "hyper120_overlay";
     static final String K_ON = "on", K_STYLE = "style", K_X = "x", K_Y = "y";
-    static final String K_SIZE = "size", K_OPACITY = "opacity", K_FIELDS = "fields", K_RATE_COLOR = "rate_color", K_LOCK = "lock";
-    static final String K_SNAP = "snap", K_GLASS = "glass", K_AUTO = "auto_games", K_LIVE = "prefer_live", K_INTERVAL = "interval";
-    private static final String K_FIELDS_V5 = "fields_v5";
+    static final String K_LOCK = "lock", K_SNAP = "snap", K_AUTO = "auto_games", K_LIVE = "prefer_live", K_INTERVAL = "interval";
 
-    static final int F_TEMP = 1, F_BATT = 2, F_RAM = 4, F_CLOCK = 8, F_HZ = 16, F_POWER = 32, F_FPS = 64,
-        F_GRAPH = 128, F_LOWS = 256, F_SOC = 512;
-    static final int DEFAULT_FIELDS = F_FPS | F_HZ | F_TEMP | F_POWER | F_GRAPH | F_LOWS;
-    static final int FREE_FIELDS = F_FPS | F_HZ | F_TEMP;
-    static final float[] SCALES = {0.85f, 1f, 1.3f};
     static final int[] INTERVALS = {500, 1000, 2000};
+
+    /** How the overlay is drawn. The defaults are the whole story unless Plus changes them. */
+    static class Look {
+        float scale = 1f;
+        int opacity = 78;
+        boolean byRate = true, glass = true, showFps = true, graph;
+    }
 
     static List<OverlaySkin> skins() {
         List<OverlaySkin> out = new ArrayList<>();
@@ -64,7 +62,7 @@ public class OverlayService extends Service {
 
     /** The saved style, or Mini when this install can't use it. */
     static OverlaySkin skin(Context c) {
-        int id = Plus.profileSkin(c, sp(c).getInt(K_STYLE, OverlaySkin.MINI));
+        int id = GameWatcher.skin(c, sp(c).getInt(K_STYLE, OverlaySkin.MINI));
         for (OverlaySkin s : skins()) if (s.id == id && s.allowed(c)) return s;
         return OverlaySkin.mini();
     }
@@ -83,8 +81,8 @@ public class OverlayService extends Service {
     private FpsMonitor monitor;
     private OverlaySkin skin;
     private float scale = 1f;
-    private int fieldMask;
-    private boolean byRate, glass, snap, autoGames;
+    private Look look = new Look();
+    private boolean snap, autoGames;
     private int accent;
     private Set<String> selected;
     private ValueAnimator snapAnim;
@@ -97,23 +95,8 @@ public class OverlayService extends Service {
 
     static int style(Context c) { return skin(c).id; }
 
-    static int size(Context c) { return Perks.hasGold(c) ? Math.max(0, Math.min(2, sp(c).getInt(K_SIZE, 1))) : 1; }
-    static int opacity(Context c) { return Perks.hasGold(c) ? Math.max(20, Math.min(100, sp(c).getInt(K_OPACITY, 78))) : 78; }
-
-    static int fields(Context c) {
-        if (!Perks.hasGold(c)) return FREE_FIELDS;
-        SharedPreferences p = sp(c);
-        if (!p.getBoolean(K_FIELDS_V5, false)) {   // 4.7 stored temp/batt/ram/clock only: add the new FPS readings once
-            int old = p.getInt(K_FIELDS, -1);
-            p.edit().putInt(K_FIELDS, old < 0 ? DEFAULT_FIELDS : old | F_FPS | F_HZ | F_GRAPH).putBoolean(K_FIELDS_V5, true).apply();
-        }
-        return p.getInt(K_FIELDS, DEFAULT_FIELDS);
-    }
-
-    static boolean rateColor(Context c) { return !Perks.hasGold(c) || sp(c).getBoolean(K_RATE_COLOR, true); }
-    static boolean glass(Context c) { return !Perks.hasGold(c) || sp(c).getBoolean(K_GLASS, true); }
-    /** Do we know which app is in front? Through Shizuku, or usage access where the build offers it. */
-    static boolean canSeeForeground(Context c) { return Shell.ready(c) || Plus.canSeeForeground(c); }
+    /** Do we know which app is in front? Through Shizuku or usage access. */
+    static boolean canSeeForeground(Context c) { return Foreground.available(c); }
     static boolean locked(Context c) { return sp(c).getBoolean(K_LOCK, false); }
     static boolean snap(Context c) { return sp(c).getBoolean(K_SNAP, true); }
     static boolean autoGames(Context c) { return sp(c).getBoolean(K_AUTO, false); }
@@ -225,20 +208,18 @@ public class OverlayService extends Service {
     }
 
     private void addView() {
-        scale = SCALES[size(this)];
-        fieldMask = fields(this);
-        byRate = rateColor(this);
-        glass = glass(this);
+        look = Plus.overlayLook(this);
+        scale = look.scale;
         snap = snap(this);
         autoGames = autoGames(this);
         selected = FpsApplier.loadPackages(this);
         accent = Plus.accent(this)[0];
-        int bgAlpha = Math.round(255 * opacity(this) / 100f);
+        int bgAlpha = Math.round(255 * look.opacity / 100f);
 
         box = new LinearLayout(this);
         box.setOrientation(skin.horizontal ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
         box.setGravity(skin.horizontal ? Gravity.CENTER_VERTICAL : Gravity.START);
-        box.setBackground(skin.background(this, bgAlpha, accent, glass));
+        box.setBackground(skin.background(this, bgAlpha, accent, look.glass));
         box.setPadding(dp(skin.padX), dp(skin.padY), dp(skin.padX), dp(skin.padY));
 
         main = label(skin.mainSp, skin.mainColor, skin.mono ? Typeface.MONOSPACE : Typeface.create("sans-serif-black", Typeface.NORMAL));
@@ -260,7 +241,7 @@ public class OverlayService extends Service {
             badge = null;
             extra = null;
         }
-        View cv = (fieldMask & F_GRAPH) != 0 ? skin.chart(this, accent, scale) : null;
+        View cv = look.graph ? skin.chart(this, accent, scale) : null;
         chart = cv instanceof OverlaySkin.Chart ? (OverlaySkin.Chart) cv : null;
         if (cv != null) {
             LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(dp(132 * scale), dp(34 * scale));
@@ -327,33 +308,21 @@ public class OverlayService extends Service {
         }
         int fps = Math.round(s.fps);
         String unit = s.live ? " FPS" : " Hz";
-        boolean showFps = (fieldMask & F_FPS) != 0 || skin.numberOnly;
+        boolean showFps = look.showFps || skin.numberOnly;
         String text = showFps ? fps + unit : s.displayHz + " Hz";
         main.setText(skin.bracket ? "[" + text + "]" : text);
-        if (skin.glowColor == 0) main.setTextColor(byRate ? FpsMonitor.color(s.fps) : accent);
+        if (skin.glowColor == 0) main.setTextColor(look.byRate ? FpsMonitor.color(s.fps) : accent);
         if (badge != null) {
             badge.setText(getString(s.live ? R.string.ov_badge_live : R.string.ov_badge_std));
             badge.setTextColor(s.live ? 0xFF4ADE80 : 0xFF94A3B8);
         }
         if (extra != null) {
-            List<String> parts = new ArrayList<>();
-            if (s.live && (fieldMask & F_HZ) != 0) parts.add(s.displayHz + " Hz");
-            if ((fieldMask & F_LOWS) != 0 && s.live) {
-                parts.add(String.format(Locale.US, "%.1f ms", s.frameMs));
-                parts.add("avg " + Math.round(s.avgFps) + (Float.isNaN(s.low1) ? "" : " · 1% " + Math.round(s.low1)));
+            List<String> parts = Plus.overlayParts(this, s);
+            if (parts == null) {
+                parts = new ArrayList<>();
+                if (s.live) parts.add(s.displayHz + " Hz");
+                if (s.battery != null) parts.add(String.format(Locale.US, "%.1f°C", s.battery.tempC));
             }
-            if ((fieldMask & F_TEMP) != 0 && s.battery != null) parts.add(String.format(Locale.US, "%.1f°C", s.battery.tempC));
-            if ((fieldMask & F_SOC) != 0 && !Float.isNaN(s.cpuC)) {
-                parts.add(String.format(Locale.US, "CPU %.0f°", s.cpuC) + (Float.isNaN(s.gpuC) ? "" : String.format(Locale.US, " GPU %.0f°", s.gpuC)));
-            }
-            if ((fieldMask & F_POWER) != 0 && s.battery != null && s.battery.currentMa != 0) {
-                parts.add(String.format(Locale.US, "%.1f W · %d mA", s.battery.watts, Math.abs(s.battery.currentMa)));
-            }
-            if ((fieldMask & F_BATT) != 0 && s.battery != null) parts.add(s.battery.level + "%");
-            if ((fieldMask & F_RAM) != 0) parts.add("RAM " + s.ramPct + "%");
-            String own = Plus.overlayText(this);
-            if (!own.isEmpty()) parts.add(0, own);
-            if ((fieldMask & F_CLOCK) != 0) parts.add(new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()));
             if (parts.isEmpty()) {
                 extra.setVisibility(View.GONE);
             } else {

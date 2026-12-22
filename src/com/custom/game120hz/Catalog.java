@@ -23,6 +23,8 @@ import org.json.JSONObject;
  * so ROM differences (Global/EEA/China/India) hide entries instead of crashing.
  */
 final class Catalog {
+    static final String K_JSON = "json";
+    private static final String K_FETCHED = "fetched";
     private Catalog() {}
 
     static String raw(Context c, int res) {
@@ -37,6 +39,36 @@ final class Catalog {
         }
     }
 
+    interface Use { boolean accept(String json); }
+
+    /** Downloads a list from the website at most once a day and keeps it when {@code use} accepts it. */
+    static void fetchDaily(Context ctx, String url, String prefs, Use use) {
+        Context app = ctx.getApplicationContext();
+        android.content.SharedPreferences sp = app.getSharedPreferences(prefs, Context.MODE_PRIVATE);
+        if (System.currentTimeMillis() - sp.getLong(K_FETCHED, 0L) < 24L * 60L * 60L * 1000L) return;
+        new Thread(() -> {
+            java.net.HttpURLConnection conn = null;
+            try {
+                conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                conn.setConnectTimeout(5000);
+                conn.setReadTimeout(5000);
+                conn.setRequestProperty("User-Agent", "Hyper120/" + FpsApplier.appVersion(app));
+                if (conn.getResponseCode() != 200) return;
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                try (InputStream in = conn.getInputStream()) {
+                    while ((n = in.read(b)) > 0 && buf.size() < 1_000_000) buf.write(b, 0, n);
+                }
+                String body = buf.toString("UTF-8");
+                if (use.accept(body)) sp.edit().putString(K_JSON, body).putLong(K_FETCHED, System.currentTimeMillis()).apply();
+            } catch (Exception ignored) {
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }).start();
+    }
+
     /** Picks en / es / in from a {"en":..,"es":..,"in":..} object for the app's current language. */
     static String tr(Context c, JSONObject o) {
         if (o == null) return "";
@@ -49,7 +81,7 @@ final class Catalog {
     // ---------------------------------------------------------------- hidden settings
 
     static final class Setting {
-        String section, key, title, desc, icon;
+        String section, goal, key, title, desc, icon;
         Intent intent;          // first target that resolves to an exported activity
         String dial;            // dialer code target (opened in the dialer, never auto-dialed)
         boolean available() { return intent != null || dial != null; }
@@ -64,6 +96,7 @@ final class Catalog {
                 Setting s = new Setting();
                 s.section = o.optString("section");
                 s.key = o.optString("key");
+                s.goal = o.optString("goal");
                 s.title = tr(c, o.optJSONObject("title"));
                 s.desc = tr(c, o.optJSONObject("desc"));
                 s.icon = o.optString("icon", "settings");

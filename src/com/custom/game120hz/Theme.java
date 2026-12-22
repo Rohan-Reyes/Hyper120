@@ -15,7 +15,7 @@ final class Theme {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Light theme is free for everyone (AMOLED black stays a Gold perk). */
+    /** Light theme is free for everyone. */
     static boolean light(Context c) { return sp(c).getBoolean(K_LIGHT, false); }
     static void setLight(Context c, boolean on) { sp(c).edit().putBoolean(K_LIGHT, on).apply(); }
 

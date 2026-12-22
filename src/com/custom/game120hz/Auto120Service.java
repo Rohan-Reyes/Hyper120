@@ -56,7 +56,7 @@ public class Auto120Service extends Service {
         };
         registerReceiver(screenReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
         handler.post(periodicApply);
-        Plus.serviceStarted(this);
+        GameWatcher.start(this);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class Auto120Service extends Service {
 
     @Override
     public void onDestroy() {
-        Plus.serviceStopped();
+        GameWatcher.stop();
         if (handler != null) {
             handler.removeCallbacks(periodicApply);
         }

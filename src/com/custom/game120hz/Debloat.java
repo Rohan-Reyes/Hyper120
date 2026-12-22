@@ -1,10 +1,6 @@
 package com.custom.game120hz;
 
 import android.content.Context;
-import android.net.Uri;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -19,7 +15,6 @@ import org.json.JSONObject;
 final class Debloat {
     static final String SAFE = "safe", ADVANCED = "advanced", PROTECTED = "protected";
     static final int UNKNOWN = 0, ABSENT = 1, ENABLED = 2, DISABLED = 3, REMOVED = 4;
-    static final String MIME = "application/json";
 
     static final class Pkg {
         String tier, pkg, name, note;
@@ -74,47 +69,4 @@ final class Debloat {
 
     /** Hyper120 itself, the shell provider and anything the catalog marks protected can't be removed in one tap. */
     static boolean isProtected(Pkg p) { return PROTECTED.equals(p.tier); }
-
-    // ---------------------------------------------------------------- backup (Gold)
-
-    static String fileName() { return "hyper120-debloat-" + new java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
-        .format(new java.util.Date()) + ".json"; }
-
-    static void write(Context c, Uri uri, List<Pkg> list) throws Exception {
-        JSONArray a = new JSONArray();
-        for (Pkg p : list) {
-            if (p.state != DISABLED && p.state != REMOVED) continue;
-            a.put(new JSONObject().put("pkg", p.pkg).put("state", p.state == REMOVED ? "removed" : "disabled"));
-        }
-        JSONObject root = new JSONObject().put("type", "hyper120-debloat").put("version", 1)
-            .put("device", android.os.Build.DEVICE).put("packages", a);
-        try (OutputStream o = c.getContentResolver().openOutputStream(uri, "wt")) {
-            o.write(root.toString(2).getBytes(StandardCharsets.UTF_8));
-        }
-    }
-
-    /** Returns a shell script that re-applies a saved list (protected packages are skipped). */
-    static String readScript(Context c, Uri uri, List<Pkg> catalog) throws Exception {
-        StringBuilder sb = new StringBuilder();
-        try (InputStream in = c.getContentResolver().openInputStream(uri)) {
-            byte[] b = new byte[(int) Math.min(1 << 20, Math.max(1024, in.available()))];
-            java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream();
-            int n;
-            while ((n = in.read(b)) > 0) bo.write(b, 0, n);
-            JSONObject root = new JSONObject(bo.toString("UTF-8"));
-            if (!"hyper120-debloat".equals(root.optString("type"))) throw new IllegalArgumentException("not a debloat list");
-            JSONArray a = root.getJSONArray("packages");
-            Set<String> blocked = new HashSet<>();
-            for (Pkg p : catalog) if (isProtected(p)) blocked.add(p.pkg);
-            blocked.add(c.getPackageName());
-            blocked.add(Shell.SHIZUKU_PKG);
-            for (int i = 0; i < a.length(); i++) {
-                JSONObject o = a.getJSONObject(i);
-                String pkg = o.optString("pkg");
-                if (!pkg.matches("[A-Za-z0-9_.]+") || blocked.contains(pkg)) continue;
-                sb.append("removed".equals(o.optString("state")) ? uninstallCmd(pkg) : disableCmd(pkg)).append("; ");
-            }
-        }
-        return sb.toString();
-    }
 }

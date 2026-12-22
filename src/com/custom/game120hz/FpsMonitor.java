@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  * STANDARD (no shell): Android does not let an app see other apps' frames, so we report the
  * active display mode (Hz) and the vsync pacing measured with Choreographer. Never shows 0 FPS.
  */
-final class FpsMonitor {
+class FpsMonitor {
     interface Listener { void onSample(Sample s); }
 
     static final class Sample {
@@ -54,11 +54,16 @@ final class FpsMonitor {
     private final Context ctx;
     private final Listener listener;
     private final Handler main = new Handler(Looper.getMainLooper());
-    private HandlerThread thread;
-    private Handler bg;
+    /**
+     * One worker for every monitor, so shell commands keep their order: a stopped monitor's
+     * "-disable" can never land after the next one's "-enable".
+     */
+    private static HandlerThread worker;
+    /** This run's queue. A new one per start(), so work left over from an older run sees it is stale. */
+    private volatile Handler bg;
     private volatile boolean running;
     private long intervalMs = 1000;
-    private boolean live;
+    private volatile boolean live;
     private long lastDump;
     private int tickNo;
     private String focusPkg = "";
@@ -79,21 +84,15 @@ final class FpsMonitor {
     void start(long interval, boolean preferLive) {
         stop();
         intervalMs = Math.max(250, Math.min(3000, interval));
-        live = preferLive && Shell.ready(ctx);
+        live = preferLive && canLive();
         running = true;
         window.clear();
         histWindow.clear();
         historyCount = 0;
-        thread = new HandlerThread("hyper120-fps");
-        thread.start();
-        bg = new Handler(thread.getLooper());
         if (live) {
-            bg.post(() -> {
-                Shell.Result r = Shell.execSync(ctx, "dumpsys SurfaceFlinger --timestats -clear -enable");
-                if (!r.ok()) live = false;
-                lastDump = SystemClock.elapsedRealtime();
-                bg.postDelayed(this::liveTick, intervalMs);
-            });
+            Handler h = new Handler(workerLooper());
+            bg = h;
+            h.post(() -> startLive(h));
         } else {
             main.post(this::standardTick);
         }
@@ -102,17 +101,47 @@ final class FpsMonitor {
     void stop() {
         running = false;
         main.removeCallbacksAndMessages(null);
-        if (bg != null) {
-            bg.removeCallbacksAndMessages(null);
-            if (live) {
-                Handler h = bg;
-                h.post(() -> Shell.execSync(ctx, "dumpsys SurfaceFlinger --timestats -disable"));
-            }
-            HandlerThread t = thread;
-            bg.post(t::quitSafely);
-            bg = null;
-            thread = null;
+        Handler h = bg;
+        bg = null;
+        if (h == null) return;
+        h.removeCallbacksAndMessages(null);
+        if (live) h.post(() -> exec("dumpsys SurfaceFlinger --timestats -disable"));
+    }
+
+    private static synchronized Looper workerLooper() {
+        if (worker == null) {
+            worker = new HandlerThread("hyper120-fps");
+            worker.start();
         }
+        return worker.getLooper();
+    }
+
+    boolean canLive() { return Shell.ready(ctx); }
+
+    Shell.Result exec(String cmd) { return Shell.execSync(ctx, cmd); }
+
+    /** Connecting to Shizuku can take seconds; stop() or a restart may happen meanwhile. */
+    private void startLive(Handler h) {
+        if (bg != h) return;
+        String enable = "dumpsys SurfaceFlinger --timestats -clear -enable";
+        Shell.Result r = exec(enable);
+        if (!r.ok() && bg == h) r = exec(enable);   // the shell service may only just have come up
+        lastDump = SystemClock.elapsedRealtime();
+        if (r.ok()) next(h);
+        else toStandard(h);
+    }
+
+    private void next(Handler h) {
+        if (bg == h) h.postDelayed(() -> liveTick(h), intervalMs);
+    }
+
+    /** Shizuku isn't answering: show the display rate instead of nothing. */
+    private void toStandard(Handler h) {
+        main.post(() -> {
+            if (bg != h) return;
+            live = false;
+            standardTick();
+        });
     }
 
     // ---------------------------------------------------------------- live
@@ -124,20 +153,19 @@ final class FpsMonitor {
         int[] hist;
     }
 
-    private void liveTick() {
-        if (!running) return;
+    private void liveTick(Handler h) {
+        if (bg != h) return;
         tickNo++;
         boolean slow = tickNo % 4 == 1;   // focus + thermal every 4th sample
         String cmd = DUMP + (slow ? "; echo @FOCUS; dumpsys window | grep -m1 mCurrentFocus; echo @THERM; "
             + DeviceInfo.THERMAL_CMD : "");
-        Shell.Result r = Shell.execSync(ctx, cmd);
+        Shell.Result r = exec(cmd);
         long now = SystemClock.elapsedRealtime();
         float dt = Math.max(0.1f, (now - lastDump) / 1000f);
         lastDump = now;
-        if (!running) return;
-        if (r.code < 0) {   // Shizuku went away: fall back to standard mode instead of showing nothing
-            live = false;
-            main.post(this::standardTick);
+        if (bg != h) return;
+        if (r.code < 0) {   // Shizuku went away
+            toStandard(h);
             return;
         }
         String out = r.out;
@@ -177,8 +205,8 @@ final class FpsMonitor {
         s.pkg = focusPkg;
         s.frameHist = best == null ? null : best.hist;
         if (best != null && !focusPkg.isEmpty() && s.fps > 5) { lastPkg = focusPkg; lastAvg = s.avgFps; }
-        deliver(s);
-        if (running && bg != null) bg.postDelayed(this::liveTick, intervalMs);
+        main.post(() -> { if (bg == h) listener.onSample(s); });
+        next(h);
     }
 
     static List<Layer> parse(String out) {
@@ -258,7 +286,7 @@ final class FpsMonitor {
             int hz = Math.round(DeviceInfo.activeHz(ctx));
             float fps = measured > 0 ? Math.min(measured, hz > 0 ? hz : measured) : hz;
             Sample s = buildSample(false, fps, hz);
-            s.pkg = Plus.foreground(ctx);   // "" unless this build has usage access
+            s.pkg = Foreground.usageAccess(ctx) ? Foreground.get(ctx) : "";   // never a shell call from here
             deliver(s);
             if (running && !live) main.postDelayed(FpsMonitor.this::standardTick, Math.max(0, intervalMs - 300));
         }

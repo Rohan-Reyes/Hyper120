@@ -2,10 +2,8 @@ package com.custom.game120hz;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,8 +19,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * About tab: features overview, What's new, setup guide, in-app FAQ, activity log, privacy & ping
- * disclosure, supporter tiers / restore (Play) or update checker (GitHub), appearance and links.
+ * About tab, about one screen: header, support, appearance, a Help card, a More card and the links.
+ * The details open as subpages out of their rows: supporter tiers, codes and restore (Play; the GitHub
+ * build has its coffee row on the page), FAQ, What's new, backup (Play), automation, activity log and
+ * privacy. The GitHub build also checks for updates here.
  */
 final class AboutPage {
     private static final String PRIVACY_URL = "https://hyper120.aten-systems.site/privacy.html";
@@ -65,50 +65,31 @@ final class AboutPage {
         hc.addView(chips);
         hero.addView(hc, new LinearLayout.LayoutParams(0, -2, 1f));
         root.addView(hero);
-        // Scrolling page: every section inline, kept short and visual.
-        root.addView(sectionLabel(a.getString(R.string.about_whats_new)));
-        root.addView(changelog());
+
+        View support = Plus.supportRow(a, v -> open(R.string.about_section_plus, supportContent()));
+        root.addView(support != null ? support : coffeeCard());
 
         root.addView(sectionLabel(a.getString(R.string.about_appearance)));
         root.addView(appearanceContent());
 
-        root.addView(sectionLabel(a.getString(Plus.STORE ? R.string.about_section_plus : R.string.about_section_support)));
-        root.addView(supportContent());
-
         root.addView(sectionLabel(a.getString(R.string.about_section_help)));
         root.addView(helpContent());
 
-        root.addView(sectionLabel(a.getString(R.string.faq_title)));
-        root.addView(faqContent());
+        root.addView(sectionLabel(a.getString(R.string.about_more)));
+        root.addView(moreContent(currentVer));
 
-        View backup = Plus.backupSection(a);
-        if (backup != null) {
-            root.addView(sectionLabel(a.getString(R.string.about_backup_short)));
-            root.addView(backup);
-        }
-
-        root.addView(sectionLabel(a.getString(R.string.automation_title)));
-        root.addView(automationContent());
-
-        root.addView(sectionLabel(a.getString(R.string.about_privacy_short)));
-        root.addView(privacyContent(currentVer));
-
-        root.addView(sectionLabel(a.getString(R.string.tool_log)));
-        root.addView(logContent());
-
-        root.addView(sectionLabel(a.getString(R.string.about_links)));
         root.addView(linkButtons());
         TextView footer = UiHelper.text(a, a.getString(R.string.about_footer), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
         footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(18), 0, 0);
+        footer.setPadding(0, dp(14), 0, 0);
         root.addView(footer, UiHelper.matchWrap(a, 0));
         return root;
     }
 
-    /** Four round glass buttons instead of a text list. */
+    /** Four small glass buttons in one row. */
     private View linkButtons() {
         LinearLayout row = new LinearLayout(a);
-        row.setLayoutParams(UiHelper.matchWrap(a, 12));
+        row.setLayoutParams(UiHelper.matchWrap(a, 16));
         Object[][] items = {
             {R.drawable.ui_code, "GitHub", UiHelper.GITHUB_REPO_URL, 0xFFA5B4FC},
             {R.drawable.ui_display, a.getString(R.string.about_website), SITE_URL, UiHelper.COL_PRIMARY},
@@ -120,11 +101,11 @@ final class AboutPage {
             LinearLayout b = new LinearLayout(a);
             b.setOrientation(LinearLayout.VERTICAL);
             b.setGravity(Gravity.CENTER);
-            b.setPadding(0, dp(14), 0, dp(12));
-            b.setBackground(UiHelper.ripple(a, UiHelper.glass(a, 22), 22));
+            b.setPadding(0, dp(10), 0, dp(9));
+            b.setBackground(UiHelper.ripple(a, UiHelper.glass(a, 18), 18));
             b.addView(UiHelper.icon(a, (Integer) items[i][0], (Integer) items[i][3], 22));
             TextView t = UiHelper.text(a, (String) items[i][1], 12, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
-            t.setPadding(0, dp(8), 0, 0);
+            t.setPadding(0, dp(6), 0, 0);
             t.setSingleLine(true);
             t.setGravity(Gravity.CENTER);
             b.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -137,31 +118,86 @@ final class AboutPage {
         return row;
     }
 
-    private LinearLayout box() {
-        LinearLayout c = new LinearLayout(a);
-        c.setOrientation(LinearLayout.VERTICAL);
+    private Subpages.Handle open(int title, View content) {
+        return Tabs.sheet(a, a.getString(title), content);
+    }
+
+    /** A grouped card of one-line rows. */
+    private LinearLayout group() {
+        LinearLayout c = UiHelper.card(a);
+        c.setLayoutParams(UiHelper.matchWrap(a, 8));
+        c.setPadding(dp(14), dp(3), dp(14), dp(3));
         return c;
     }
 
-    private View withFeatures(View changelog) {
-        LinearLayout c = box();
-        c.addView(changelog);
-        c.addView(sectionLabel(a.getString(R.string.about_features)));
-        LinearLayout feats = UiHelper.card(a);
-        feats.setPadding(dp(14), dp(4), dp(14), dp(4));
-        int[][] f = {
-            {R.drawable.ui_zap, R.string.feat_override, R.string.feat_override_sub},
-            {R.drawable.ui_grid, R.string.feat_apps, R.string.feat_apps_sub},
-            {R.drawable.ui_gauge, R.string.feat_overlay, R.string.feat_overlay_sub},
-            {R.drawable.ui_phone, R.string.feat_device, R.string.feat_device_sub},
-            {R.drawable.ui_wrench, R.string.feat_tools, R.string.feat_tools_sub},
-        };
-        for (int i = 0; i < f.length; i++) {
-            if (i > 0) feats.addView(UiHelper.divider(a, 58));
-            feats.addView(UiHelper.row(a, f[i][0], UiHelper.COL_PRIMARY, a.getString(f[i][1]), a.getString(f[i][2]), null, null));
+    /** Adds a compact row: icon, title, a short value if any, chevron. */
+    private void item(LinearLayout card, int icon, int color, CharSequence title, String value, View.OnClickListener l) {
+        LinearLayout end = new LinearLayout(a);
+        end.setGravity(Gravity.CENTER_VERTICAL);
+        if (value != null) {
+            TextView v = UiHelper.text(a, value, 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+            v.setSingleLine(true);
+            v.setPadding(dp(10), 0, dp(6), 0);
+            end.addView(v);
         }
-        c.addView(feats);
-        return c;
+        end.addView(UiHelper.icon(a, R.drawable.ui_chevron, UiHelper.COL_DIM, 18));
+        compact(card, UiHelper.row(a, icon, color, title.toString(), null, end, l));
+    }
+
+    private void compact(LinearLayout card, LinearLayout row) {
+        if (card.getChildCount() > 0) card.addView(UiHelper.divider(a, 50));
+        row.setPadding(dp(4), dp(7), dp(4), dp(7));
+        row.setMinimumHeight(dp(50));
+        LinearLayout.LayoutParams badge = (LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams();
+        badge.width = badge.height = dp(36);
+        Motion.pressable(row, 0.98f);   // the subpage grows out of the pressed row
+        card.addView(row);
+    }
+
+    private View helpContent() {
+        LinearLayout help = group();
+        int c = UiHelper.COL_PRIMARY;
+        item(help, R.drawable.ui_phone, c, a.getString(R.string.about_guide_short), a.getString(R.string.about_guide_value),
+            v -> a.startActivity(new Intent(a, OnboardingActivity.class)));
+        item(help, R.drawable.ui_info, c, a.getString(R.string.about_faq_short),
+            a.getString(R.string.about_faq_value, FaqData.items().size()), v -> openFaq());
+        item(help, R.drawable.ui_settings, c, a.getString(R.string.about_appinfo_short), null,
+            v -> UiHelper.openAppInfo(a));
+        item(help, R.drawable.ui_grid, c, a.getString(R.string.about_widget_short), null, v -> addWidget());
+        item(help, R.drawable.ui_flag, c, a.getString(R.string.about_report_short), "GitHub",
+            v -> UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new/choose"));
+        return help;
+    }
+
+    private View moreContent(String currentVer) {
+        LinearLayout more = group();
+        int c = UiHelper.COL_ACCENT_2;
+        item(more, R.drawable.ui_star, c, a.getString(R.string.about_whats_new), currentVer,
+            v -> open(R.string.about_whats_new, changelog()));
+        if (Plus.STORE) {
+            String lock = Plus.backupLocked(a) ? "\uD83D\uDD12 " : "";
+            item(more, R.drawable.ui_copy, 0xFFFACC15, lock + a.getString(R.string.about_backup_short),
+                a.getString(R.string.about_backup_value), v -> open(R.string.about_backup_short, Plus.backupSection(a)));
+        }
+        item(more, R.drawable.ui_code, c, a.getString(R.string.automation_title), "Tasker",
+            v -> open(R.string.automation_title, automationContent()));
+        item(more, R.drawable.ui_terminal, c, a.getString(R.string.tool_log), a.getString(R.string.about_log_value),
+            v -> openLog());
+        item(more, R.drawable.ui_shield, c, a.getString(R.string.about_privacy_short), a.getString(R.string.about_privacy_value),
+            v -> open(R.string.about_privacy_short, privacyContent()));
+        if (!Plus.STORE) {   // the Play build is updated by Google Play only
+            final LinearLayout[] updateRow = new LinearLayout[1];
+            updateRow[0] = UiHelper.row(a, R.drawable.ui_refresh, c,
+                a.getString(R.string.about_update), a.getString(R.string.about_update_sub, currentVer), null,
+                v -> checkForUpdates(updateRow[0], currentVer));
+            compact(more, updateRow[0]);
+        }
+        return more;
+    }
+
+    /** The FAQ subpage; the home screen's "FAQ" health button lands here too. */
+    void openFaq() {
+        open(R.string.faq_title, faqContent());
     }
 
     private View faqContent() {
@@ -176,24 +212,38 @@ final class AboutPage {
         more.setPadding(0, dp(12), 0, dp(6));
         more.setOnClickListener(v -> UiHelper.openUrl(a, SITE_URL + "#faq"));
         faq.addView(more);
-        return faq;
+        if (Plus.STORE) return faq;   // Play shows the honesty line under the tiers
+        LinearLayout c = box();
+        c.addView(faq);
+        c.addView(honest());
+        return c;
     }
 
-    private View logContent() {
+    private TextView logText;   // set while the log subpage is open
+
+    /** Shows what has happened since the log page was opened. */
+    void refreshLog() {
+        if (logText == null) return;
+        String lt = log == null ? "" : log.text();
+        logText.setText(lt.isEmpty() ? a.getString(R.string.log_empty) : lt);
+    }
+
+    private void openLog() {
         LinearLayout logCard = UiHelper.card(a);
         logCard.setBackground(UiHelper.pillBg(a, UiHelper.COL_LOG_BG, UiHelper.COL_OUTLINE, 20));
-        String lt = log == null ? "" : log.text();
-        TextView logText = UiHelper.text(a, lt.isEmpty() ? a.getString(R.string.log_empty) : lt, 11.5f, 0xFF9FB3C8,
-            android.graphics.Typeface.MONOSPACE);
-        logText.setLineSpacing(dp(4), 1f);
-        logText.setTextIsSelectable(true);
-        logCard.addView(logText);
-        return logCard;
+        TextView text = UiHelper.text(a, "", 11.5f, 0xFF9FB3C8, android.graphics.Typeface.MONOSPACE);
+        text.setLineSpacing(dp(4), 1f);
+        text.setTextIsSelectable(true);
+        logCard.addView(text);
+        logText = text;
+        refreshLog();
+        open(R.string.tool_log, logCard).setOnDismissListener(x -> {
+            if (logText == text) logText = null;
+        });
     }
 
     private View appearanceContent() {
-        LinearLayout look = UiHelper.card(a);
-        look.setPadding(dp(14), dp(2), dp(14), dp(2));
+        LinearLayout look = group();
         Switch light = UiHelper.styledSwitch(a);
         light.setChecked(Theme.light(a));
         light.setOnCheckedChangeListener((b, on) -> { Theme.setLight(a, on); a.recreate(); });
@@ -220,89 +270,45 @@ final class AboutPage {
         return card;
     }
 
-    private View helpContent() {
-        LinearLayout help = UiHelper.card(a);
-        help.setPadding(dp(14), dp(4), dp(14), dp(4));
-        help.addView(UiHelper.row(a, R.drawable.ui_info, UiHelper.COL_PRIMARY,
-            a.getString(R.string.about_guide), a.getString(R.string.about_guide_sub), null,
-            v -> a.startActivity(new Intent(a, OnboardingActivity.class))));
-        help.addView(UiHelper.divider(a, 58));
-        help.addView(UiHelper.row(a, R.drawable.ui_settings, UiHelper.COL_TEAL,
-            a.getString(R.string.about_appinfo), a.getString(R.string.about_appinfo_sub), null,
-            v -> a.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", a.getPackageName(), null)))));
-        help.addView(UiHelper.divider(a, 58));
-        help.addView(UiHelper.row(a, R.drawable.ui_gauge, 0xFF818CF8,
-            a.getString(R.string.about_widget), a.getString(R.string.about_widget_sub), null, v -> addWidget()));
-        help.addView(UiHelper.divider(a, 58));
-        help.addView(UiHelper.row(a, R.drawable.ui_flag, UiHelper.COL_ERROR,
-            a.getString(R.string.about_report), a.getString(R.string.about_report_sub), null,
-            v -> UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new/choose")));
-        return help;
+    private View coffeeCard() {
+        LinearLayout coffee = group();
+        compact(coffee, UiHelper.row(a, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG,
+            a.getString(R.string.about_coffee), a.getString(R.string.about_coffee_sub), null,
+            v -> UiHelper.openUrl(a, UiHelper.BUY_ME_A_COFFEE_URL)));
+        return coffee;
     }
 
+    /** The Play build's "Your support" subpage. */
     private View supportContent() {
         LinearLayout c = box();
-        View plus = Plus.supportSection(a);
-        if (plus != null) {
-            c.addView(plus);
-        } else {
-            LinearLayout coffee = UiHelper.card(a);
-            coffee.setPadding(dp(14), dp(4), dp(14), dp(4));
-            coffee.addView(UiHelper.row(a, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG,
-                a.getString(R.string.about_coffee), a.getString(R.string.about_coffee_sub), null,
-                v -> UiHelper.openUrl(a, UiHelper.BUY_ME_A_COFFEE_URL)));
-            c.addView(coffee);
-        }
-        TextView honest = UiHelper.text(a, a.getString(R.string.plus_honest), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
-        honest.setLineSpacing(dp(2), 1f);
-        honest.setPadding(dp(6), dp(10), dp(6), 0);
-        c.addView(honest);
+        c.addView(Plus.supportSection(a));
+        c.addView(honest());
         return c;
     }
 
-    private View privacyContent(String currentVer) {
+    private View honest() {
+        TextView honest = UiHelper.text(a, a.getString(R.string.plus_honest), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
+        honest.setLineSpacing(dp(2), 1f);
+        honest.setPadding(dp(6), dp(10), dp(6), 0);
+        return honest;
+    }
+
+    private View privacyContent() {
         LinearLayout c = box();
         TextView t = UiHelper.text(a, a.getString(R.string.about_ping_body), 13.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         t.setLineSpacing(dp(3), 1f);
-        t.setPadding(dp(2), dp(4), 0, dp(10));
+        t.setPadding(dp(2), dp(8), 0, 0);
         c.addView(t);
-        LinearLayout links = UiHelper.card(a);
-        links.setPadding(dp(14), dp(4), dp(14), dp(4));
-        if (!Plus.STORE) {   // the Play build is updated by Google Play only
-            final LinearLayout[] updateRow = new LinearLayout[1];
-            updateRow[0] = UiHelper.row(a, R.drawable.ui_refresh, UiHelper.COL_PRIMARY,
-                a.getString(R.string.about_update), a.getString(R.string.about_update_sub, currentVer), null,
-                v -> checkForUpdates(updateRow[0], currentVer));
-            links.addView(updateRow[0]);
-            links.addView(UiHelper.divider(a, 58));
-        }
-        links.addView(UiHelper.row(a, R.drawable.ui_info, UiHelper.COL_MUTED,
-            a.getString(R.string.about_privacy), a.getString(R.string.about_privacy_sub), null,
-            v -> UiHelper.openUrl(a, PRIVACY_URL)));
+        LinearLayout links = group();
+        item(links, R.drawable.ui_info, UiHelper.COL_PRIMARY, a.getString(R.string.about_privacy), null,
+            v -> UiHelper.openUrl(a, PRIVACY_URL));
         c.addView(links);
         return c;
     }
 
-    private View linksContent() {
-        LinearLayout lk = UiHelper.card(a);
-        lk.setPadding(dp(14), dp(4), dp(14), dp(4));
-        lk.addView(UiHelper.row(a, R.drawable.ui_code, 0xFFA5B4FC, a.getString(R.string.about_source),
-            "github.com/Rohan-Reyes/Hyper120", null, v -> UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL)));
-        lk.addView(UiHelper.divider(a, 58));
-        lk.addView(UiHelper.row(a, R.drawable.ui_display, UiHelper.COL_PRIMARY, a.getString(R.string.about_website),
-            "hyper120.aten-systems.site", null, v -> UiHelper.openUrl(a, SITE_URL)));
-        lk.addView(UiHelper.divider(a, 58));
-        lk.addView(UiHelper.row(a, R.drawable.ui_share, 0xFFF59E0B, "XDA Forums", a.getString(R.string.about_xda_sub), null,
-            v -> UiHelper.openUrl(a, XDA_URL)));
-        lk.addView(UiHelper.divider(a, 58));
-        lk.addView(UiHelper.row(a, R.drawable.ui_share, 0xFFFF5700, "r/hyper120", a.getString(R.string.about_reddit_sub), null,
-            v -> UiHelper.openUrl(a, REDDIT_URL)));
-        TextView footer = UiHelper.text(a, a.getString(R.string.about_footer), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
-        footer.setGravity(Gravity.CENTER);
-        footer.setPadding(0, dp(16), 0, dp(4));
-        LinearLayout c = box();
-        c.addView(lk);
-        c.addView(footer);
+    private LinearLayout box() {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
         return c;
     }
 
@@ -311,7 +317,7 @@ final class AboutPage {
     private View changelog() {
         LinearLayout c = UiHelper.card(a);
         int[][] versions = Plus.changelog(new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
-            R.string.cl_50_4, R.string.cl_50_5, R.string.cl_50_7, R.string.cl_50_6});
+            R.string.cl_50_4, R.string.cl_50_5, R.string.cl_50_7, R.string.cl_50_8, R.string.cl_50_6});
         for (int v = 0; v < versions.length; v++) {
             TextView t = UiHelper.text(a, a.getString(versions[v][0]), 15, v == 0 ? UiHelper.COL_PRIMARY : UiHelper.COL_TEXT, UiHelper.TF_BOLD);
             if (v > 0) t.setPadding(0, dp(16), 0, 0);
@@ -336,14 +342,6 @@ final class AboutPage {
         }
         return c;
     }
-
-
-
-
-
-
-
-
 
     /** Pins the widget, or explains HyperOS's "Home screen shortcuts" permission first. */
     private void addWidget() {
@@ -380,7 +378,7 @@ final class AboutPage {
 
     private View sectionLabel(String s) {
         TextView t = UiHelper.overline(a, s, UiHelper.COL_DIM);
-        t.setPadding(dp(6), dp(24), 0, dp(0));
+        t.setPadding(dp(6), dp(18), 0, 0);
         return t;
     }
 

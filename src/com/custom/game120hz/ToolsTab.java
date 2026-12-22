@@ -21,10 +21,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * Tools tab: hidden HyperOS settings, the Canta-style debloater, one-tap ADB tweaks and feature
@@ -32,16 +30,17 @@ import java.util.Map;
  * shows the exact "adb shell" command to copy instead of failing silently.
  */
 final class ToolsTab {
-    static final int REQ_DEBLOAT_EXPORT = 51, REQ_DEBLOAT_IMPORT = 52;
+    /** Feature groups that Plus adds tiles to. */
+    static final int GROUP_PLAY = 0, GROUP_PERSONALISE = 1;
 
-    private final Activity a;
+    private final HomeActivity a;
     private LinearLayout root;
     private LinearLayout shellCard;
-    private LinearLayout checkSlot;
-    private List<Debloat.Pkg> lastDebloat;
-    private final Runnable onShell = this::bindShellCard;
+    private LinearLayout overlayCard;
+    List<Debloat.Pkg> lastDebloat;   // as last read from the phone
+    private final Runnable onShell = () -> { bindShellCard(); bindOverlayCard(); };
 
-    ToolsTab(Activity a) { this.a = a; }
+    ToolsTab(HomeActivity a) { this.a = a; }
 
     private int dp(float v) { return UiHelper.dp(a, v); }
     private String s(int id, Object... args) { return args.length == 0 ? a.getString(id) : a.getString(id, args); }
@@ -50,81 +49,135 @@ final class ToolsTab {
         Shell.init(a);
         root = new LinearLayout(a);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.addView(Tabs.pageTitle(a, s(R.string.tab_tools), null));
+        root.addView(Tabs.pageTitle(a, s(R.string.tab_features), null));
 
-        shellCard = UiHelper.card(a);
-        root.addView(shellCard);
+        shellCard = new LinearLayout(a);
+        shellCard.setGravity(Gravity.CENTER_VERTICAL);
+        shellCard.setMinimumHeight(dp(52));
+        shellCard.setPadding(dp(14), dp(8), dp(10), dp(8));
+        root.addView(shellCard, UiHelper.matchWrap(a, 6));
         bindShellCard();
         Shell.addListener(onShell);
 
-        int hiddenCount = 0;
-        for (Catalog.Setting st : Catalog.hiddenSettings(a)) if (st.available()) hiddenCount++;
-        View hidden = Tabs.tile(a, R.drawable.ui_eye, UiHelper.COL_PRIMARY, s(R.string.tools_hidden_short),
-            s(R.string.tools_n_shortcuts, hiddenCount), v -> showHidden());
-        View debloat = Tabs.tile(a, R.drawable.ui_trash, UiHelper.COL_ERROR, s(R.string.debloat_title),
-            s(R.string.tools_debloat_value), v -> showDebloater(Debloat.SAFE));
-        View tweaks = Tabs.tile(a, R.drawable.ui_terminal, UiHelper.COL_TEAL, s(R.string.tools_adb_short),
-            s(R.string.tools_tweaks_value), v -> {
+        section(R.string.features_play);
+        overlayCard = new LinearLayout(a);
+        overlayCard.setGravity(Gravity.CENTER_VERTICAL);
+        overlayCard.setPadding(dp(16), dp(14), dp(16), dp(14));
+        root.addView(overlayCard, UiHelper.matchWrap(a, 10));
+        bindOverlayCard();
+        View[] paid = Plus.featureTiles(a, GROUP_PLAY);
+        View.OnClickListener games = v -> GamePages.profiles(a);
+        if (paid.length == 0) {   // alone, it takes the whole row
+            root.addView(link(R.drawable.ui_gamepad, UiHelper.COL_ACCENT_2, R.string.mini_auto, games), UiHelper.matchWrap(a, 10));
+        } else {
+            List<View> tiles = new ArrayList<>(java.util.Arrays.asList(paid));
+            tiles.add(1, a.miniTile(R.drawable.ui_gamepad, UiHelper.COL_ACCENT_2, s(R.string.mini_auto), games));
+            root.addView(Tabs.grid(a, 3, tiles.toArray(new View[0])));
+        }
+
+        section(R.string.features_hyperos);
+        root.addView(Tabs.grid(a, 2,
+            link(R.drawable.ui_eye, UiHelper.COL_PRIMARY, R.string.tools_hidden_short, v -> showHidden()),
+            link(R.drawable.ui_trash, UiHelper.COL_ERROR, R.string.debloat_title, v -> showDebloater(Debloat.SAFE)),
+            link(R.drawable.ui_terminal, UiHelper.COL_TEAL, R.string.tools_adb_short, v -> {
                 LinearLayout box = new LinearLayout(a);
                 box.setOrientation(LinearLayout.VERTICAL);
                 buildTweaks(box);
                 Tabs.sheet(a, s(R.string.tools_sec_adb), box);
-            });
-        View flags = Tabs.tile(a, R.drawable.ui_layers, 0xFFA78BFA, s(R.string.flags_title),
-            s(R.string.tools_flags_value), v -> showFlags());
-        View explorer = Tabs.tile(a, R.drawable.ui_search, UiHelper.COL_ACCENT_2, s(R.string.explorer_title_short),
-            s(R.string.tools_explorer_value), v -> showExplorer());
-        View check = Tabs.tile(a, R.drawable.ui_activity, UiHelper.COL_WARN, s(R.string.tools_sec_check),
-            s(R.string.tools_check_value), v -> showCheckSheet());
-        root.addView(Tabs.grid(a, 2, hidden, debloat, tweaks, flags, explorer, check));
+            }),
+            link(R.drawable.ui_layers, 0xFFA78BFA, R.string.flags_title, v -> showFlags()),
+            link(R.drawable.ui_search, UiHelper.COL_ACCENT_2, R.string.explorer_title_short, v -> showExplorer()),
+            link(R.drawable.ui_activity, UiHelper.COL_WARN, R.string.tools_sec_check, v -> showCheckSheet())));
+
+        View[] personal = Plus.featureTiles(a, GROUP_PERSONALISE);
+        if (personal.length > 0) {
+            section(R.string.features_personalise);
+            root.addView(Tabs.grid(a, 3, personal));
+        }
         return root;
     }
 
-    void showHidden() {
-        LinearLayout box = new LinearLayout(a);
-        box.setOrientation(LinearLayout.VERTICAL);
-        buildHidden(box);
-        Tabs.sheet(a, s(R.string.tools_sec_hidden), box);
+    private void section(int title) {
+        TextView t = Tabs.section(a, s(title));
+        t.setPadding(dp(6), dp(18), 0, 0);
+        root.addView(t);
     }
 
-    void destroy() { Shell.removeListener(onShell); }
+    /** Compact glass tile with the icon beside the label. */
+    private View link(int icon, int color, int label, View.OnClickListener l) {
+        LinearLayout t = new LinearLayout(a);
+        t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setMinimumHeight(dp(58));
+        t.setPadding(dp(12), dp(10), dp(10), dp(10));
+        t.setBackground(UiHelper.ripple(a, UiHelper.glass(a, 20), 20));
+        android.widget.FrameLayout badge = UiHelper.iconBadge(a, icon, color);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = dp(10);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).width = dp(34);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).height = dp(34);
+        t.addView(badge);
+        TextView tv = UiHelper.text(a, s(label), 13.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        tv.setMaxLines(2);
+        t.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        t.setOnClickListener(l);
+        Motion.pressable(t, 0.96f);
+        return t;
+    }
+
+    /** Full-width FPS overlay card with its own switch; rebuilt whenever the overlay state may have changed. */
+    void bindOverlayCard() {
+        if (overlayCard == null) return;
+        overlayCard.removeAllViews();
+        boolean on = OverlayService.isOn(a) && OverlayService.canDraw(a);
+        int color = on ? UiHelper.COL_TEAL : UiHelper.COL_PRIMARY;
+        overlayCard.setBackground(UiHelper.ripple(a, UiHelper.glassTint(a, 24, color), 24));
+        overlayCard.addView(UiHelper.iconBadge(a, R.drawable.ui_gauge, color));
+        LinearLayout col = new LinearLayout(a);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.addView(UiHelper.text(a, s(R.string.overlay_title_short), 16, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        TextView sub = UiHelper.text(a, s(!on ? R.string.quick_off : OverlayService.liveAvailable(a)
+            ? R.string.ov_badge_live : R.string.ov_badge_std), 11.5f, on ? UiHelper.COL_TEAL : UiHelper.COL_MUTED, UiHelper.TF_BOLD);
+        sub.setPadding(0, dp(4), 0, 0);
+        col.addView(sub);
+        overlayCard.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        overlayCard.addView(a.overlaySwitch());
+        overlayCard.setOnClickListener(v -> a.showOverlaySheet());
+    }
+
+    void showHidden() { HiddenPage.open(a); }
+
+    void destroy() {
+        Shell.removeListener(onShell);
+        cancelCheck();
+    }
 
     // ---------------------------------------------------------------- Shizuku status
 
+    /** One-row Shizuku status; tapping it while disconnected opens the setup guide. */
     private void bindShellCard() {
         if (shellCard == null) return;
         shellCard.removeAllViews();
         int st = Shell.state(a);
         boolean ok = st == Shell.READY;
         int color = ok ? UiHelper.COL_TEAL : UiHelper.COL_WARN;
-        shellCard.setBackground(UiHelper.glassTint(a, 24, color));
-        LinearLayout head = new LinearLayout(a);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(UiHelper.iconBadge(a, R.drawable.ui_plug, color));
-        LinearLayout col = new LinearLayout(a);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiHelper.text(a, ok ? s(R.string.adb_connected_mode, Shell.mode()) : s(R.string.adb_title_off), 15.5f,
-            UiHelper.COL_TEXT, UiHelper.TF_BOLD));
-        TextView sub = UiHelper.text(a, s(ok ? R.string.adb_sub_on : st == Shell.NO_PERMISSION ? R.string.adb_sub_perm
-            : st == Shell.NOT_RUNNING ? R.string.adb_sub_start : R.string.adb_sub_install), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-        sub.setPadding(0, dp(4), 0, 0);
-        sub.setLineSpacing(dp(2), 1f);
-        col.addView(sub);
-        head.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        shellCard.addView(head);
+        shellCard.setBackground(UiHelper.ripple(a, UiHelper.glassTint(a, 18, color), 18));
+        ImageView ic = UiHelper.icon(a, R.drawable.ui_plug, color, 18);
+        ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(10);
+        shellCard.addView(ic);
+        shellCard.addView(UiHelper.text(a, ok ? s(R.string.adb_connected_mode, Shell.mode()) : s(R.string.adb_title_off), 13.5f,
+            UiHelper.COL_TEXT, UiHelper.TF_MEDIUM), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        shellCard.setOnClickListener(ok ? null : v -> showShizukuSetup(a));
+        shellCard.setClickable(!ok);
         if (ok) return;
-        LinearLayout actions = new LinearLayout(a);
-        actions.setPadding(dp(54), dp(12), 0, 0);
-        if (st == Shell.NO_PERMISSION) {
-            actions.addView(Tabs.smallButton(a, s(R.string.adb_grant), UiHelper.COL_PRIMARY, true, v -> Shell.requestPermission()));
-        } else if (st == Shell.NOT_RUNNING) {
-            actions.addView(Tabs.smallButton(a, s(R.string.adb_open_shizuku), UiHelper.COL_PRIMARY, true, v -> openShizuku(a)));
-        } else {
-            actions.addView(Tabs.smallButton(a, s(R.string.adb_get_shizuku), UiHelper.COL_PRIMARY, true,
-                v -> UiHelper.openUrl(a, Shell.SHIZUKU_URL)));
-        }
-        actions.addView(Tabs.smallButton(a, s(R.string.adb_how), UiHelper.COL_MUTED, false, v -> showShizukuSetup(a)));
-        shellCard.addView(actions);
+        TextView action = st == Shell.NO_PERMISSION
+            ? Tabs.smallButton(a, s(R.string.adb_grant), UiHelper.COL_PRIMARY, true, v -> Shell.requestPermission())
+            : st == Shell.NOT_RUNNING
+            ? Tabs.smallButton(a, s(R.string.adb_open_shizuku), UiHelper.COL_PRIMARY, true, v -> openShizuku(a))
+            : Tabs.smallButton(a, s(R.string.adb_get_shizuku), UiHelper.COL_PRIMARY, true,
+                v -> UiHelper.openUrl(a, Shell.SHIZUKU_URL));
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) action.getLayoutParams();
+        lp.leftMargin = dp(10);
+        lp.rightMargin = 0;
+        shellCard.addView(action);
     }
 
     static void openShizuku(Activity a) {
@@ -262,112 +315,7 @@ final class ToolsTab {
         h[0].show();
     }
 
-    // ---------------------------------------------------------------- hidden settings
-
-    private static int iconFor(String name) {
-        switch (name) {
-            case "battery": return R.drawable.ui_battery;
-            case "zap": return R.drawable.ui_zap;
-            case "gamepad": return R.drawable.ui_gamepad;
-            case "display": return R.drawable.ui_display;
-            case "code": return R.drawable.ui_code;
-            case "cpu": return R.drawable.ui_cpu;
-            case "sun": return R.drawable.ui_sun;
-            case "activity": return R.drawable.ui_activity;
-            case "shield": return R.drawable.ui_shield;
-            case "info": return R.drawable.ui_info;
-            case "grid": return R.drawable.ui_grid;
-            case "layers": return R.drawable.ui_layers;
-            case "lock": return R.drawable.ui_lock;
-            case "terminal": return R.drawable.ui_terminal;
-            default: return R.drawable.ui_settings;
-        }
-    }
-
-    /** Hidden settings as a 2-column grid of cards with the target app's real icon and a heart to favourite. */
-    private void buildHidden(LinearLayout root) {
-        List<Catalog.Setting> all = Catalog.hiddenSettings(a);
-        android.content.SharedPreferences fp = a.getSharedPreferences("hyper120_hidden", Activity.MODE_PRIVATE);
-        java.util.Set<String> favs = fp.getStringSet("favs", new java.util.HashSet<>());
-        Map<String, List<Catalog.Setting>> groups = new LinkedHashMap<>();
-        groups.put("fav", new ArrayList<>());
-        int hidden = 0;
-        for (Catalog.Setting st : all) {
-            if (!st.available()) { hidden++; continue; }
-            if (favs.contains(st.key)) groups.get("fav").add(st);
-            List<Catalog.Setting> g = groups.get(st.section);
-            if (g == null) groups.put(st.section, g = new ArrayList<>());
-            g.add(st);
-        }
-        String[] keys = {"fav", "display", "gaming", "system", "radio", "hardware"};
-        int[] names = {R.string.hidden_favs, R.string.hidden_display, R.string.hidden_gaming, R.string.hidden_system,
-            R.string.hidden_radio, R.string.hidden_hardware};
-        Runnable rebuild = () -> { root.removeAllViews(); buildHidden(root); };
-        for (int i = 0; i < keys.length; i++) {
-            List<Catalog.Setting> g = groups.get(keys[i]);
-            if (g == null || g.isEmpty()) continue;
-            TextView sec = Tabs.section(a, s(names[i]));
-            if (root.getChildCount() == 0) sec.setPadding(sec.getPaddingLeft(), dp(4), 0, 0);
-            root.addView(sec);
-            View[] cards = new View[g.size()];
-            for (int k = 0; k < g.size(); k++) cards[k] = settingCard(g.get(k), favs.contains(g.get(k).key), fp, rebuild);
-            root.addView(Tabs.grid(a, 2, cards));
-        }
-        if (hidden > 0) {
-            TextView n = UiHelper.text(a, s(R.string.hidden_unsupported, hidden), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
-            n.setPadding(dp(6), dp(14), dp(6), 0);
-            root.addView(n);
-        }
-    }
-
-    private View settingCard(Catalog.Setting st, boolean fav, android.content.SharedPreferences fp, Runnable rebuild) {
-        LinearLayout c = new LinearLayout(a);
-        c.setOrientation(LinearLayout.VERTICAL);
-        c.setPadding(dp(14), dp(12), dp(8), dp(14));
-        c.setBackground(UiHelper.ripple(a, UiHelper.glass(a, 22), 22));
-        c.setMinimumHeight(dp(112));
-        LinearLayout top = new LinearLayout(a);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        ImageView ic = new ImageView(a);
-        android.graphics.drawable.Drawable d = null;
-        try {
-            android.content.pm.PackageManager pm = a.getPackageManager();
-            Intent probe = st.intent != null ? st.intent : new Intent(Intent.ACTION_DIAL);
-            android.content.pm.ResolveInfo ri = pm.resolveActivity(probe, 0);
-            if (ri != null) d = ri.loadIcon(pm);
-        } catch (Exception ignored) {
-        }
-        if (d != null) ic.setImageDrawable(d);
-        else { ic.setImageResource(iconFor(st.icon)); ic.setImageTintList(android.content.res.ColorStateList.valueOf(UiHelper.COL_PRIMARY)); }
-        top.addView(ic, new LinearLayout.LayoutParams(dp(34), dp(34)));
-        top.addView(new View(a), new LinearLayout.LayoutParams(0, 1, 1f));
-        TextView heart = UiHelper.text(a, fav ? "\u2665" : "\u2661", 20, fav ? 0xFFF472B6 : UiHelper.COL_DIM, UiHelper.TF_BOLD);
-        heart.setGravity(Gravity.CENTER);
-        heart.setContentDescription(s(R.string.explorer_fav));
-        heart.setOnClickListener(v -> {
-            java.util.Set<String> n = new java.util.HashSet<>(fp.getStringSet("favs", new java.util.HashSet<>()));
-            if (!n.remove(st.key)) n.add(st.key);
-            fp.edit().putStringSet("favs", n).apply();
-            Motion.tick(v);
-            rebuild.run();
-        });
-        top.addView(heart, new LinearLayout.LayoutParams(dp(40), dp(40)));
-        c.addView(top);
-        TextView t = UiHelper.text(a, st.title, 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
-        t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        t.setPadding(0, dp(10), 0, 0);
-        c.addView(t);
-        if (st.intent == null && st.dial != null) {
-            TextView tag = UiHelper.text(a, s(R.string.hidden_dialer), 11, UiHelper.COL_DIM, UiHelper.TF_MEDIUM);
-            tag.setPadding(0, dp(4), 0, 0);
-            c.addView(tag);
-        }
-        c.setOnClickListener(v -> { if (!Catalog.open(a, st)) Toast.makeText(a, s(R.string.hidden_blocked), Toast.LENGTH_LONG).show(); });
-        c.setOnLongClickListener(v -> { Toast.makeText(a, st.desc, Toast.LENGTH_LONG).show(); return true; });
-        Motion.pressable(c, 0.96f);
-        return c;
-    }
+    // ---------------------------------------------------------------- activity explorer
 
     private void showExplorer() {
         final Subpages.Handle[] h = new Subpages.Handle[1];
@@ -559,23 +507,8 @@ final class ToolsTab {
         c.addView(list);
 
         if (haveStatus) {
-            LinearLayout io = new LinearLayout(a);
-            io.setPadding(0, dp(12), 0, 0);
-            boolean open = !Plus.STORE || Perks.hasGold(a);   // free in the open-source build
-            String lock = open ? "" : "\uD83D\uDD12 ";
-            io.addView(Tabs.smallButton(a, lock + s(R.string.debloat_export), UiHelper.COL_PRIMARY, false, v -> {
-                if (!open) { Plus.openStore(a); return; }
-                h[0].dismiss();
-                a.startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType(Debloat.MIME).putExtra(Intent.EXTRA_TITLE, Debloat.fileName()), REQ_DEBLOAT_EXPORT);
-            }));
-            io.addView(Tabs.smallButton(a, lock + s(R.string.debloat_import), UiHelper.COL_PRIMARY, false, v -> {
-                if (!open) { Plus.openStore(a); return; }
-                h[0].dismiss();
-                a.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("*/*"), REQ_DEBLOAT_IMPORT);
-            }));
-            c.addView(io);
+            View backup = Plus.debloatRow(a, h);
+            if (backup != null) c.addView(backup);
         }
         TextView close = UiHelper.button(a, s(R.string.dlg_close), 0, false, v -> h[0].dismiss());
         ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(14);
@@ -678,23 +611,6 @@ final class ToolsTab {
         c.addView(cancel);
         h[0] = UiHelper.sheet(a, c);
         h[0].show();
-    }
-
-    /** SAF results from the debloater (forwarded by HomeActivity). */
-    void onActivityResult(int req, Uri uri) {
-        try {
-            if (req == REQ_DEBLOAT_EXPORT) {
-                if (lastDebloat == null) return;
-                Debloat.write(a, uri, lastDebloat);
-                Toast.makeText(a, s(R.string.backup_saved), Toast.LENGTH_SHORT).show();
-            } else if (req == REQ_DEBLOAT_IMPORT) {
-                String script = Debloat.readScript(a, uri, Debloat.catalog(a));
-                if (script.isEmpty()) { Toast.makeText(a, s(R.string.debloat_none_here), Toast.LENGTH_SHORT).show(); return; }
-                runOrCopy(s(R.string.debloat_import), script, true, null);
-            }
-        } catch (Exception e) {
-            Toast.makeText(a, s(R.string.backup_failed), Toast.LENGTH_LONG).show();
-        }
     }
 
     // ---------------------------------------------------------------- tweaks + flags
@@ -858,31 +774,32 @@ final class ToolsTab {
     }
 
     private static final int G_SETUP = 0, G_SWEEP = 1, G_SYSTEM = 2, G_SECURITY = 3;
-    private final List<Item> results = new ArrayList<>();
-    private final StringBuilder sweepLog = new StringBuilder();
+    private static final long WARMUP_NS = 500_000_000L, RATE_NS = 1_600_000_000L;
+    /** The run whose sweep is measuring; null when none is. Only this one may touch the window rate. */
+    private CheckRun checkRun;
 
-    /** Device Check subpage: runs straight away; Run again re-tests. */
+    /** Device Check subpage: runs straight away; Run again re-tests. Leaving it cancels the run. */
     void showCheckSheet() {
         LinearLayout chk = new LinearLayout(a);
         chk.setOrientation(LinearLayout.VERTICAL);
         LinearLayout slot = new LinearLayout(a);
         slot.setOrientation(LinearLayout.VERTICAL);
-        checkSlot = slot;
         chk.addView(slot);
-        TextView run = UiHelper.button(a, s(R.string.check_run_again), R.drawable.ui_refresh, false, v -> runDeviceCheck());
-        ((LinearLayout.LayoutParams) run.getLayoutParams()).topMargin = dp(14);
-        chk.addView(run);
-        Tabs.sheet(a, s(R.string.check_full_title), chk);
-        runDeviceCheck();
+        TextView again = UiHelper.button(a, s(R.string.check_run_again), R.drawable.ui_refresh, false, null);
+        again.setOnClickListener(v -> runDeviceCheck(slot, again));
+        ((LinearLayout.LayoutParams) again.getLayoutParams()).topMargin = dp(14);
+        chk.addView(again);
+        Tabs.sheet(a, s(R.string.check_full_title), chk).setOnDismissListener(x -> {
+            if (checkRun != null && checkRun.slot == slot) cancelCheck();
+        });
+        runDeviceCheck(slot, again);
     }
 
-    private void runDeviceCheck() {
-        results.clear();
-        sweepLog.setLength(0);
-        checkSlot.removeAllViews();
-        TextView prog = UiHelper.text(a, s(R.string.check_full_running), 13.5f, UiHelper.COL_PRIMARY, UiHelper.TF_MEDIUM);
-        prog.setPadding(dp(4), dp(14), 0, 0);
-        checkSlot.addView(prog);
+    private void runDeviceCheck(LinearLayout slot, View again) {
+        cancelCheck();   // one run at a time
+        again.setVisibility(View.GONE);
+        CheckRun run = new CheckRun(slot, again);
+        List<Item> results = run.results;
 
         // Hyper120 setup
         int sys = FpsApplier.getSystemRefreshSetting(a), max = FpsApplier.getMaxSupportedFps(a);
@@ -925,50 +842,23 @@ final class ToolsTab {
         boolean adb = DeviceInfo.usbDebugging(a);
         results.add(new Item(G_SECURITY, !adb, true, s(R.string.chk_usb_debug), s(adb ? R.string.chk_on : R.string.chk_off)));
 
-        if (!pk) { finishCheck(prog); return; }
-        sweep(FpsApplier.selectableRates(a), 0, prog);
+        if (!pk) { run.finish(); return; }
+        checkRun = run;
+        run.sweep(FpsApplier.selectableRates(a));
     }
 
-    /** 60 → 90 → 120/144: asks PowerKeeper for each rate on Hyper120's own window and measures frames. */
-    private void sweep(int[] rates, int i, TextView prog) {
-        if (i >= rates.length || a.isFinishing()) {
-            setWindowRate(0);
-            FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));   // put the user's real selection back
-            finishCheck(prog);
-            return;
-        }
-        int fps = rates[i];
-        prog.setText(s(R.string.check_full_sweep, fps));
-        FpsApplier.applyTargetFps(a, java.util.Collections.singleton(a.getPackageName()), fps);
-        setWindowRate(fps);
-        // keep something animating so HyperOS doesn't idle the panel down
-        prog.animate().alpha(0.4f).setDuration(600).withEndAction(() -> prog.animate().alpha(1f).setDuration(600).start()).start();
-        final long[] st = {0, 0};
-        final long[] dts = new long[400];
-        final int[] n = {0};
-        Choreographer.getInstance().postFrameCallback(new Choreographer.FrameCallback() {
-            @Override public void doFrame(long t) {
-                if (st[0] == 0) st[0] = t;
-                if (t - st[0] > 500_000_000L && st[1] != 0 && n[0] < dts.length) {
-                    long dt = t - st[1];
-                    if (dt > 0 && dt < 250_000_000L) dts[n[0]++] = dt;
-                }
-                st[1] = t;
-                if (t - st[0] < 1_600_000_000L) { Choreographer.getInstance().postFrameCallback(this); return; }
-                int hz = Math.round(DeviceInfo.activeHz(a));
-                float measured = 0;
-                if (n[0] >= 10) {
-                    long[] sorted = java.util.Arrays.copyOf(dts, n[0]);
-                    java.util.Arrays.sort(sorted);
-                    measured = 1e9f / sorted[n[0] / 2];
-                }
-                boolean ok = hz >= fps - 1 && measured >= fps * 0.93f;
-                results.add(new Item(G_SWEEP, ok, fps > 120, s(R.string.chk_sweep, fps),
-                    String.format(Locale.US, "%d Hz · %.1f FPS", hz, measured)));
-                sweepLog.append(String.format(Locale.US, "%dHz → display %dHz, measured %.1f FPS%n", fps, hz, measured));
-                sweep(rates, i + 1, prog);
-            }
-        });
+    /** Stops the sweep that is measuring, if any, and puts the rates back. */
+    private void cancelCheck() {
+        CheckRun run = checkRun;
+        if (run == null) return;
+        checkRun = null;
+        Choreographer.getInstance().removeFrameCallback(run);
+        restoreRate();
+    }
+
+    private void restoreRate() {
+        setWindowRate(0);
+        FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));   // put the user's real selection back
     }
 
     private void setWindowRate(int fps) {
@@ -990,136 +880,335 @@ final class ToolsTab {
         }
     }
 
-    private void finishCheck(TextView prog) {
-        checkSlot.removeView(prog);
-        int bad = 0, warn = 0, ok = 0;
-        for (Item it : results) { if (it.ok) ok++; else if (it.warnOnly) warn++; else bad++; }
-        int score = Math.round(100f * (ok + warn * 0.5f) / Math.max(1, results.size()));
-        int color = score >= 90 ? UiHelper.COL_TEAL : score >= 70 ? UiHelper.COL_WARN : UiHelper.COL_ERROR;
+    /**
+     * One run of the check, with its own card, results and sweep state, so a cancelled run can't
+     * touch a newer one. The summary card is there from the start: the ring spins while the rates
+     * are measured and then counts up to the score, without anything moving.
+     */
+    private final class CheckRun implements Choreographer.FrameCallback {
+        final LinearLayout slot;
+        private final View again;
+        final List<Item> results = new ArrayList<>();
+        private final StringBuilder sweepLog = new StringBuilder();
+        private final LinearLayout card, summary, steps, counts;
+        private final TextView passed;
+        private final ScoreRing ring;
 
-        LinearLayout sum = new LinearLayout(a);
-        sum.setOrientation(LinearLayout.VERTICAL);
-        sum.setGravity(Gravity.CENTER_HORIZONTAL);
-        sum.setBackground(UiHelper.glassTint(a, 28, color));
-        sum.setPadding(dp(16), dp(18), dp(16), dp(16));
-        ScoreRing ring = new ScoreRing(a, score, color, s(score >= 90 ? R.string.chk_excellent : score >= 70 ? R.string.chk_good : R.string.chk_fair));
-        sum.addView(ring, new LinearLayout.LayoutParams(dp(190), dp(190)));
-        TextView passed = UiHelper.text(a, s(R.string.chk_passed, ok, results.size()), 15, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
-        passed.setPadding(0, dp(10), 0, dp(12));
-        sum.addView(passed);
-        LinearLayout chips = new LinearLayout(a);
-        chips.setGravity(Gravity.CENTER);
-        chips.addView(Tabs.chip(a, "\u2713 " + s(R.string.chk_healthy_n, ok), UiHelper.COL_TEAL));
-        if (warn + bad > 0) chips.addView(Tabs.chip(a, "! " + s(R.string.chk_attention_n, warn + bad), bad > 0 ? UiHelper.COL_ERROR : UiHelper.COL_WARN));
-        sum.addView(chips);
-        checkSlot.addView(sum, UiHelper.matchWrap(a, 14));
-        Motion.enter(sum, 0);
+        private int[] rates;
+        private int i, n;
+        private long start, last;
+        private final long[] dts = new long[400];
 
-        int[] gNames = {R.string.chk_g_setup, R.string.chk_g_sweep, R.string.chk_g_system, R.string.chk_g_security};
-        for (int g = 0; g < gNames.length; g++) {
-            LinearLayout card = null;
-            for (Item it : results) {
-                if (it.group != g) continue;
-                if (card == null) {
-                    checkSlot.addView(Tabs.section(a, s(gNames[g])));
-                    card = Tabs.kvCard(a);
-                    checkSlot.addView(card);
-                } else {
-                    card.addView(UiHelper.divider(a, 0));
-                }
-                LinearLayout r = new LinearLayout(a);
-                r.setGravity(Gravity.CENTER_VERTICAL);
-                r.setPadding(0, dp(12), 0, dp(12));
-                LinearLayout col = new LinearLayout(a);
-                col.setOrientation(LinearLayout.VERTICAL);
-                col.addView(UiHelper.text(a, it.title, 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM));
-                TextView d = UiHelper.text(a, it.detail, 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-                d.setPadding(0, dp(3), 0, 0);
-                col.addView(d);
-                r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
-                int c = it.ok ? UiHelper.COL_TEAL : it.warnOnly ? UiHelper.COL_WARN : UiHelper.COL_ERROR;
-                TextView badge = Tabs.chip(a, (it.ok ? "\u2713 " : "! ") + s(it.ok ? R.string.chk_ok : R.string.chk_attention), c);
-                ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = 0;
-                r.addView(badge);
-                card.addView(r);
-            }
+        CheckRun(LinearLayout slot, View again) {
+            this.slot = slot;
+            this.again = again;
+            slot.removeAllViews();
+            card = new LinearLayout(a);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setGravity(Gravity.CENTER_HORIZONTAL);
+            card.setBackground(UiHelper.glassTint(a, 28, UiHelper.COL_PRIMARY));
+            card.setPadding(dp(16), dp(18), dp(16), dp(16));
+            ring = new ScoreRing(a, s(R.string.check_full_running));
+            card.addView(ring, new LinearLayout.LayoutParams(dp(190), dp(190)));
+
+            // The result text holds its place (unseen) under the step chips, so the card never changes size.
+            android.widget.FrameLayout foot = new android.widget.FrameLayout(a);
+            summary = new LinearLayout(a);
+            summary.setOrientation(LinearLayout.VERTICAL);
+            summary.setVisibility(View.INVISIBLE);
+            passed = UiHelper.text(a, s(R.string.chk_passed, 0, 0), 15, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+            passed.setGravity(Gravity.CENTER);
+            passed.setPadding(0, dp(10), 0, dp(12));
+            summary.addView(passed, new LinearLayout.LayoutParams(-1, -2));
+            counts = new LinearLayout(a);
+            counts.setGravity(Gravity.CENTER);
+            counts.addView(Tabs.chip(a, s(R.string.chk_healthy_n, 0), UiHelper.COL_TEAL));
+            summary.addView(counts, new LinearLayout.LayoutParams(-1, -2));
+            foot.addView(summary, new android.widget.FrameLayout.LayoutParams(-1, -2));
+            steps = new LinearLayout(a);
+            foot.addView(steps, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+            card.addView(foot, new LinearLayout.LayoutParams(-1, -2));
+            slot.addView(card, UiHelper.matchWrap(a, 14));
+            Motion.enter(card, 0);
         }
 
-        LinearLayout act = new LinearLayout(a);
-        act.setPadding(0, dp(16), 0, dp(4));
-        act.addView(Tabs.smallButton(a, s(R.string.check_share), UiHelper.COL_PRIMARY, true, v -> {
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report());
-            a.startActivity(Intent.createChooser(send, s(R.string.check_share)));
-        }));
-        act.addView(Tabs.smallButton(a, s(R.string.check_github), UiHelper.COL_PRIMARY, false, v -> {
-            String title = "[Device Check] " + DeviceInfo.marketName(a) + " · " + DeviceInfo.buildString();
-            UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + Uri.encode(title) + "&body=" + Uri.encode(
-                "### Device Check\n```\n" + report() + "\n```\n\n### Notes\n- Games tested:\n- What you see:\n"));
-        }));
-        checkSlot.addView(act);
+        /** 60 → 90 → 120/144: asks PowerKeeper for each rate on Hyper120's own window and measures frames. */
+        void sweep(int[] r) {
+            rates = r;
+            for (int fps : rates) {
+                TextView c = Tabs.chip(a, fps + " Hz", UiHelper.COL_DIM);
+                LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) c.getLayoutParams();
+                lp.setMargins(dp(3), 0, dp(3), 0);
+                lp.height = dp(28);
+                c.setGravity(Gravity.CENTER);
+                steps.addView(c);
+            }
+            measure();
+        }
+
+        private void measure() {
+            int fps = rates[i];
+            FpsApplier.applyTargetFps(a, java.util.Collections.singleton(a.getPackageName()), fps);
+            setWindowRate(fps);
+            step(i, "", UiHelper.COL_PRIMARY, 0.22f);
+            ring.testing(fps, s(R.string.check_full_sweep, fps));
+            start = last = 0;
+            n = 0;
+            Choreographer.getInstance().postFrameCallback(this);
+        }
+
+        @Override public void doFrame(long t) {
+            if (checkRun != this) return;
+            if (a.isFinishing() || a.isDestroyed() || !slot.isAttachedToWindow()) { cancelCheck(); return; }
+            if (start == 0) start = t;
+            if (t - start > WARMUP_NS && last != 0 && n < dts.length) {
+                long dt = t - last;
+                if (dt > 0 && dt < 250_000_000L) dts[n++] = dt;
+            }
+            last = t;
+            ring.frame(t, i, Math.min(1f, (t - start) / (float) RATE_NS), rates.length);
+            if (t - start < RATE_NS) { Choreographer.getInstance().postFrameCallback(this); return; }
+
+            int fps = rates[i];
+            int hz = Math.round(DeviceInfo.activeHz(a));
+            float measured = 0;
+            if (n >= 10) {
+                long[] sorted = java.util.Arrays.copyOf(dts, n);
+                java.util.Arrays.sort(sorted);
+                measured = 1e9f / sorted[n / 2];
+            }
+            boolean ok = hz >= fps - 1 && measured >= fps * 0.93f;
+            results.add(new Item(G_SWEEP, ok, fps > 120, s(R.string.chk_sweep, fps),
+                String.format(Locale.US, "%d Hz · %.1f FPS", hz, measured)));
+            sweepLog.append(String.format(Locale.US, "%dHz → display %dHz, measured %.1f FPS%n", fps, hz, measured));
+            step(i, ok ? "\u2713 " : "! ", ok ? UiHelper.COL_TEAL : fps > 120 ? UiHelper.COL_WARN : UiHelper.COL_ERROR, 0.12f);
+            if (++i < rates.length) { measure(); return; }
+            checkRun = null;
+            restoreRate();
+            finish();
+        }
+
+        /** Recolours one step chip: pending, being measured, or done with a mark. */
+        private void step(int at, String mark, int color, float fill) {
+            TextView c = (TextView) steps.getChildAt(at);
+            c.setText(mark + rates[at] + " Hz");
+            c.setTextColor(color);
+            c.setBackground(UiHelper.pillBg(a, UiHelper.alpha(color, fill), UiHelper.alpha(color, fill * 2.5f), 99));
+        }
+
+        void finish() {
+            int bad = 0, warn = 0, ok = 0;
+            for (Item it : results) { if (it.ok) ok++; else if (it.warnOnly) warn++; else bad++; }
+            int score = Math.round(100f * (ok + warn * 0.5f) / Math.max(1, results.size()));
+            int color = score >= 90 ? UiHelper.COL_TEAL : score >= 70 ? UiHelper.COL_WARN : UiHelper.COL_ERROR;
+
+            android.graphics.drawable.TransitionDrawable tint = new android.graphics.drawable.TransitionDrawable(
+                new android.graphics.drawable.Drawable[]{card.getBackground(), UiHelper.glassTint(a, 28, color)});
+            tint.setCrossFadeEnabled(true);
+            card.setBackground(tint);
+            card.setPadding(dp(16), dp(18), dp(16), dp(16));
+            tint.startTransition(android.animation.ValueAnimator.areAnimatorsEnabled() ? 500 : 0);
+            ring.finish(score, color, s(score >= 90 ? R.string.chk_excellent : score >= 70 ? R.string.chk_good : R.string.chk_fair));
+            steps.setVisibility(View.GONE);
+            passed.setText(s(R.string.chk_passed, ok, results.size()));
+            counts.removeAllViews();
+            counts.addView(Tabs.chip(a, "\u2713 " + s(R.string.chk_healthy_n, ok), UiHelper.COL_TEAL));
+            if (warn + bad > 0) counts.addView(Tabs.chip(a, "! " + s(R.string.chk_attention_n, warn + bad), bad > 0 ? UiHelper.COL_ERROR : UiHelper.COL_WARN));
+            summary.setVisibility(View.VISIBLE);
+            Motion.enter(summary, 0);
+
+            int[] gNames = {R.string.chk_g_setup, R.string.chk_g_sweep, R.string.chk_g_system, R.string.chk_g_security};
+            for (int g = 0; g < gNames.length; g++) {
+                LinearLayout group = null;
+                for (Item it : results) {
+                    if (it.group != g) continue;
+                    if (group == null) {
+                        slot.addView(Tabs.section(a, s(gNames[g])));
+                        group = Tabs.kvCard(a);
+                        slot.addView(group);
+                    } else {
+                        group.addView(UiHelper.divider(a, 0));
+                    }
+                    LinearLayout r = new LinearLayout(a);
+                    r.setGravity(Gravity.CENTER_VERTICAL);
+                    r.setPadding(0, dp(12), 0, dp(12));
+                    LinearLayout col = new LinearLayout(a);
+                    col.setOrientation(LinearLayout.VERTICAL);
+                    col.addView(UiHelper.text(a, it.title, 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM));
+                    TextView d = UiHelper.text(a, it.detail, 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+                    d.setPadding(0, dp(3), 0, 0);
+                    col.addView(d);
+                    r.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+                    int c = it.ok ? UiHelper.COL_TEAL : it.warnOnly ? UiHelper.COL_WARN : UiHelper.COL_ERROR;
+                    TextView badge = Tabs.chip(a, (it.ok ? "\u2713 " : "! ") + s(it.ok ? R.string.chk_ok : R.string.chk_attention), c);
+                    ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = 0;
+                    r.addView(badge);
+                    group.addView(r);
+                }
+            }
+
+            LinearLayout act = new LinearLayout(a);
+            act.setPadding(0, dp(16), 0, dp(4));
+            act.addView(Tabs.smallButton(a, s(R.string.check_share), UiHelper.COL_PRIMARY, true, v -> {
+                Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report());
+                a.startActivity(Intent.createChooser(send, s(R.string.check_share)));
+            }));
+            act.addView(Tabs.smallButton(a, s(R.string.check_github), UiHelper.COL_PRIMARY, false, v -> {
+                String title = "[Device Check] " + DeviceInfo.marketName(a) + " · " + DeviceInfo.buildString();
+                UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + Uri.encode(title) + "&body=" + Uri.encode(
+                    "### Device Check\n```\n" + report() + "\n```\n\n### Notes\n- Games tested:\n- What you see:\n"));
+            }));
+            slot.addView(act);
+            again.setVisibility(View.VISIBLE);
+        }
+
+        private String report() {
+            StringBuilder b = new StringBuilder();
+            b.append("Hyper120 ").append(FpsApplier.appVersion(a)).append(" (" + (Plus.STORE ? "Play" : "GitHub") + ") Device Check\n");
+            b.append(DeviceInfo.marketName(a)).append(" (").append(DeviceInfo.codename()).append(")\n");
+            b.append(DeviceInfo.romName()).append(" ").append(DeviceInfo.buildString()).append(" · ").append(DeviceInfo.regionLabel()).append("\n");
+            b.append("Android ").append(android.os.Build.VERSION.RELEASE).append(" (API ").append(android.os.Build.VERSION.SDK_INT)
+                .append(") · patch ").append(DeviceInfo.securityPatch()).append("\n");
+            b.append("SoC: ").append(DeviceInfo.socFriendly()).append("\n\n");
+            for (Item it : results) b.append(it.ok ? "[OK]   " : it.warnOnly ? "[WARN] " : "[FAIL] ").append(it.title).append(": ").append(it.detail).append("\n");
+            if (sweepLog.length() > 0) b.append("\nSweep:\n").append(sweepLog);
+            return b.toString();
+        }
     }
 
-    /** Device score ring: segmented arc filled to the score, big number in the middle. */
+    /**
+     * Device score ring: twelve segments round a big number. While the sweep runs the segments fill as
+     * rates finish, a comet circles them and the rate being measured sits in the middle; then it counts
+     * up to the score. The sweep drives the redraws, one per frame, and onDraw allocates nothing.
+     */
     private static final class ScoreRing extends View {
+        private static final int SEGS = 12;
+        private static final float GAP = 9f, EACH = 360f / SEGS, TAIL = 110f;
+        /** How much of the ring the sweep fills; the score counts on from there. */
+        private static final float SWEEP_FILL = 200f / 3f;
+        private static final long LAP_NS = 1_300_000_000L, POP_NS = 280_000_000L;
+
         private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), arc = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint big = new Paint(Paint.ANTI_ALIAS_FLAG), small = new Paint(Paint.ANTI_ALIAS_FLAG), lbl = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint comet = new Paint(Paint.ANTI_ALIAS_FLAG), halo = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint head = new Paint(Paint.ANTI_ALIAS_FLAG), dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF oval = new android.graphics.RectF();
-        private final int score;
-        private final String label;
-        private float shown;
+        private final float d;
+        private final boolean moves = android.animation.ValueAnimator.areAnimatorsEnabled();   // "Remove animations"
+        private String number = "", label;
+        private float shown, angle, pop = 1f, headX, headY;
+        private long popFrom;
+        private boolean finished;
+        private android.animation.ValueAnimator count;
 
-        ScoreRing(android.content.Context c, int score, int color, String label) {
+        ScoreRing(android.content.Context c, String checking) {
             super(c);
-            this.score = score;
-            this.label = label;
-            float d = c.getResources().getDisplayMetrics().density;
-            for (Paint p : new Paint[]{track, arc}) {
+            label = checking;
+            d = c.getResources().getDisplayMetrics().density;
+            for (Paint p : new Paint[]{track, arc, comet, halo}) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(12 * d);
                 p.setStrokeCap(Paint.Cap.ROUND);
             }
+            comet.setStrokeCap(Paint.Cap.BUTT);
+            halo.setStrokeCap(Paint.Cap.BUTT);
+            halo.setStrokeWidth(22 * d);
             track.setColor(UiHelper.alpha(UiHelper.COL_TEXT, 0.08f));
-            arc.setColor(color);
-            arc.setShadowLayer(8 * d, 0, 0, UiHelper.alpha(color, 0.6f));
+            arc.setColor(UiHelper.alpha(UiHelper.COL_PRIMARY, 0.55f));
+            dot.setColor(Theme.mix(UiHelper.COL_PRIMARY, 0xFFFFFFFF, 0.55f));
             big.setTextSize(52 * d); big.setTypeface(UiHelper.TF_DISPLAY); big.setColor(UiHelper.COL_TEXT); big.setTextAlign(Paint.Align.CENTER);
             small.setTextSize(14 * d); small.setTypeface(UiHelper.TF_BOLD); small.setColor(UiHelper.COL_MUTED); small.setTextAlign(Paint.Align.LEFT);
-            lbl.setTextSize(13 * d); lbl.setTypeface(UiHelper.TF_BOLD); lbl.setColor(color); lbl.setTextAlign(Paint.Align.CENTER);
-            android.animation.ValueAnimator an = android.animation.ValueAnimator.ofFloat(0, score);
-            an.setDuration(1100);
-            an.setInterpolator(Motion.EASE_OUT);
-            an.addUpdateListener(x -> { shown = (Float) x.getAnimatedValue(); invalidate(); });
-            an.start();
+            lbl.setTextSize(13 * d); lbl.setTypeface(UiHelper.TF_BOLD); lbl.setColor(UiHelper.COL_PRIMARY); lbl.setTextAlign(Paint.Align.CENTER);
+        }
+
+        /** A new rate is being measured. */
+        void testing(int rate, CharSequence description) {
+            number = String.valueOf(rate);
+            setContentDescription(description);
+            popFrom = 0;
+            pop = moves ? 0f : 1f;
+            invalidate();
+        }
+
+        /** One sweep frame: {@code done} rates of {@code total} are finished, plus {@code part} of this one. */
+        void frame(long t, int done, float part, int total) {
+            shown = SWEEP_FILL * (done + (moves ? part : 0f)) / total;
+            if (moves) {
+                angle = (t % LAP_NS) * 360f / LAP_NS;
+                if (popFrom == 0) popFrom = t;
+                pop = Math.min(1f, (t - popFrom) / (float) POP_NS);
+            }
+            invalidate();   // a frame every vsync also keeps HyperOS from idling the panel
+        }
+
+        void finish(int score, int color, String result) {
+            finished = true;
+            label = result;
+            setContentDescription(score + "/100, " + result);
+            arc.setColor(color);
+            arc.setShadowLayer(8 * d, 0, 0, UiHelper.alpha(color, 0.6f));
+            lbl.setColor(color);
+            number = String.valueOf(Math.round(shown));
+            count = android.animation.ValueAnimator.ofFloat(shown, score);
+            count.setDuration(1100);
+            count.setInterpolator(Motion.EASE_OUT);
+            count.addUpdateListener(x -> {
+                shown = (Float) x.getAnimatedValue();
+                number = String.valueOf(Math.round(shown));
+                invalidate();
+            });
+            count.start();
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            super.onDetachedFromWindow();
+            if (count != null) count.end();
+        }
+
+        @Override protected void onSizeChanged(int w, int h, int oldW, int oldH) {
+            float pad = track.getStrokeWidth() + 6 * d;
+            oval.set(pad, pad, w - pad, h - pad);
+            int c = UiHelper.COL_PRIMARY, clear = UiHelper.alpha(c, 0f);
+            android.graphics.SweepGradient tail = new android.graphics.SweepGradient(w / 2f, h / 2f,
+                new int[]{clear, c, clear}, new float[]{0f, TAIL / 360f, 1f});
+            comet.setShader(tail);
+            halo.setShader(tail);
+            halo.setAlpha(70);
+            headX = w / 2f + oval.width() / 2f * (float) Math.cos(Math.toRadians(TAIL));
+            headY = h / 2f + oval.height() / 2f * (float) Math.sin(Math.toRadians(TAIL));
+            head.setShader(new android.graphics.RadialGradient(0, 0, 17 * d, UiHelper.alpha(c, 0.7f), clear,
+                android.graphics.Shader.TileMode.CLAMP));
         }
 
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), pad = track.getStrokeWidth() + 6 * getResources().getDisplayMetrics().density;
-            oval.set(pad, pad, w - pad, h - pad);
-            int segs = 12;
-            float gap = 9f, each = 360f / segs;
-            for (int i = 0; i < segs; i++) {
-                float start = -90 + i * each + gap / 2;
-                float frac = Math.max(0, Math.min(1, shown / 100f * segs - i));
-                c.drawArc(oval, start, each - gap, false, track);
-                if (frac > 0) c.drawArc(oval, start, (each - gap) * frac, false, arc);
+            float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f;
+            for (int i = 0; i < SEGS; i++) {
+                float start = -90 + i * EACH + GAP / 2;
+                float frac = Math.max(0, Math.min(1, shown / 100f * SEGS - i));
+                c.drawArc(oval, start, EACH - GAP, false, track);
+                if (frac > 0) c.drawArc(oval, start, (EACH - GAP) * frac, false, arc);
             }
-            String n = String.valueOf(Math.round(shown));
-            float tw = big.measureText(n);
-            c.drawText(n, w / 2f - small.measureText("/100") / 2f, h / 2f + 8 * getResources().getDisplayMetrics().density, big);
-            c.drawText("/100", w / 2f + tw / 2f - small.measureText("/100") / 2f + 2, h / 2f + 8 * getResources().getDisplayMetrics().density, small);
-            c.drawText(label, w / 2f, h / 2f + 34 * getResources().getDisplayMetrics().density, lbl);
+            if (!finished && moves) {
+                c.save();
+                c.rotate(angle - 90, cx, cy);
+                c.drawArc(oval, 0, TAIL, false, halo);
+                c.drawArc(oval, 0, TAIL, false, comet);
+                c.translate(headX, headY);
+                c.drawCircle(0, 0, 17 * d, head);
+                c.drawCircle(0, 0, 6 * d, dot);
+                c.restore();
+            }
+            String unit = finished ? "/100" : " Hz";
+            float half = small.measureText(unit) / 2f;
+            c.save();
+            if (!finished) {   // a new rate pops in
+                float scale = 1f + 0.22f * (1f - pop) * (1f - pop);
+                c.scale(scale, scale, cx, cy - 10 * d);
+            }
+            c.drawText(number, cx - half, cy + 8 * d, big);
+            c.drawText(unit, cx + big.measureText(number) / 2f - half + 2, cy + 8 * d, small);
+            c.restore();
+            c.drawText(label, cx, cy + 34 * d, lbl);
         }
-    }
-
-    private String report() {
-        StringBuilder b = new StringBuilder();
-        b.append("Hyper120 ").append(FpsApplier.appVersion(a)).append(" (" + (Plus.STORE ? "Play" : "GitHub") + ") Device Check\n");
-        b.append(DeviceInfo.marketName(a)).append(" (").append(DeviceInfo.codename()).append(")\n");
-        b.append(DeviceInfo.romName()).append(" ").append(DeviceInfo.buildString()).append(" · ").append(DeviceInfo.regionLabel()).append("\n");
-        b.append("Android ").append(android.os.Build.VERSION.RELEASE).append(" (API ").append(android.os.Build.VERSION.SDK_INT)
-            .append(") · patch ").append(DeviceInfo.securityPatch()).append("\n");
-        b.append("SoC: ").append(DeviceInfo.socFriendly()).append("\n\n");
-        for (Item it : results) b.append(it.ok ? "[OK]   " : it.warnOnly ? "[WARN] " : "[FAIL] ").append(it.title).append(": ").append(it.detail).append("\n");
-        if (sweepLog.length() > 0) b.append("\nSweep:\n").append(sweepLog);
-        return b.toString();
     }
 }

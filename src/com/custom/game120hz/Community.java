@@ -5,10 +5,6 @@ import android.content.Context;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -19,8 +15,7 @@ import org.json.JSONObject;
  */
 final class Community {
     private static final String REMOTE_URL = "https://hyper120.aten-systems.site/community.json";
-    private static final String PREFS = "hyper120_community", K_JSON = "json", K_FETCHED = "fetched";
-    private static final long INTERVAL_MS = 24L * 60L * 60L * 1000L;
+    private static final String PREFS = "hyper120_community";
     private static volatile JSONObject games = new JSONObject();
     private static volatile int version = -1;
 
@@ -29,7 +24,7 @@ final class Community {
     static synchronized void init(Context c) {
         if (version >= 0) return;
         use(Catalog.raw(c, R.raw.community));
-        use(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(K_JSON, ""));
+        use(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(Catalog.K_JSON, ""));
     }
 
     private static boolean use(String json) {
@@ -46,32 +41,7 @@ final class Community {
         }
     }
 
-    static void refreshAsync(Context ctx) {
-        Context app = ctx.getApplicationContext();
-        android.content.SharedPreferences sp = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (System.currentTimeMillis() - sp.getLong(K_FETCHED, 0L) < INTERVAL_MS) return;
-        new Thread(() -> {
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) new URL(REMOTE_URL).openConnection();
-                conn.setConnectTimeout(5000);
-                conn.setReadTimeout(5000);
-                conn.setRequestProperty("User-Agent", "Hyper120/" + FpsApplier.appVersion(app));
-                if (conn.getResponseCode() != 200) return;
-                ByteArrayOutputStream buf = new ByteArrayOutputStream();
-                byte[] b = new byte[8192];
-                int n;
-                try (InputStream in = conn.getInputStream()) {
-                    while ((n = in.read(b)) > 0 && buf.size() < 1_000_000) buf.write(b, 0, n);
-                }
-                String body = buf.toString("UTF-8");
-                if (use(body)) sp.edit().putString(K_JSON, body).putLong(K_FETCHED, System.currentTimeMillis()).apply();
-            } catch (Exception ignored) {
-            } finally {
-                if (conn != null) conn.disconnect();
-            }
-        }).start();
-    }
+    static void refreshAsync(Context c) { Catalog.fetchDaily(c, REMOTE_URL, PREFS, Community::use); }
 
     /** "What players report" card for a game, or null when nobody has reported it yet. */
     static View card(Activity a, String pkg) {

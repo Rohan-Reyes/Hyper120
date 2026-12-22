@@ -2,6 +2,7 @@
  {
   "section": "gaming",
   "key": "appinfo",
+  "goal": "smooth",
   "title": {
    "en": "Hyper120 app info",
    "es": "Info de Hyper120",
@@ -24,6 +25,7 @@
  {
   "section": "gaming",
   "key": "battopt",
+  "goal": "battery",
   "title": {
    "en": "Battery optimization list",
    "es": "Lista de optimización de batería",
@@ -45,6 +47,7 @@
  {
   "section": "gaming",
   "key": "autostart",
+  "goal": "smooth",
   "title": {
    "en": "Autostart manager",
    "es": "Gestor de inicio automático",
@@ -67,6 +70,7 @@
  {
   "section": "gaming",
   "key": "pkhidden",
+  "goal": "battery",
   "title": {
    "en": "Battery saver per app (PowerKeeper)",
    "es": "Ahorro por app (PowerKeeper)",
@@ -93,6 +97,7 @@
  {
   "section": "gaming",
   "key": "gameturbo",
+  "goal": "smooth",
   "title": {
    "en": "Game Turbo",
    "es": "Game Turbo",
@@ -122,6 +127,7 @@
  {
   "section": "gaming",
   "key": "refresh",
+  "goal": "smooth",
   "title": {
    "en": "Refresh rate",
    "es": "Frecuencia de actualización",
@@ -148,12 +154,13 @@
     "action": "android.settings.DISPLAY_SETTINGS"
    }
   ],
-  "icon": "display",
+  "icon": "gauge",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "dev",
+  "goal": "smooth",
   "title": {
    "en": "Developer options",
    "es": "Opciones de desarrollador",
@@ -175,6 +182,7 @@
  {
   "section": "gaming",
   "key": "running",
+  "goal": "system",
   "title": {
    "en": "Running services",
    "es": "Servicios en ejecución",
@@ -196,12 +204,13 @@
     "cls": "com.android.settings.Settings$RunningServicesActivity"
    }
   ],
-  "icon": "cpu",
+  "icon": "activity",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "power",
+  "goal": "battery",
   "title": {
    "en": "Performance & battery modes",
    "es": "Modos de rendimiento y batería",
@@ -221,12 +230,13 @@
     "action": "android.intent.action.POWER_USAGE_SUMMARY"
    }
   ],
-  "icon": "battery",
+  "icon": "zap",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "extradim",
+  "goal": "screen",
   "title": {
    "en": "Extra dim",
    "es": "Atenuación extra",
@@ -249,12 +259,13 @@
     "action": "android.settings.ACCESSIBILITY_SETTINGS"
    }
   ],
-  "icon": "sun",
+  "icon": "moon",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "enhance",
+  "goal": "screen",
   "title": {
    "en": "Colour & screen enhancements",
    "es": "Color y mejoras de pantalla",
@@ -279,12 +290,13 @@
     "action": "android.settings.DISPLAY_SETTINGS"
    }
   ],
-  "icon": "display",
+  "icon": "eye",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "radioinfo",
+  "goal": "network",
   "title": {
    "en": "Phone info / radio testing",
    "es": "Información del teléfono / radio",
@@ -308,12 +320,13 @@
     "dial": "*#*#4636#*#*"
    }
   ],
-  "icon": "activity",
+  "icon": "signal",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "dns",
+  "goal": "network",
   "title": {
    "en": "Private DNS",
    "es": "DNS privado",
@@ -333,12 +346,13 @@
     "action": "android.settings.WIRELESS_SETTINGS"
    }
   ],
-  "icon": "shield",
+  "icon": "globe",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "wificall",
+  "goal": "network",
   "title": {
    "en": "Wi-Fi calling",
    "es": "Llamadas por Wi-Fi",
@@ -354,12 +368,13 @@
     "action": "android.settings.WIFI_CALLING_SETTINGS"
    }
   ],
-  "icon": "activity",
+  "icon": "phone",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "volte",
+  "goal": "network",
   "title": {
    "en": "VoLTE carrier check code",
    "es": "Código de verificación VoLTE",
@@ -375,12 +390,13 @@
     "dial": "*#*#86583#*#*"
    }
   ],
-  "icon": "activity",
+  "icon": "phone",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "vowifi",
+  "goal": "network",
   "title": {
    "en": "VoWiFi carrier check code",
    "es": "Código de verificación VoWiFi",
@@ -396,12 +412,13 @@
     "dial": "*#*#869434#*#*"
    }
   ],
-  "icon": "activity",
+  "icon": "wifi",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "sa",
+  "goal": "network",
   "title": {
    "en": "5G SA carrier check code",
    "es": "Código de verificación 5G SA",
@@ -417,12 +434,13 @@
     "dial": "*#*#726633#*#*"
    }
   ],
-  "icon": "activity",
+  "icon": "signal",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "apn",
+  "goal": "network",
   "title": {
    "en": "APN",
    "es": "APN",
@@ -438,12 +456,13 @@
     "action": "android.settings.APN_SETTINGS"
    }
   ],
-  "icon": "activity",
+  "icon": "globe",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "roaming",
+  "goal": "network",
   "title": {
    "en": "Mobile network",
    "es": "Red móvil",
@@ -462,12 +481,13 @@
     "action": "android.settings.NETWORK_OPERATOR_SETTINGS"
    }
   ],
-  "icon": "activity",
+  "icon": "signal",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "vpn",
+  "goal": "network",
   "title": {
    "en": "VPN",
    "es": "VPN",
@@ -489,6 +509,7 @@
  {
   "section": "radio",
   "key": "wifiadv",
+  "goal": "network",
   "title": {
    "en": "Wi-Fi",
    "es": "Wi-Fi",
@@ -507,12 +528,13 @@
     "action": "android.settings.WIFI_SETTINGS"
    }
   ],
-  "icon": "activity",
+  "icon": "wifi",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "wlantest",
+  "goal": "hardware",
   "title": {
    "en": "WLAN test code",
    "es": "Código de prueba WLAN",
@@ -528,12 +550,13 @@
     "dial": "*#*#232339#*#*"
    }
   ],
-  "icon": "activity",
+  "icon": "wifi",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "bt",
+  "goal": "network",
   "title": {
    "en": "Bluetooth",
    "es": "Bluetooth",
@@ -549,12 +572,13 @@
     "action": "android.settings.BLUETOOTH_SETTINGS"
    }
   ],
-  "icon": "activity",
+  "icon": "bluetooth",
   "pkgData": false
  },
  {
   "section": "radio",
   "key": "cast",
+  "goal": "screen",
   "title": {
    "en": "Cast",
    "es": "Transmitir",
@@ -570,12 +594,13 @@
     "action": "android.settings.CAST_SETTINGS"
    }
   ],
-  "icon": "display",
+  "icon": "cast",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "notifhist",
+  "goal": "system",
   "title": {
    "en": "Notification history",
    "es": "Historial de notificaciones",
@@ -595,12 +620,13 @@
     "cls": "com.android.settings.Settings$NotificationStationActivity"
    }
   ],
-  "icon": "info",
+  "icon": "bell",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "allapps",
+  "goal": "system",
   "title": {
    "en": "Manage all apps (AOSP)",
    "es": "Administrar todas las apps (AOSP)",
@@ -626,6 +652,7 @@
  {
   "section": "system",
   "key": "defaults",
+  "goal": "system",
   "title": {
    "en": "Default apps",
    "es": "Apps predeterminadas",
@@ -641,12 +668,13 @@
     "action": "android.settings.MANAGE_DEFAULT_APPS_SETTINGS"
    }
   ],
-  "icon": "grid",
+  "icon": "check",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "authrev",
+  "goal": "privacy",
   "title": {
    "en": "Authorization & revocation",
    "es": "Autorización y revocación",
@@ -676,6 +704,7 @@
  {
   "section": "system",
   "key": "overlay",
+  "goal": "smooth",
   "title": {
    "en": "Display over other apps",
    "es": "Mostrar sobre otras apps",
@@ -698,6 +727,7 @@
  {
   "section": "system",
   "key": "usage",
+  "goal": "privacy",
   "title": {
    "en": "Usage access",
    "es": "Acceso a datos de uso",
@@ -719,6 +749,7 @@
  {
   "section": "system",
   "key": "writesettings",
+  "goal": "privacy",
   "title": {
    "en": "Modify system settings",
    "es": "Modificar ajustes del sistema",
@@ -740,6 +771,7 @@
  {
   "section": "system",
   "key": "unknown",
+  "goal": "privacy",
   "title": {
    "en": "Install unknown apps",
    "es": "Instalar apps desconocidas",
@@ -755,12 +787,13 @@
     "action": "android.settings.MANAGE_UNKNOWN_APP_SOURCES"
    }
   ],
-  "icon": "shield",
+  "icon": "flag",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "dnd",
+  "goal": "privacy",
   "title": {
    "en": "Do Not Disturb access",
    "es": "Acceso a No molestar",
@@ -776,12 +809,13 @@
     "action": "android.settings.NOTIFICATION_POLICY_ACCESS_SETTINGS"
    }
   ],
-  "icon": "info",
+  "icon": "moon",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "listener",
+  "goal": "privacy",
   "title": {
    "en": "Notification access",
    "es": "Acceso a notificaciones",
@@ -797,12 +831,13 @@
     "action": "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
    }
   ],
-  "icon": "info",
+  "icon": "bell",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "perms",
+  "goal": "privacy",
   "title": {
    "en": "Hyper120 other permissions",
    "es": "Otros permisos de Hyper120",
@@ -830,6 +865,7 @@
  {
   "section": "system",
   "key": "dual",
+  "goal": "system",
   "title": {
    "en": "Dual apps",
    "es": "Apps duales",
@@ -846,12 +882,13 @@
     "cls": "com.miui.xspace.ui.activity.XSpaceSettingActivity"
    }
   ],
-  "icon": "grid",
+  "icon": "copy",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "second",
+  "goal": "system",
   "title": {
    "en": "Second space",
    "es": "Segundo espacio",
@@ -868,12 +905,13 @@
     "cls": "com.miui.securityspace.ui.activity.PrivateSpaceMainActivity"
    }
   ],
-  "icon": "grid",
+  "icon": "layers",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "applock",
+  "goal": "privacy",
   "title": {
    "en": "App lock",
    "es": "Bloqueo de apps",
@@ -896,6 +934,7 @@
  {
   "section": "system",
   "key": "tuner",
+  "goal": "system",
   "title": {
    "en": "System UI tuner",
    "es": "Sintonizador de System UI",
@@ -916,12 +955,13 @@
     "cls": "com.android.systemui.DemoMode"
    }
   ],
-  "icon": "settings",
+  "icon": "wrench",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "memext",
+  "goal": "smooth",
   "title": {
    "en": "Memory extension",
    "es": "Extensión de memoria",
@@ -948,6 +988,7 @@
  {
   "section": "system",
   "key": "privacy",
+  "goal": "privacy",
   "title": {
    "en": "Privacy",
    "es": "Privacidad",
@@ -963,12 +1004,13 @@
     "action": "android.settings.PRIVACY_SETTINGS"
    }
   ],
-  "icon": "shield",
+  "icon": "eye",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "adid",
+  "goal": "privacy",
   "title": {
    "en": "Advertising ID",
    "es": "ID de publicidad",
@@ -984,12 +1026,13 @@
     "action": "com.google.android.gms.settings.ADS_PRIVACY"
    }
   ],
-  "icon": "shield",
+  "icon": "trash",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "bubbles",
+  "goal": "system",
   "title": {
    "en": "Bubbles",
    "es": "Burbujas",
@@ -1008,12 +1051,13 @@
     "action": "android.settings.NOTIFICATION_SETTINGS"
    }
   ],
-  "icon": "info",
+  "icon": "bell",
   "pkgData": false
  },
  {
   "section": "hardware",
   "key": "cit",
+  "goal": "hardware",
   "title": {
    "en": "CIT hardware test",
    "es": "Prueba de hardware CIT",
@@ -1043,6 +1087,7 @@
  {
   "section": "hardware",
   "key": "battinfo",
+  "goal": "battery",
   "title": {
    "en": "Battery & charging info code",
    "es": "Código de info de batería",
@@ -1064,6 +1109,7 @@
  {
   "section": "hardware",
   "key": "bugreport",
+  "goal": "hardware",
   "title": {
    "en": "Bug report code",
    "es": "Código de informe de errores",
@@ -1085,6 +1131,7 @@
  {
   "section": "display",
   "key": "memc",
+  "goal": "screen",
   "title": {
    "en": "MEMC",
    "es": "MEMC",
@@ -1101,12 +1148,13 @@
     "cls": "com.android.settings.display.ScreenEnhanceEngineMemcActivity"
    }
   ],
-  "icon": "display",
+  "icon": "activity",
   "pkgData": false
  },
  {
   "section": "display",
   "key": "aiengine",
+  "goal": "screen",
   "title": {
    "en": "AI image engine",
    "es": "Motor de imagen IA",
@@ -1123,12 +1171,13 @@
     "cls": "com.android.settings.display.ScreenEnhanceEngineAiActivity"
    }
   ],
-  "icon": "display",
+  "icon": "cpu",
   "pkgData": false
  },
  {
   "section": "display",
   "key": "superres",
+  "goal": "screen",
   "title": {
    "en": "Super Resolution",
    "es": "Superresolución",
@@ -1145,12 +1194,13 @@
     "cls": "com.android.settings.display.ScreenEnhanceEngineSrActivity"
    }
   ],
-  "icon": "display",
+  "icon": "grid",
   "pkgData": false
  },
  {
   "section": "display",
   "key": "s2h",
+  "goal": "screen",
   "title": {
    "en": "SDR to HDR",
    "es": "SDR a HDR",
@@ -1167,12 +1217,13 @@
     "cls": "com.android.settings.display.ScreenEnhanceEngineS2hActivity"
    }
   ],
-  "icon": "display",
+  "icon": "sun",
   "pkgData": false
  },
  {
   "section": "display",
   "key": "antiflicker",
+  "goal": "screen",
   "title": {
    "en": "Anti-flicker",
    "es": "Antiparpadeo",
@@ -1189,12 +1240,13 @@
     "cls": "com.xiaomi.misettings.display.AntiFlickerMode.AntiFlickerActivity"
    }
   ],
-  "icon": "sun",
+  "icon": "eye",
   "pkgData": false
  },
  {
   "section": "display",
   "key": "resolution",
+  "goal": "screen",
   "title": {
    "en": "Screen resolution",
    "es": "Resolución de pantalla",
@@ -1217,6 +1269,7 @@
  {
   "section": "gaming",
   "key": "batteryinfo",
+  "goal": "battery",
   "title": {
    "en": "Battery info",
    "es": "Información de batería",
@@ -1233,12 +1286,13 @@
     "cls": "com.android.settings.BatteryInfo"
    }
   ],
-  "icon": "battery",
+  "icon": "info",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "charging",
+  "goal": "battery",
   "title": {
    "en": "Charging features",
    "es": "Funciones de carga",
@@ -1255,12 +1309,13 @@
     "cls": "com.miui.powercenter.charge.ChargeFeatureActivity"
    }
   ],
-  "icon": "zap",
+  "icon": "plug",
   "pkgData": false
  },
  {
   "section": "gaming",
   "key": "perftab",
+  "goal": "smooth",
   "title": {
    "en": "Game Turbo performance",
    "es": "Rendimiento de Game Turbo",
@@ -1277,12 +1332,13 @@
     "cls": "com.miui.gamebooster.ui.PerformanceTabActivity"
    }
   ],
-  "icon": "gamepad",
+  "icon": "gauge",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "floatnotif",
+  "goal": "system",
   "title": {
    "en": "Floating notifications",
    "es": "Notificaciones flotantes",
@@ -1299,12 +1355,13 @@
     "cls": "miui.notification.management.activity.FloatNotificationsActivity"
    }
   ],
-  "icon": "info",
+  "icon": "bell",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "focusnotif",
+  "goal": "system",
   "title": {
    "en": "Focus notifications",
    "es": "Notificaciones de enfoque",
@@ -1321,12 +1378,13 @@
     "cls": "miui.notification.management.activity.FocusNotificationsActivity"
    }
   ],
-  "icon": "info",
+  "icon": "activity",
   "pkgData": false
  },
  {
   "section": "system",
   "key": "lockscreennotif",
+  "goal": "system",
   "title": {
    "en": "Lock screen notifications",
    "es": "Notificaciones en bloqueo",
@@ -1349,6 +1407,7 @@
  {
   "section": "system",
   "key": "badges",
+  "goal": "system",
   "title": {
    "en": "App icon badges",
    "es": "Insignias de iconos",
@@ -1365,7 +1424,7 @@
     "cls": "miui.notification.management.activity.ShowBadgeNotificationsActivity"
    }
   ],
-  "icon": "info",
+  "icon": "bell",
   "pkgData": false
  }
 ]

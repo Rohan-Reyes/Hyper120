@@ -84,9 +84,16 @@ def sync_community():
     write('web/community.json', compact)
 
 
+def sync_phones():
+    """web/phones.json (tools/update_catalog.py: data/phones.json + reports) -> bundled copy."""
+    with open(os.path.join(ROOT, 'web', 'phones.json'), encoding='utf-8') as f:
+        write('res/raw/phones.json', f.read())
+
+
 def main():
     data = load()
     sync_community()
+    sync_phones()
     games = data['games']
     compact = json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n'
     write('res/raw/games.json', compact)

@@ -1,0 +1,16 @@
+[Unit]
+Description=Hyper120 phone catalog: GitHub reports -> website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=www-data
+Group=www-data
+ExecStart=/usr/bin/python3 -B /opt/hyper120-catalog/update_catalog.py --base /opt/hyper120-catalog/phones.json --out /var/www/hyper120
+TimeoutStartSec=300
+ProtectSystem=strict
+ReadWritePaths=/var/www/hyper120
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true

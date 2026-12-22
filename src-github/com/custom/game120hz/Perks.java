@@ -9,7 +9,6 @@ final class Perks {
     private Perks() {}
 
     static int tier(Context c) { return TIER_FREE; }
-    static boolean hasGold(Context c) { return false; }
     static void addListener(Runnable r) {}
     static void removeListener(Runnable r) {}
 }

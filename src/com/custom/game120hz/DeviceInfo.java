@@ -148,20 +148,25 @@ final class DeviceInfo {
         return model;
     }
 
+    /** Only codes that mean one chip; MediaTek reuses some codes for several (MT6769, MT6877), those stay raw. */
+    private static final String[][] CHIPS = {
+        {"SM8850", "Snapdragon 8 Elite Gen 5"}, {"SM8750", "Snapdragon 8 Elite"}, {"SM8650", "Snapdragon 8 Gen 3"},
+        {"SM8550", "Snapdragon 8 Gen 2"}, {"SM8475", "Snapdragon 8+ Gen 1"}, {"SM8450", "Snapdragon 8 Gen 1"},
+        {"SM8735", "Snapdragon 8s Gen 4"}, {"SM8635", "Snapdragon 8s Gen 3"}, {"SM8350", "Snapdragon 888"},
+        {"SM7675", "Snapdragon 7+ Gen 3"}, {"SM7550", "Snapdragon 7 Gen 3"}, {"SM7635", "Snapdragon 7s Gen 3"},
+        {"SM7475", "Snapdragon 7+ Gen 2"}, {"SM7435", "Snapdragon 7s Gen 2"}, {"SM7325", "Snapdragon 778G"},
+        {"SM7150", "Snapdragon 732G"}, {"SM7125", "Snapdragon 720G"}, {"SM6450", "Snapdragon 6 Gen 1"},
+        {"SM6375", "Snapdragon 695"}, {"SM4450", "Snapdragon 4 Gen 2"},
+        {"MT6993", "Dimensity 9500"}, {"MT6991", "Dimensity 9400"}, {"MT6989", "Dimensity 9300"}, {"MT6985", "Dimensity 9200"},
+        {"MT6983", "Dimensity 9000"}, {"MT6899", "Dimensity 8400"}, {"MT6897", "Dimensity 8300"}, {"MT6896", "Dimensity 8200"},
+        {"MT6895", "Dimensity 8100"}, {"MT6886", "Dimensity 7200"}, {"MT6878", "Dimensity 7300"},
+        {"MT6789", "Helio G99"}, {"MT6781", "Helio G96"},
+    };
+
     static String socFriendly() {
         String s = soc();
         String m = s.toUpperCase(Locale.ROOT);
-        if (m.contains("SM8650")) return "Snapdragon 8 Gen 3 (" + s + ")";
-        if (m.contains("SM8750")) return "Snapdragon 8 Elite (" + s + ")";
-        if (m.contains("SM8550")) return "Snapdragon 8 Gen 2 (" + s + ")";
-        if (m.contains("SM8475")) return "Snapdragon 8+ Gen 1 (" + s + ")";
-        if (m.contains("SM8450")) return "Snapdragon 8 Gen 1 (" + s + ")";
-        if (m.contains("SM8635")) return "Snapdragon 8s Gen 3 (" + s + ")";
-        if (m.contains("SM7675")) return "Snapdragon 7+ Gen 3 (" + s + ")";
-        if (m.contains("SM7550")) return "Snapdragon 7 Gen 3 (" + s + ")";
-        if (m.contains("SM7475")) return "Snapdragon 7+ Gen 2 (" + s + ")";
-        if (m.contains("SM6450")) return "Snapdragon 6 Gen 1 (" + s + ")";
-        if (m.contains("SM4450")) return "Snapdragon 4 Gen 2 (" + s + ")";
+        for (String[] c : CHIPS) if (m.contains(c[0])) return c[1] + " (" + s + ")";
         return s;
     }
 

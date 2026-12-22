@@ -16,9 +16,8 @@
     <string name="set_bg_sub">Re-sends every 15 s while the screen is on</string>
     <string name="set_add_title">Auto-add games</string>
     <string name="set_add_sub">Newly installed games are added for you</string>
+    <string name="tool_tester">Check override</string>
     <string name="tool_log">Activity log</string>
-    <string name="log_title">PowerKeeper broadcasts</string>
-    <string name="apps_title">Apps</string>
     <string name="apps_selected">%d selected</string>
     <string name="search_hint">Search apps or package names</string>
     <string name="filter_all">All</string>
@@ -63,14 +62,6 @@
     <string name="about_version">Version %s</string>
     <string name="about_update">Check for updates</string>
     <string name="about_update_sub">You\'re on v%s</string>
-    <string name="about_source">Source code</string>
-    <string name="about_report">Report a bug or device result</string>
-    <string name="about_report_sub">Opens a GitHub issue form</string>
-    <string name="about_appinfo">Open App info</string>
-    <string name="about_appinfo_sub">Turn on Autostart and set Battery saver to No restrictions so HyperOS doesn\'t stop Hyper120.</string>
-    <string name="about_guide">Setup guide</string>
-    <string name="about_guide_sub">Show the first-launch guide again</string>
-    <string name="about_section_support">Support</string>
     <string name="about_coffee">Buy me a coffee</string>
     <string name="about_coffee_sub">Hyper120 is free. Tips keep updates coming.</string>
     <string name="about_footer">Made by Rohan Reyes · Open source</string>
@@ -122,8 +113,6 @@
     <string name="widget_status_off">Off</string>
     <string name="widget_turn_on">Turn on</string>
     <string name="widget_turn_off">Turn off</string>
-    <string name="about_widget">Add home-screen widget</string>
-    <string name="about_widget_sub">Or long-press your home screen, tap Widgets and find Hyper120. It shows a preview before you add it.</string>
     <string name="widget_pin_manual">Long-press your home screen, tap Widgets and find Hyper120.</string>
     <string name="widget_perm_title">Allow “Home screen shortcuts”</string>
     <string name="widget_perm_body">HyperOS blocks adding widgets until Hyper120 has this permission. Tap Open permissions, find Home screen shortcuts and set it to Allow, then come back and tap Add widget again.</string>
@@ -241,22 +230,17 @@
     <string name="coffee_cta_1usd">Buy me a coffee ($1+)</string>
     <string name="coffee_dont_ask">Don’t ask</string>
     <string name="set_smart_apps_title">Smart-add apps</string>
-    <string name="set_smart_apps_sub">Auto-enable general apps that benefit from 120Hz (browsers, social, video, music)</string>
+    <string name="set_smart_apps_sub">Also adds browsers, social, video and music apps</string>
     <string name="smart_apps_added">Added %d apps that support 120Hz</string>
     <string name="tag_smart_app">120HZ APP</string>
 
-    <!-- 4.7: supporter tiers (Google Play build) and Gold tools -->
+    <!-- 4.7: supporter tiers and overlay -->
     <string name="plus_title">Support Hyper120</string>
-    <string name="plus_banner_title">Support Hyper120</string>
-    <string name="plus_banner_sub">Record sessions, game profiles, themes</string>
 
     <string name="coffee_prompt_body_play">I built Hyper120 during my free time and I’m still in high school. It’s free with no ads. Even $1 a month as a Support Creator helps me keep fixing bugs and shipping updates.</string>
 
     <string name="about_section_plus">Your support</string>
-    <string name="backup_saved">Backup saved</string>
-    <string name="backup_failed">That file isn\'t a Hyper120 backup</string>
     <string name="about_privacy">Privacy policy</string>
-    <string name="about_privacy_sub">What the anonymous usage ping sends and why</string>
 
     <string name="overlay_title">Performance overlay</string>
     <string name="overlay_show">Show overlay</string>
@@ -274,9 +258,7 @@
 
     <!-- v5.0 -->
     <string name="tab_home">Home</string>
-    <string name="tab_apps">Apps</string>
     <string name="tab_device">Device</string>
-    <string name="tab_tools">Tools</string>
     <string name="tab_about">About</string>
     <string name="overlay_title_short">FPS overlay</string>
     <string name="quick_off">OFF</string>
@@ -300,33 +282,19 @@
     <string name="theme_light">Light theme</string>
     <string name="theme_light_sub">Free for everyone</string>
     <string name="about_appearance">Appearance</string>
-    <string name="about_features">Features</string>
     <string name="about_flavor_play">Google Play</string>
     <string name="about_flavor_github">GitHub · open source</string>
-    <string name="about_links">Links</string>
     <string name="about_website">Website</string>
-    <string name="about_xda_sub">Discussion and device results</string>
-    <string name="about_reddit_sub">Community subreddit</string>
     <string name="about_section_help">Help &amp; setup</string>
     <string name="about_whats_new">What\'s new</string>
     <string name="about_ping_body">At most every 12 h after setup, the app calls hyper120.aten-systems.site/api/ping with a random install ID and the app version. No name, account, location or app list. It only counts active users.</string>
     <string name="plus_honest">Core 120Hz override stays free forever. Hyper120 lifts HyperOS\'s 60Hz cap and cannot bypass a game\'s own internal FPS limit.</string>
     <string name="log_empty">Nothing yet. Actions like Apply and selections show up here.</string>
-    <string name="feat_override">90/120/144 Hz override</string>
-    <string name="feat_override_sub">Asks PowerKeeper for your rate in selected games, rootless, re-sent in the background</string>
-    <string name="feat_apps">Apps &amp; per-game rates</string>
-    <string name="feat_apps_sub">Auto-add games, Smart-add apps, UP TO 120 / 90 MAX / 60 MAX tags</string>
-    <string name="feat_overlay">Live FPS overlay</string>
-    <string name="feat_overlay_sub">Real game FPS with Shizuku, display Hz without it</string>
-    <string name="feat_device">Device inspector</string>
-    <string name="feat_device_sub">ROM and region, display modes, battery, thermal</string>
-    <string name="feat_tools">HyperOS tools</string>
-    <string name="feat_tools_sub">Hidden settings, safe debloater, ADB tweaks, feature flags, Device Check</string>
     <string name="cl_50_title">5.0 · All-round HyperOS toolkit</string>
-    <string name="cl_50_1">New five-tab layout with a floating Liquid Glass bar and 120 Hz spring animations</string>
+    <string name="cl_50_1">New four-tab layout with a floating Liquid Glass bar and 120 Hz spring animations</string>
     <string name="cl_50_2" formatted="false">Live game FPS overlay with Shizuku (FPS, frame time, 1% low); Standard mode without it</string>
     <string name="cl_50_3">Device tab: ROM region decoder, display modes, battery watts, CPU/GPU temperatures</string>
-    <string name="cl_50_4">Tools tab: 40+ hidden HyperOS settings, activity explorer, feature flags</string>
+    <string name="cl_50_4">Features tab: 40+ hidden HyperOS settings, activity explorer, feature flags</string>
     <string name="cl_50_5">Safe debloater with one-tap restore, ADB tweaks with Reset, full Device Check report</string>
     <string name="cl_50_6">Light theme for everyone; Game Turbo 90 FPS tip</string>
     <string name="health_turbo_title">Games stuck at 90?</string>
@@ -384,14 +352,9 @@
     <string name="adb_needs_permission">Needs permission</string>
     <string name="adb_not_running">Installed, not running</string>
     <string name="adb_not_installed">Not installed</string>
-    <string name="adb_sub_on">Live FPS, debloat and tweaks are ready</string>
-    <string name="adb_sub_perm">Allow Hyper120 in Shizuku</string>
-    <string name="adb_sub_start">Start Shizuku, then come back</string>
-    <string name="adb_sub_install">Optional · unlocks Live FPS, debloat and tweaks</string>
     <string name="adb_grant">Allow</string>
     <string name="adb_open_shizuku">Open Shizuku</string>
     <string name="adb_get_shizuku">Get Shizuku</string>
-    <string name="adb_how">Setup guide</string>
     <string name="adb_setup_title">Connect Shizuku</string>
     <string name="adb_setup_body">Shizuku gives Hyper120 the same access as \"adb shell\" without root. It has to be started again after each reboot.</string>
     <string name="adb_step1">Install Shizuku (Google Play or GitHub).</string>
@@ -408,10 +371,6 @@
     <string name="adb_done">Done: %s</string>
     <string name="adb_done_empty">Done (no output).</string>
     <string name="adb_failed">Failed: %s</string>
-    <string name="hidden_gaming">Gaming, display &amp; performance</string>
-    <string name="hidden_radio">Connectivity &amp; radio</string>
-    <string name="hidden_system">System, privacy &amp; apps</string>
-    <string name="hidden_hardware">Hardware diagnostics</string>
     <string name="hidden_unsupported">%d more aren\'t available on this ROM and are hidden.</string>
     <string name="hidden_blocked">This ROM doesn\'t allow opening that screen.</string>
     <string name="hidden_dialer">Dialer</string>
@@ -440,8 +399,6 @@
     <string name="debloat_danger_ack">I understand what breaks</string>
     <string name="debloat_disable_anyway">Disable anyway</string>
     <string name="debloat_keep">Keep it</string>
-    <string name="debloat_export">Export list</string>
-    <string name="debloat_import">Import list</string>
     <string name="tweak_anim">Animation speed</string>
     <string name="tweak_anim_sub">1.0x is the default</string>
     <string name="tweak_apply">Apply</string>
@@ -449,7 +406,7 @@
     <string name="tweak_reset">Reset to default</string>
     <string name="tweak_status">Status</string>
     <string name="tweak_pick_game">Pick a game</string>
-    <string name="tweak_no_games">Select a game in the Apps tab first.</string>
+    <string name="tweak_no_games">Select a game in Games &amp; apps on Home first.</string>
     <string name="flags_title">Feature flags</string>
     <string name="flags_sub">The empty Developer options page, as switches</string>
     <string name="flags_body">AOSP flags via settings put global. Some do nothing on HyperOS.</string>
@@ -486,21 +443,24 @@
     <string name="dev_health">Health</string>
     <string name="dev_status">Status</string>
     <string name="tools_hidden_short">Hidden settings</string>
-    <string name="tools_n_shortcuts">%d shortcuts</string>
-    <string name="tools_debloat_value">Safe · restorable</string>
     <string name="tools_adb_short">ADB tweaks</string>
-    <string name="tools_tweaks_value">One tap · reset</string>
-    <string name="tools_flags_value">Developer flags</string>
     <string name="explorer_title_short">Explorer</string>
-    <string name="tools_explorer_value">System screens</string>
-    <string name="tools_check_value">Run full audit</string>
+    <string name="about_guide_short">Setup guide</string>
+    <string name="about_guide_value">Show again</string>
+    <string name="about_faq_value">%d answers</string>
+    <string name="about_log_value">Recent actions</string>
     <string name="about_privacy_short">Privacy</string>
+    <string name="about_privacy_value">Ping &amp; policy</string>
     <string name="about_backup_short">Backup</string>
+    <string name="about_backup_value">Export · import</string>
+    <string name="about_more">More</string>
+    <string name="about_faq_short">Questions</string>
+    <string name="about_appinfo_short">App info · Autostart</string>
+    <string name="about_widget_short">Add widget</string>
+    <string name="about_report_short">Report a bug</string>
     <string name="mini_check">Check</string>
-    <string name="mini_log">Log</string>
     <string name="back">Back</string>
     <string name="hidden_favs">Favourites</string>
-    <string name="hidden_display">Display</string>
     <string name="chk_days_old">%d days old</string>
     <string name="chk_root">Root</string>
     <string name="chk_root_yes">Root found</string>
@@ -523,8 +483,7 @@
     <string name="chk_ok">Healthy</string>
     <string name="chk_attention">Check</string>
     <string name="check_run_again">Run again</string>
-    <string name="mini_audit">Audit</string>
-    <string name="mini_hidden">Hidden</string>
+    <string name="mini_auto">Game profiles</string>
     <string name="community_title">What players report</string>
     <string name="community_works">%d above 60</string>
     <string name="community_stuck">%d stuck at 60</string>
@@ -534,5 +493,51 @@
     <string name="automation_title">Automation</string>
     <string name="automation_switch">Tasker / MacroDroid control</string>
     <string name="automation_sub">Lets other apps set the rate, background override and overlay</string>
+    <string name="auto_title">Game profiles</string>
+    <string name="auto_sub">When a game opens, Hyper120 re-sends its rate and switches the overlay. It all goes back when you leave.</string>
+    <string name="auto_switch">Automatic game profiles</string>
+    <string name="auto_switch_sub">Games with their own settings: %d</string>
+    <string name="auto_access">Game detection</string>
+    <string name="auto_access_on">Usage access allowed</string>
+    <string name="auto_access_shizuku">Through Shizuku</string>
+    <string name="auto_access_off">Allow usage access or connect Shizuku</string>
+    <string name="auto_disclosure">Hyper120 needs Usage access to see which app is open, so it can tell when a game starts and ends.\n\nIt only looks at the name of the app in front. Nothing is sent anywhere. Anything saved stays on this phone.</string>
+    <string name="auto_disclosure_ok">Open settings</string>
+    <string name="auto_needs_bg">Turn on Background override on Home; this runs with it.</string>
+    <string name="auto_how">Set up each game on its own page: Games &amp; apps → the sliders icon next to a game.</string>
+    <string name="auto_pick">Choose a game</string>
+    <string name="auto_when_opens">When this game opens</string>
+    <string name="auto_overlay">Overlay</string>
+    <string name="auto_overlay_keep">Leave as it is</string>
+    <string name="auto_overlay_hide">Hide</string>
+    <string name="auto_turn_on">Saved. Turn on Automatic game profiles to use it (Features → Game profiles)</string>
     <string name="cl_50_7">Tasker control and community results per game</string>
+    <string name="cl_50_8">Game profiles that switch when a game opens</string>
+    <string name="tab_features">Features</string>
+    <string name="games_apps">Games &amp; apps</string>
+    <string name="features_play">Play</string>
+    <string name="features_hyperos">HyperOS</string>
+    <string name="features_personalise">Personalise</string>
+    <string name="adb_how">Setup guide</string>
+    <string name="goal_all">All</string>
+    <string name="goal_smooth">Smoother games</string>
+    <string name="goal_screen">Screen</string>
+    <string name="goal_battery">Battery</string>
+    <string name="goal_network">Network</string>
+    <string name="goal_privacy">Privacy</string>
+    <string name="goal_hardware">Hardware tests</string>
+    <string name="goal_system">System</string>
+    <string name="hidden_top_title">Get the most from 120 Hz</string>
+    <string name="hidden_top_refresh">Refresh rate</string>
+    <string name="hidden_top_saver">Battery saver</string>
+    <string name="hidden_top_autostart">Autostart</string>
+    <string name="hidden_search">Search settings</string>
+    <string name="hidden_empty">No settings match</string>
+    <string name="hidden_fav_cd">Favourite: %s</string>
+
+    <!-- phone catalog -->
+    <string name="phones_title">Phone catalog</string>
+    <string name="phones_tile">Player reports</string>
+    <string name="phones_tile_value">%1$d of %2$d people\ngot above 60 FPS</string>
+    <string name="phones_first">Be the first\nto report</string>
 </resources>

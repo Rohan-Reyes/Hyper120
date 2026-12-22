@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.RadialGradient;
 import android.graphics.Rect;
@@ -33,56 +34,128 @@ import java.util.List;
 final class Glass {
     private Glass() {}
 
-    /** Shared AGSL lens used by the nav bar and every glass tile (API 33+). */
-    static final String LENS_AGSL =
-        "uniform shader content;\n"
+    private static final String SHAPE =
+        "float sdRound(float2 p, float2 b, float r) {\n"
+      + "  float2 q = abs(p) - b + r;\n"
+      + "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n"
+      + "}\n"
+      + "float2 normal(float2 p, float2 b, float r) {\n"
+      + "  float2 q = max(abs(p) - b + r, float2(0.0));\n"
+      + "  return (step(0.0, p) * 2.0 - 1.0) * q / max(length(q), 0.001);\n"
+      + "}\n";
+
+    /** AGSL lens of the glass tiles (API 33+), in content pixels. Every uniform must be set before use. */
+    static final String LENS_AGSL = SHAPE
+      + "uniform shader content;\n"
       + "uniform float2 size;\n"
       + "uniform float radius;\n"
-      + "uniform float4 pill;\n"
-      + "uniform float hasPill;\n"
       + "uniform float2 light;\n"
       + "uniform float px;\n"
       + "uniform float bright;\n"
       + "uniform float strength;\n"
-      + "float sdRound(float2 p, float2 b, float r) {\n"
-      + "  float2 q = abs(p) - b + r;\n"
-      + "  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;\n"
+      + "half4 main(float2 xy) {\n"
+      + "  float2 ext = max(size * 0.5, float2(1.0, 1.0));\n"
+      + "  float d = sdRound(xy - ext, ext, radius);\n"
+      + "  float cover = clamp(0.5 - d, 0.0, 1.0);\n"
+      + "  if (cover <= 0.0) return half4(0.0);\n"
+      + "  float edge = clamp(1.0 + min(d, 0.0) / (radius * 0.85 + px), 0.0, 1.0);\n"
+      + "  float2 dir = xy - ext;\n"
+      + "  dir.x *= ext.y / ext.x;\n"
+      + "  float2 n = normalize(dir + float2(0.0001, 0.0001));\n"
+      + "  float2 s = xy - n * pow(edge, 2.4) * radius * 0.72 * strength;\n"
+      + "  float2 ca = n * pow(edge, 3.5) * 3.0 * px * strength;\n"
+      + "  float3 rgb = float3(content.eval(s - ca).r, content.eval(s).g, content.eval(s + ca).b);\n"
+      + "  float facing = clamp(dot(n, light) * 0.5 + 0.5, 0.0, 1.0);\n"
+      + "  float spec = pow(facing, 4.0);\n"
+      + "  float rim = smoothstep(-2.0 * px, -0.2 * px, d);\n"
+      + "  rgb += float3(rim * (0.16 + 0.78 * spec) * bright);\n"
+      + "  rgb += float3(smoothstep(-9.0 * px, 0.0, d) * 0.21 * spec * bright);\n"
+      + "  rgb += float3(pow(facing, 2.0) * pow(1.0 - edge, 0.5) * 0.035 * bright);\n"
+      + "  return half4(half3(clamp(rgb, 0.0, 1.0) * cover), half(cover));\n"
+      + "}\n";
+
+    /**
+     * AGSL lens of the nav bar (API 33+): two pieces of clear glass, the bar and the droplet on it.
+     * Each is flat in the middle with a rounded bezel, which bends what is behind it inward so far
+     * that it mirrors at the rim, and splits its colours. Only the flat part is softened and pulled
+     * toward {@code veilColor} (by {@code veil}: min, max; the more a pixel stands out, the harder),
+     * so labels stay readable without reading pixels back.
+     */
+    static final String BAR_AGSL = SHAPE
+      + "uniform shader content;\n"
+      + "uniform float4 bar;\n"
+      + "uniform float4 pill;\n"
+      + "uniform float lift;\n"
+      + "uniform float2 light;\n"
+      + "uniform float px;\n"
+      + "uniform float bright;\n"
+      + "uniform float3 veilColor;\n"
+      + "uniform float2 veil;\n"
+      + "float bezel(float d, float width) { return clamp(1.0 + min(d, 0.0) / width, 0.0, 1.0); }\n"
+      + "float bulge(float x) { return 1.0 - sqrt(max(1.0 - x * x, 0.0)); }\n"
+      + "float glint(float2 n) {\n"
+      + "  float f = dot(n, light);\n"
+      + "  return pow(clamp(f, 0.0, 1.0), 3.0) + 0.45 * pow(clamp(-f, 0.0, 1.0), 3.0);\n"
       + "}\n"
       + "half4 main(float2 xy) {\n"
-      + "  float2 c = size * 0.5;\n"
-      + "  float d = sdRound(xy - c, c, radius);\n"
-      + "  float edge = clamp(1.0 + d / (radius * 0.85 + px), 0.0, 1.0);\n"
-      + "  float2 dir = xy - c; dir.x *= size.y / size.x;\n"
-      + "  float2 n = normalize(dir + float2(0.0001, 0.0001));\n"
-      + "  float bend = pow(edge, 2.6) * radius * 0.55 * strength;\n"
-      + "  float2 s = xy - n * bend;\n"
-      + "  float pd = 1.0;\n"
-      + "  if (hasPill > 0.5) {\n"
-      + "    float2 pc = (pill.xy + pill.zw) * 0.5; float2 ph = (pill.zw - pill.xy) * 0.5;\n"
-      + "    pd = sdRound(xy - pc, ph, ph.y);\n"
-      + "    if (pd < 0.0) {\n"
-      + "      float t = clamp(1.0 + pd / ph.y, 0.0, 1.0);\n"
-      + "      s = pc + (s - pc) * (0.80 + 0.12 * (1.0 - t * t));\n"
-      + "    }\n"
+      + "  float2 c = (bar.xy + bar.zw) * 0.5;\n"
+      + "  float2 ext = max((bar.zw - bar.xy) * 0.5, float2(1.0, 1.0));\n"
+      + "  float2 pc = (pill.xy + pill.zw) * 0.5;\n"
+      + "  float2 ph = max((pill.zw - pill.xy) * 0.5, float2(1.0, 1.0));\n"
+      + "  float r = min(ext.x, ext.y);\n"
+      + "  float pr = min(ph.x, ph.y);\n"
+      + "  float d = sdRound(xy - c, ext, r);\n"
+      + "  float pd = sdRound(xy - pc, ph, pr);\n"
+      + "  float shade = lift * 0.30 * (1.0 - smoothstep(-2.0 * px, 10.0 * px, sdRound(xy - pc - float2(0.0, 3.0 * px), ph, pr)));\n"
+      + "  float cover = clamp(0.5 - min(d, pd), 0.0, 1.0);\n"
+      + "  if (cover <= 0.0) return half4(0.0, 0.0, 0.0, half(shade));\n"
+      + "  float drop = clamp(0.5 - pd, 0.0, 1.0);\n"
+      + "  float held = lift * drop;\n"
+      + "  float2 s = xy;\n"
+      + "  float2 ca = float2(0.0);\n"
+      + "  float px1 = 0.0;\n"
+      + "  float2 pn = float2(0.0);\n"
+      + "  if (drop > 0.0) {\n"
+      + "    px1 = bezel(pd, mix(11.0, 16.0, lift) * px);\n"
+      + "    pn = normal(xy - pc, ph, pr);\n"
+      + "    s = pc + (xy - pc) * mix(0.92, 0.80, lift) - pn * bulge(px1) * mix(17.0, 28.0, lift) * px;\n"
+      + "    ca = pn * px1 * px1 * px1 * mix(2.2, 3.6, lift) * px;\n"
       + "  }\n"
-      + "  float ca = pow(edge, 3.5) * 3.0 * px * strength;\n"
-      + "  half4 col;\n"
-      + "  col.r = content.eval(s - n * ca).r;\n"
-      + "  col.g = content.eval(s).g;\n"
-      + "  col.b = content.eval(s + n * ca).b;\n"
-      + "  col.a = 1.0;\n"
-      + "  float facing = clamp(dot(n, light) * 0.5 + 0.5, 0.0, 1.0);\n"
-      + "  float rim = smoothstep(-2.2 * px, -0.2 * px, d);\n"
-      + "  float rimGlow = smoothstep(-9.0 * px, 0.0, d) * 0.35;\n"
-      + "  float spec = pow(facing, 4.0);\n"
-      + "  col.rgb += half3(rim * (0.10 + 0.75 * spec) * bright);\n"
-      + "  col.rgb += half3(rimGlow * spec * 0.6 * bright);\n"
-      + "  col.rgb += half3(pow(facing, 2.0) * pow(1.0 - edge, 0.5) * 0.035 * bright);\n"
-      + "  if (hasPill > 0.5) {\n"
-      + "    float pr = smoothstep(-1.8 * px, -0.2 * px, pd) * step(pd, 0.5 * px);\n"
-      + "    col.rgb += half3(pr * (0.08 + 0.45 * spec) * bright);\n"
+      + "  float2 bn = normal(s - c, ext, r);\n"
+      + "  float bx = bezel(sdRound(s - c, ext, r), 15.0 * px) * (1.0 - held);\n"
+      + "  s -= bn * bulge(bx) * 24.0 * px;\n"
+      + "  ca += bn * bx * bx * bx * 3.0 * px;\n"
+      + "  float3 rgb = float3(content.eval(s - ca).r, content.eval(s).g, content.eval(s + ca).b);\n"
+      + "  float clear = max(bx, px1);\n"
+      + "  float soft = (1.0 - smoothstep(0.0, 0.55, clear)) * (1.0 - 0.6 * held);\n"
+      + "  if (soft > 0.01) {\n"
+      + "    float a = 2.2 * px;\n"
+      + "    float b = 4.6 * px;\n"
+      + "    float3 sum = content.eval(s + float2(0.92, 0.38) * a).rgb + content.eval(s - float2(0.92, 0.38) * a).rgb\n"
+      + "      + content.eval(s + float2(-0.38, 0.92) * a).rgb + content.eval(s - float2(-0.38, 0.92) * a).rgb\n"
+      + "      + content.eval(s + float2(0.38, 0.92) * b).rgb + content.eval(s - float2(0.38, 0.92) * b).rgb\n"
+      + "      + content.eval(s + float2(0.92, -0.38) * b).rgb + content.eval(s - float2(0.92, -0.38) * b).rgb;\n"
+      + "    rgb = mix(rgb, (rgb + sum) / 9.0, soft);\n"
       + "  }\n"
-      + "  return col;\n"
+      + "  float3 weights = float3(0.299, 0.587, 0.114);\n"
+      + "  float busy = abs(dot(rgb, weights) - dot(veilColor, weights));\n"
+      + "  float k = mix(veil.x, veil.y, smoothstep(0.03, 0.45, busy));\n"
+      + "  k *= (1.0 - 0.72 * smoothstep(0.15, 0.85, clear)) * (1.0 - 0.25 * drop);\n"
+      + "  rgb = mix(rgb, veilColor, k);\n"
+      + "  float inBar = clamp(0.5 - d, 0.0, 1.0) * (1.0 - held);\n"
+      + "  float2 on = normal(xy - c, ext, r);\n"
+      + "  float ox = bezel(d, 15.0 * px);\n"
+      + "  float g = glint(on);\n"
+      + "  float depth = mix(0.025, 0.10, step(0.9, bright));\n"
+      + "  rgb *= 1.0 - depth * ox * (1.0 - ox) * 4.0 * inBar;\n"
+      + "  rgb += float3((smoothstep(-1.7 * px, -0.3 * px, d) * (0.16 + 0.80 * g) + ox * ox * ox * 0.16 * g) * inBar * bright);\n"
+      + "  if (drop > 0.0) {\n"
+      + "    float pg = glint(pn);\n"
+      + "    float lineIn = smoothstep(-1.7 * px, -0.3 * px, pd);\n"
+      + "    rgb *= 1.0 - 1.4 * depth * px1 * (1.0 - px1) * 4.0 * drop;\n"
+      + "    rgb += float3((lineIn * (0.20 + 0.62 * pg + 0.12 * lift) + px1 * px1 * px1 * 0.20 * (0.3 + pg) + 0.035) * drop * bright);\n"
+      + "  }\n"
+      + "  return half4(half3(clamp(rgb, 0.0, 1.0) * cover), half(cover + shade * (1.0 - cover)));\n"
       + "}\n";
 
     private static final List<WeakReference<Runnable>> BACKDROPS = new ArrayList<>();
@@ -133,6 +206,13 @@ final class Glass {
         }
 
         void addListener(Runnable r) { listeners.add(new WeakReference<>(r)); }
+
+        void removeListener(Runnable r) {
+            for (Iterator<WeakReference<Runnable>> it = listeners.iterator(); it.hasNext(); ) {
+                Runnable x = it.next().get();
+                if (x == null || x == r) it.remove();
+            }
+        }
 
         /** Something moved under the glass (scroll, page change): redraw every lens. */
         void poke() {
@@ -190,6 +270,9 @@ final class Glass {
         private final Paint rimBase = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Paint touch = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF r = new RectF();
+        private final Path clip = new Path();
+        private final RectF clipFor = new RectF();
+        private float clipRadius = -1;
         private final float radius, stroke, density;
         private final int tint;
         private final boolean dense;
@@ -257,6 +340,7 @@ final class Glass {
             android.view.View v = (android.view.View) getCallback();
             android.view.View root = v.getRootView();
             if (root == null || root.getWidth() == 0) return false;
+            if (b.height() > root.getHeight()) return false;   // long lists: a layer that tall costs too much, or won't draw
             drawLensApi33(c, b, rr, v, root);
             return true;
         }
@@ -278,8 +362,6 @@ final class Glass {
             n.endRecording();
             sh.setFloatUniform("size", b.width(), b.height());
             sh.setFloatUniform("radius", rr);
-            sh.setFloatUniform("pill", 0f, 0f, 0f, 0f);
-            sh.setFloatUniform("hasPill", 0f);
             sh.setFloatUniform("light", Light.I.x, Light.I.y);
             sh.setFloatUniform("px", density);
             sh.setFloatUniform("bright", UiHelper.LIGHT ? 0.55f : 0.8f);
@@ -299,9 +381,13 @@ final class Glass {
             r.set(b);
             boolean lens = false;
             if (!dense) {
+                if (rr != clipRadius || !clipFor.equals(r)) {
+                    clipRadius = rr;
+                    clipFor.set(r);
+                    clip.reset();
+                    clip.addRoundRect(r, rr, rr, Path.Direction.CW);
+                }
                 c.save();
-                android.graphics.Path clip = new android.graphics.Path();
-                clip.addRoundRect(r, rr, rr, android.graphics.Path.Direction.CW);
                 c.clipPath(clip);
                 lens = drawLens(c, b, rr);
                 c.restore();
@@ -312,8 +398,12 @@ final class Glass {
                 c.drawRoundRect(r, rr, rr, fill);
                 fill.setAlpha(255);
             } else {
+                boolean list = !dense && lensSupported() && b.height() > 2 * b.width();
+                // a long list: the sheen would wash over all of it, so match the lens cards' thin tint
+                if (list) fill.setAlpha(UiHelper.LIGHT ? 150 : 120);
                 c.drawRoundRect(r, rr, rr, fill);
-                c.drawRoundRect(r, rr, rr, sheen);
+                if (list) fill.setAlpha(255);
+                else c.drawRoundRect(r, rr, rr, sheen);
             }
             if (pressAmt > 0.01f && hx >= 0) {   // light follows the finger while pressed
                 touch.setShader(new RadialGradient(hx, hy, Math.max(b.width(), b.height()) * 0.6f,

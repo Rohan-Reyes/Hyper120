@@ -37,7 +37,6 @@ import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.Deque;
 import java.util.HashSet;
@@ -48,7 +47,7 @@ import java.util.Set;
 /** Hyper120 home: target refresh rate, background settings and the app picker. */
 public class HomeActivity extends Activity implements Subpages.Owner {
     static final String EXTRA_TAB = "tab";
-    static final int TAB_HOME = 0, TAB_APPS = 1, TAB_DEVICE = 2, TAB_TOOLS = 3, TAB_ABOUT = 4;
+    static final int TAB_HOME = 0, TAB_FEATURES = 1, TAB_DEVICE = 2, TAB_ABOUT = 3;
     private static final String K_TIP_TURBO = "tip_turbo_dismissed";
     private static final int FILTER_ALL = 0;
     private static final int FILTER_SELECTED = 1;
@@ -89,9 +88,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private TextView hzNumber;
     private TextView applyBtn;
     private TextView lastApplied;
-    private LinearLayout logCard;
-    private TextView logText;
-    private TextView logTileSub;
+    private View appsSection;
+    private EditText appSearch;
+    private int listPass;   // the running refreshList; older batches stop
     private TextView selectedCountText;
     private LinearLayout listCard;
     private TextView emptyText;
@@ -101,7 +100,6 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private int checkResultTarget;
     private int checkDisplayHz;
     private float checkMeasuredFps;
-    private View appsSection;
     private LinearLayout faqSlot;
     private ScrollView mainScroll;
     private LinearLayout checkBox;
@@ -114,16 +112,15 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private TextView tierBadge;
     private final Runnable onPerks = () -> runOnUiThread(this::onPerksChanged);
 
-    // v5 shell: five pages under a floating glass bar
+    // v5 shell: four pages under a floating glass bar
     private FrameLayout pages;
-    private final ScrollView[] pageViews = new ScrollView[5];
+    private final ScrollView[] pageViews = new ScrollView[4];
     private GlassNavBar nav;
     private int currentTab = TAB_HOME;
     private DeviceTab deviceTab;
     private ToolsTab toolsTab;
+    ToolsTab tools() { return toolsTab; }
     private AboutPage aboutPage;
-    private LinearLayout quickSlot;
-    private final Runnable onShell = this::bindQuickCards;
     private Subpages.Host subpages;
 
     @Override public Subpages.Host subpageHost() { return subpages; }
@@ -137,6 +134,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         selectedPackages = FpsApplier.syncInstalledGames(this);
         GameCaps.init(this);
         Community.init(this);
+        Phones.init(this);
         FaqData.init(this);
         // A stale heartbeat means HyperOS killed the background service while we were away.
         long beat = FpsApplier.lastServiceBeat(this);
@@ -156,9 +154,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         loadInstalledAppsAsync();
         GameCaps.refreshAsync(this, this::rebindTags);
         Community.refreshAsync(this);
+        Phones.refreshAsync(this);
         FaqData.refreshAsync(this, () -> fillFaq(false));
         Perks.addListener(onPerks);
-        Shell.addListener(onShell);
     }
 
     // ---------------------------------------------------------------- v5 shell
@@ -179,13 +177,18 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         root.setBackground(Glass.BACKDROP);
         pages = new FrameLayout(this);
         root.addView(pages, new FrameLayout.LayoutParams(-1, -1));
-        subpages = new Subpages.Host(this, pages, this::syncBackCallback);
+        subpages = new Subpages.Host(this, pages, () -> {
+            syncBackCallback();
+            closeKeyboard();
+            if (nav != null) nav.expand();
+        });
 
         nav = new GlassNavBar(this,
-            new int[]{R.drawable.ui_home, R.drawable.ui_grid, R.drawable.ui_phone, R.drawable.ui_wrench, R.drawable.ui_info},
-            new String[]{getString(R.string.tab_home), getString(R.string.tab_apps), getString(R.string.tab_device),
-                getString(R.string.tab_tools), getString(R.string.tab_about)});
+            new int[]{R.drawable.ui_home, R.drawable.ui_grid, R.drawable.ui_phone, R.drawable.ui_info},
+            new String[]{getString(R.string.tab_home), getString(R.string.tab_features), getString(R.string.tab_device),
+                getString(R.string.tab_about)});
         nav.setBackdrop(pages);
+        subpages.onScroll = nav::onScroll;
         nav.setOnSelect(this::showTab);
         FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM);
         np.leftMargin = dp(14);
@@ -221,7 +224,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         });
         setContentView(root);
 
-        // Home is always built first: it owns the apply flow, log and health checks.
+        // Home is always built first: it owns the apply flow and health checks.
         ensurePage(TAB_HOME);
         currentTab = -1;
         showTab(startTab);
@@ -233,13 +236,14 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         View content;
         switch (tab) {
             case TAB_HOME: content = buildHomePage(); break;
-            case TAB_APPS: content = buildAppsPage(); break;
             case TAB_DEVICE: deviceTab = new DeviceTab(this); content = deviceTab.build(); break;
-            case TAB_TOOLS: toolsTab = new ToolsTab(this); content = toolsTab.build(); break;
+            case TAB_FEATURES: toolsTab = new ToolsTab(this); content = toolsTab.build(); break;
             default:
                 aboutPage = new AboutPage(this, () -> TextUtils.join("\n", logLines));
                 content = aboutPage.build();
         }
+        // the free build lives on tips, so its coffee pill is on Features and Device too (About has its own row)
+        if (!Plus.STORE && (tab == TAB_FEATURES || tab == TAB_DEVICE)) ((LinearLayout) content).addView(buildCoffeeBanner());
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
@@ -248,7 +252,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         scroll.addView(content);
         // bottom padding clears the floating bar (66 dp + margins) plus the system nav inset
         UiHelper.applyNotchSafePadding(this, scroll, 16, 12, 66 + 12 + 28);
-        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { nav.backdropChanged(); Glass.Light.I.poke(); });
+        scroll.setOnScrollChangeListener((v, x, y, ox, oy) -> { nav.backdropChanged(); nav.onScroll(y - oy); Glass.Light.I.poke(); });
         scroll.setVisibility(View.GONE);
         pages.addView(scroll, new FrameLayout.LayoutParams(-1, -1));
         pageViews[tab] = scroll;
@@ -258,12 +262,14 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     /** Cross-fade with a short horizontal glide in the direction of travel. */
     void showTab(int tab) {
         if (tab < 0 || tab > TAB_ABOUT) tab = TAB_HOME;
+        nav.expand();
         if (tab == currentTab) {   // re-tap: close subpages, else scroll to top
             if (!subpages.isEmpty()) { subpages.clear(); syncBackCallback(); return; }
             ScrollView sv = pageViews[tab];
             if (sv != null) sv.smoothScrollTo(0, 0);
             return;
         }
+        closeKeyboard();
         int prev = currentTab;
         if (subpages != null) subpages.clear();
         ScrollView in = ensurePage(tab);
@@ -287,7 +293,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         in.bringToFront();
         if (nav != null && nav.selectedIndex() != tab) nav.setSelected(tab, true);
         if (deviceTab != null) deviceTab.setLive(tab == TAB_DEVICE);
-        if (tab == TAB_HOME) bindQuickCards();
+        if (tab == TAB_FEATURES) toolsTab.bindOverlayCard();
+        if (tab == TAB_ABOUT) aboutPage.refreshLog();
         syncBackCallback();
     }
 
@@ -332,11 +339,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
-        if (requestCode == ToolsTab.REQ_DEBLOAT_EXPORT || requestCode == ToolsTab.REQ_DEBLOAT_IMPORT) {
-            if (toolsTab != null) toolsTab.onActivityResult(requestCode, data.getData());
-        } else {
-            Plus.onActivityResult(this, requestCode, data.getData());
-        }
+        Plus.onActivityResult(this, requestCode, data.getData());
     }
 
     private View buildHomePage() {
@@ -347,84 +350,35 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         healthSlot.setOrientation(LinearLayout.VERTICAL);
         content.addView(healthSlot);
         content.addView(buildHero());
-        quickSlot = new LinearLayout(this);
-        quickSlot.setOrientation(LinearLayout.VERTICAL);
-        content.addView(quickSlot);
-        bindQuickCards();
+        content.addView(buildSettings());
         if (Perks.tier(this) == Perks.TIER_FREE) content.addView(buildCoffeeBanner());   // supporters already helped
-        content.addView(buildTools());
-        content.addView(buildLog());
+        appsSection = buildAppsSection();
+        content.addView(appsSection);
         Motion.stagger(content, 6);
         return content;
     }
 
-    private View buildAppsPage() {
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.addView(Tabs.pageTitle(this, getString(R.string.tab_apps), null));
-        content.addView(buildSettings());
-        appsSection = buildAppsSection();
-        content.addView(appsSection);
-        if (logText != null) refreshList();
-        return content;
+    /** Leaving a page with a search field: its keyboard must not stay over the next one. */
+    private void closeKeyboard() {
+        View f = getCurrentFocus();
+        if (!(f instanceof EditText)) return;
+        ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+            .hideSoftInputFromWindow(f.getWindowToken(), 0);
+        f.clearFocus();
     }
 
-    /** Overlay + ADB status cards on Home. */
-    void bindQuickCards() {
-        if (quickSlot == null) return;
-        quickSlot.removeAllViews();
-        LinearLayout row = new LinearLayout(this);
-        row.setLayoutParams(UiHelper.matchWrap(this, 12));
-
-        boolean ovOn = OverlayService.isOn(this) && OverlayService.canDraw(this);
-        LinearLayout ov = quickCard(R.drawable.ui_gauge, ovOn ? UiHelper.COL_TEAL : UiHelper.COL_MUTED,
-            getString(R.string.overlay_title_short),
-            getString(!ovOn ? R.string.quick_off : OverlayService.liveAvailable(this) ? R.string.ov_badge_live : R.string.ov_badge_std),
-            v -> showOverlaySheet());
-        Switch sw = UiHelper.styledSwitch(this);
-        sw.setChecked(ovOn);
-        sw.setPadding(0, 0, 0, 0);
-        sw.setOnCheckedChangeListener((b, on) -> toggleOverlay(b, on));
-        ((LinearLayout) ov.getChildAt(0)).addView(sw);
-        LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        a.rightMargin = dp(6);
-        row.addView(ov, a);
-
-        int st = Shell.state(this);
-        boolean ok = st == Shell.READY;
-        LinearLayout adb = quickCard(R.drawable.ui_plug, ok ? UiHelper.COL_TEAL : UiHelper.COL_WARN, "Shizuku / ADB",
-            ok ? Shell.mode() : getString(R.string.adb_title_off_short), v -> {
-                if (st == Shell.NO_PERMISSION) Shell.requestPermission();
-                else if (ok) showTab(TAB_TOOLS);
-                else ToolsTab.showShizukuSetup(this);
-            });
-        LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        b.leftMargin = dp(6);
-        row.addView(adb, b);
-        quickSlot.addView(row);
+    /** Shows the app list, which sits under the switches on Home. */
+    void openApps() {
+        if (currentTab != TAB_HOME || !subpages.isEmpty()) showTab(TAB_HOME);
+        scrollTo(appsSection);
     }
 
-    private LinearLayout quickCard(int icon, int color, String title, String sub, View.OnClickListener l) {
-        LinearLayout t = new LinearLayout(this);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dp(16), dp(14), dp(14), dp(14));
-        t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 22), 22));
-        LinearLayout top = new LinearLayout(this);
-        top.setGravity(Gravity.CENTER_VERTICAL);
-        FrameLayout badge = UiHelper.iconBadge(this, icon, color);
-        top.addView(badge);
-        top.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        t.addView(top);
-        TextView tt = UiHelper.text(this, title, 14.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
-        tt.setPadding(0, dp(12), 0, 0);
-        t.addView(tt);
-        TextView s = UiHelper.text(this, sub, 11.5f, color, UiHelper.TF_BOLD);
-        s.setLetterSpacing(0.03f);
-        s.setPadding(0, dp(4), 0, 0);
-        t.addView(s);
-        t.setOnClickListener(l);
-        Motion.pressable(t, 0.97f);
-        return t;
+    /** While searching, the section stays a screen tall so a short result list can't pull the page away. */
+    private void holdAppsAtTop() {
+        if (appsSection == null || mainScroll == null || appSearch == null) return;
+        boolean searching = appSearch.hasFocus() || appSearch.length() > 0;
+        appsSection.setMinimumHeight(searching
+            ? mainScroll.getHeight() - mainScroll.getPaddingTop() - mainScroll.getPaddingBottom() : 0);
     }
 
     private void toggleOverlay(android.widget.CompoundButton b, boolean checked) {
@@ -442,7 +396,19 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         }
         OverlayService.setOn(this, checked);
         appendLog("Overlay " + (checked ? "on" : "off"));
-        b.postDelayed(this::bindQuickCards, 250);
+        b.postDelayed(this::refreshOverlayCard, 250);
+    }
+
+    private void refreshOverlayCard() {
+        if (toolsTab != null) toolsTab.bindOverlayCard();
+    }
+
+    /** The overlay switch used on the Features tab. */
+    Switch overlaySwitch() {
+        Switch sw = UiHelper.styledSwitch(this);
+        sw.setChecked(OverlayService.isOn(this) && OverlayService.canDraw(this));
+        sw.setOnCheckedChangeListener((b, on) -> toggleOverlay(b, on));
+        return sw;
     }
 
     private String themeKey() {
@@ -493,7 +459,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         OverlayService.sync(this);   // starts it once "Display over other apps" was granted
         updateHealth();
         if (hzNumber != null) updateSegments();
-        bindQuickCards();
+        refreshOverlayCard();
         if (deviceTab != null) deviceTab.setLive(currentTab == TAB_DEVICE);
         ensureOnboarded();
         checkForUpdate();
@@ -774,7 +740,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private View buildHero() {
         LinearLayout hero = UiHelper.card(this);
         hero.setBackground(UiHelper.glassTint(this, 30, UiHelper.COL_PRIMARY));
-        hero.setPadding(dp(18), dp(16), dp(18), dp(14));
+        hero.setPadding(dp(16), dp(14), dp(16), dp(12));
 
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.CENTER_VERTICAL);
@@ -789,8 +755,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         LinearLayout numRow = new LinearLayout(this);
         numRow.setOrientation(LinearLayout.HORIZONTAL);
         numRow.setGravity(Gravity.BOTTOM);
-        numRow.setPadding(0, dp(8), 0, dp(12));
-        hzNumber = UiHelper.text(this, "", 64, UiHelper.COL_TEXT, UiHelper.TF_DISPLAY);
+        numRow.setPadding(0, dp(4), 0, dp(10));
+        hzNumber = UiHelper.text(this, "", 60, UiHelper.COL_TEXT, UiHelper.TF_DISPLAY);
         hzNumber.setLetterSpacing(-0.03f);
         float h = hzNumber.getTextSize();
         hzNumber.getPaint().setShader(new LinearGradient(0, 0, 0, h,
@@ -800,11 +766,23 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         TextView hz = UiHelper.text(this, "Hz", 24, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
         hz.setPadding(dp(6), 0, 0, dp(10));
         numRow.addView(hz);
+        numRow.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        TextView test = Tabs.smallButton(this, getString(R.string.mini_check), UiHelper.COL_PRIMARY, false, v -> CheckPage.open(this));
+        Drawable gauge = getDrawable(R.drawable.ui_gauge).mutate();
+        gauge.setTint(UiHelper.COL_PRIMARY);
+        gauge.setBounds(0, 0, dp(15), dp(15));
+        test.setCompoundDrawables(gauge, null, null, null);
+        test.setCompoundDrawablePadding(dp(6));
+        test.setContentDescription(getString(R.string.tool_tester));
+        LinearLayout.LayoutParams testLp = (LinearLayout.LayoutParams) test.getLayoutParams();
+        testLp.rightMargin = 0;
+        testLp.bottomMargin = dp(10);
+        numRow.addView(test);
         hero.addView(numRow);
 
         heroCaption = UiHelper.text(this, getString(R.string.main_caption),
             13.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-        heroCaption.setPadding(0, dp(6), 0, dp(18));
+        heroCaption.setPadding(0, 0, 0, dp(10));
         heroCaption.setLineSpacing(dp(3), 1f);
         hero.addView(heroCaption);
 
@@ -840,7 +818,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 applyNow(true, "Target " + fps + "Hz");
                 Hyper120TileService.requestTileSync(this);
             });
-            seg.addView(s, new LinearLayout.LayoutParams(0, dp(42), 1f));
+            seg.addView(s, new LinearLayout.LayoutParams(0, dp(40), 1f));
             segments.add(s);
         }
         hero.addView(seg);
@@ -850,7 +828,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             applyNow(false, "Manual tap");
             startCheck();
         });
-        ((LinearLayout.LayoutParams) applyBtn.getLayoutParams()).topMargin = dp(12);
+        ((LinearLayout.LayoutParams) applyBtn.getLayoutParams()).topMargin = dp(10);
         Motion.pressable(applyBtn);
         hero.addView(applyBtn);
 
@@ -861,7 +839,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
         lastApplied = UiHelper.text(this, "", 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
         lastApplied.setGravity(Gravity.CENTER);
-        lastApplied.setPadding(0, dp(12), 0, 0);
+        lastApplied.setPadding(0, dp(8), 0, 0);
         hero.addView(lastApplied, UiHelper.matchWrap(this, 0));
         return hero;
     }
@@ -905,7 +883,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
     private View buildSettings() {
         LinearLayout card = UiHelper.card(this);
-        card.setPadding(dp(14), dp(4), dp(16), dp(4));
+        card.setLayoutParams(UiHelper.matchWrap(this, 10));
+        card.setPadding(dp(14), dp(2), dp(16), dp(2));
 
         autoSwitch = UiHelper.styledSwitch(this);
         autoSwitch.setChecked(FpsApplier.isAutoEnabled(this));
@@ -962,6 +941,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             }
         });
         card.addView(smartRow);
+        for (LinearLayout r : new LinearLayout[]{autoRow, addRow, smartRow}) r.setPadding(dp(4), dp(8), dp(4), dp(8));
         return card;
     }
 
@@ -1107,7 +1087,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(10);
         c.addView(close);
         holder[0] = Subpages.page(this, c);
-        holder[0].setOnDismissListener(d -> bindQuickCards());
+        holder[0].setOnDismissListener(d -> refreshOverlayCard());
         holder[0].show();
     }
 
@@ -1134,26 +1114,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         for (AppEntry e : allApps) if (e.sub != null) bindSub(e);
     }
 
-    // ---------------------------------------------------------------- tools + log
-
-    /** Compact glass tiles: Check and Log, plus whatever this build adds. */
-    private View buildTools() {
-        List<View> tiles = new ArrayList<>();
-        tiles.add(miniTile(R.drawable.ui_gauge, UiHelper.COL_PRIMARY, getString(R.string.mini_check), v -> CheckPage.open(this)));
-        tiles.add(miniTile(R.drawable.ui_terminal, UiHelper.COL_MUTED, getString(R.string.mini_log), v -> toggleLog()));
-        if (!Plus.STORE) {
-            tiles.add(miniTile(R.drawable.ui_activity, UiHelper.COL_WARN, getString(R.string.mini_audit), v -> {
-                showTab(TAB_TOOLS);
-                toolsTab.showCheckSheet();
-            }));
-            tiles.add(miniTile(R.drawable.ui_eye, UiHelper.COL_ACCENT_2, getString(R.string.mini_hidden), v -> {
-                showTab(TAB_TOOLS);
-                toolsTab.showHidden();
-            }));
-        }
-        Collections.addAll(tiles, Plus.homeTiles(this));
-        return Tabs.grid(this, 4, tiles.toArray(new View[0]));
-    }
+    // ---------------------------------------------------------------- tiles + banner
 
     View miniTile(int icon, int color, String label, View.OnClickListener l) {
         LinearLayout t = new LinearLayout(this);
@@ -1166,7 +1127,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         badge.addView(UiHelper.icon(this, icon, color, 19), new FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER));
         t.addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
         TextView tv = UiHelper.text(this, label, 12, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
-        tv.setSingleLine(true);
+        tv.setMaxLines(2);
         tv.setEllipsize(TextUtils.TruncateAt.END);
         tv.setPadding(dp(2), dp(8), dp(2), 0);
         tv.setGravity(Gravity.CENTER);
@@ -1180,25 +1141,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
 
 
-    private View toolTile(int icon, int color, String title, String sub, View.OnClickListener l) {
-        LinearLayout t = new LinearLayout(this);
-        t.setOrientation(LinearLayout.VERTICAL);
-        t.setPadding(dp(16), dp(16), dp(16), dp(16));
-        t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 22), 22));
-        FrameLayout badge = UiHelper.iconBadge(this, icon, color);
-        ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = 0;
-        ((LinearLayout.LayoutParams) badge.getLayoutParams()).bottomMargin = dp(14);
-        t.addView(badge);
-        t.addView(UiHelper.text(this, title, 15, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM));
-        TextView s = UiHelper.text(this, sub, 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
-        s.setTag("subtitle");
-        s.setPadding(0, dp(5), 0, 0);
-        t.addView(s);
-        t.setOnClickListener(l);
-        return t;
-    }
-
-    private View buildCoffeeBanner() {
+    View buildCoffeeBanner() {
         int gold = UiHelper.LIGHT ? 0xFF8A6100 : UiHelper.COL_COFFEE_BG;   // yellow text vanishes on white
         LinearLayout coffee = new LinearLayout(this);
         coffee.setOrientation(LinearLayout.HORIZONTAL);
@@ -1219,9 +1162,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(UiHelper.text(this, getString(Plus.STORE ? R.string.plus_banner_title : R.string.about_coffee),
+        col.addView(UiHelper.text(this, getString(Plus.BANNER[0]),
             14, gold, UiHelper.TF_BOLD));
-        col.addView(UiHelper.text(this, getString(Plus.STORE ? R.string.plus_banner_sub : R.string.about_coffee_sub),
+        col.addView(UiHelper.text(this, getString(Plus.BANNER[1]),
             11.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR));
         coffee.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
@@ -1229,41 +1172,17 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         return coffee;
     }
 
-    private View buildLog() {
-        logCard = UiHelper.card(this);
-        logCard.setBackground(UiHelper.pillBg(this, UiHelper.COL_LOG_BG, UiHelper.COL_OUTLINE, 20));
-        logCard.setPadding(dp(16), dp(14), dp(16), dp(16));
-        logCard.addView(UiHelper.overline(this, getString(R.string.log_title), UiHelper.COL_DIM));
-        logText = UiHelper.text(this, "", 11.5f, 0xFF9FB3C8, Typeface.MONOSPACE);
-        logText.setLineSpacing(dp(4), 1f);
-        logText.setPadding(0, dp(10), 0, 0);
-        logCard.addView(logText);
-        logCard.setVisibility(View.GONE);
-        return logCard;
-    }
-
-    private void toggleLog() {
-        boolean show = logCard.getVisibility() != View.VISIBLE;
-        logCard.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) scrollTo(logCard);
-        if (show) {
-            logCard.setAlpha(0f);
-            logCard.setTranslationY(-dp(8));
-            logCard.animate().alpha(1f).translationY(0).setDuration(200).start();
-        }
-    }
-
     // ---------------------------------------------------------------- apps
 
     private View buildAppsSection() {
         LinearLayout sec = new LinearLayout(this);
         sec.setOrientation(LinearLayout.VERTICAL);
-        sec.setLayoutParams(UiHelper.matchWrap(this, 26));
+        sec.setLayoutParams(UiHelper.matchWrap(this, 24));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.BOTTOM);
         head.setPadding(dp(4), 0, dp(4), 0);
-        TextView title = UiHelper.text(this, getString(R.string.apps_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView title = UiHelper.text(this, getString(R.string.games_apps), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         head.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         selectedCountText = UiHelper.text(this, "", 13, UiHelper.COL_PRIMARY, UiHelper.TF_MEDIUM);
         head.addView(selectedCountText);
@@ -1288,10 +1207,22 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {
                 query = s.toString().trim().toLowerCase(Locale.ROOT);
+                holdAppsAtTop();
                 refreshList();
             }
             @Override public void afterTextChanged(Editable s) {}
         });
+        box.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        box.setOnFocusChangeListener((v, on) -> {
+            holdAppsAtTop();
+            if (on) scrollTo(sec);   // results show above the keyboard
+        });
+        box.setOnEditorActionListener((v, action, e) -> {
+            ((android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
+                .hideSoftInputFromWindow(v.getWindowToken(), 0);
+            return true;
+        });
+        appSearch = box;
         search.addView(box, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         sec.addView(search);
 
@@ -1450,7 +1381,6 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     @Override
     protected void onDestroy() {
         Perks.removeListener(onPerks);
-        Shell.removeListener(onShell);
         if (toolsTab != null) toolsTab.destroy();
         if (deviceTab != null) deviceTab.setLive(false);
         // Let the icons go as soon as the screen closes; the background service stays light.
@@ -1512,22 +1442,18 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     }
 
     private void refreshList() {
-        if (listCard == null) return;   // Apps tab not built yet
+        int pass = ++listPass;
         listCard.removeAllViews();
-        int shown = 0;
+        List<AppEntry> show = new ArrayList<>();
         for (AppEntry e : allApps) {
             if (filter == FILTER_SELECTED && !selectedPackages.contains(e.packageName)) continue;
             if (filter == FILTER_GAMES && !inGamesFilter(e)) continue;
             if (!query.isEmpty()
                 && !e.label.toLowerCase(Locale.ROOT).contains(query)
                 && !e.packageName.toLowerCase(Locale.ROOT).contains(query)) continue;
-            if (e.row == null) buildRow(e);
-            if (shown > 0) listCard.addView(UiHelper.divider(this, 56));
-            if (e.row.getParent() != null) ((ViewGroup) e.row.getParent()).removeView(e.row);
-            listCard.addView(e.row);
-            shown++;
+            show.add(e);
         }
-        if (shown == 0) {
+        if (show.isEmpty()) {
             int message = appsLoading ? R.string.loading_apps
                 : allApps.isEmpty() ? R.string.no_installed_apps : R.string.no_match;
             emptyText.setText(getString(appsLoadFailed ? R.string.apps_load_failed : message));
@@ -1537,6 +1463,22 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             listCard.addView(actionChip(getString(R.string.check_retry), UiHelper.COL_PRIMARY,
                 v -> loadInstalledAppsAsync()));
         }
+        addRows(show, 0, pass);
+    }
+
+    /** Home stays smooth while a long list fills in: a screenful now, the rest a few rows per frame. */
+    private void addRows(List<AppEntry> show, int from, int pass) {
+        if (pass != listPass || isDestroyed()) return;
+        int to = Math.min(show.size(), from + (from == 0 ? 10 : 4));
+        for (int i = from; i < to; i++) {
+            AppEntry e = show.get(i);
+            if (e.row == null) buildRow(e);
+            else styleCheck(e, false);
+            if (i > 0) listCard.addView(UiHelper.divider(this, 56));
+            if (e.row.getParent() != null) ((ViewGroup) e.row.getParent()).removeView(e.row);
+            listCard.addView(e.row);
+        }
+        if (to < show.size()) listCard.postOnAnimation(() -> addRows(show, to, pass));
     }
 
     private void buildRow(AppEntry e) {
@@ -1716,6 +1658,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
         View community = Community.card(this, e.packageName);
         if (community != null) c.addView(community);
+        GamePages.gameSection(this, c, e.packageName);
         Plus.gameSheet(this, c, e.packageName, e.label, e.icon);
 
         TextView report = UiHelper.button(this, getString(R.string.check_game_help), R.drawable.ui_gauge, false, v -> {
@@ -1749,7 +1692,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             if (selectedPackages.contains(entry.packageName)) candidates.add(entry);
         }
         if (candidates.isEmpty()) {
-            showTab(TAB_APPS);
+            openApps();
             return;
         }
         String[] labels = new String[candidates.size()];
@@ -1757,7 +1700,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
             .setTitle(R.string.check_game_help)
             .setItems(labels, (dialog, index) -> showGameCheck(candidates.get(index)))
-            .setNegativeButton(R.string.check_browse_apps, (dialog, which) -> showTab(TAB_APPS))
+            .setNegativeButton(R.string.check_browse_apps, (dialog, which) -> openApps())
             .show();
     }
 
@@ -2228,9 +2171,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         }
     }
 
-    /** Opens the FAQ card and scrolls to it. */
+    /** Goes to About and opens the FAQ there. */
     private void openFaq() {
         showTab(TAB_ABOUT);
+        aboutPage.openFaq();
     }
 
     private void scrollTo(View section) {
@@ -2261,7 +2205,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         String ts = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         logLines.addLast(ts + "  " + msg);
         while (logLines.size() > 6) logLines.removeFirst();
-        logText.setText(TextUtils.join("\n", logLines));
+        if (aboutPage != null) aboutPage.refreshLog();
     }
 
     int dp(float v) {

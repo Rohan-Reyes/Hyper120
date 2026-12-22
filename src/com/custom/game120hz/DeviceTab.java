@@ -9,6 +9,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import java.util.List;
+import android.view.ViewGroup;
+import org.json.JSONObject;
 import java.util.Locale;
 
 /**
@@ -43,24 +45,29 @@ final class DeviceTab {
 
         LinearLayout hero = UiHelper.card(a);
         hero.setBackground(UiHelper.ripple(a, UiHelper.glassTint(a, 26, UiHelper.COL_PRIMARY), 26));
-        hero.setPadding(dp(18), dp(16), dp(18), dp(16));
-        LinearLayout top = new LinearLayout(a);
-        top.setGravity(Gravity.CENTER_VERTICAL);
+        hero.setOrientation(LinearLayout.HORIZONTAL);
+        hero.setPadding(dp(18), 0, dp(18), 0);
+        JSONObject phone = Phones.find(DeviceInfo.codename());
         LinearLayout col = new LinearLayout(a);
         col.setOrientation(LinearLayout.VERTICAL);
+        col.setPadding(0, dp(16), dp(12), dp(16));
         col.addView(UiHelper.text(a, DeviceInfo.marketName(a), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
         TextView code = UiHelper.text(a, DeviceInfo.codename() + " · " + DeviceInfo.buildString(), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         code.setPadding(0, dp(4), 0, 0);
         col.addView(code);
-        top.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
-        top.addView(UiHelper.icon(a, R.drawable.ui_chevron, UiHelper.COL_MUTED, 18));
-        hero.addView(top);
-        LinearLayout chips = new LinearLayout(a);
-        chips.setPadding(0, dp(12), 0, 0);
-        chips.addView(Tabs.chip(a, DeviceInfo.romName(), UiHelper.COL_PRIMARY));
-        chips.addView(Tabs.chip(a, DeviceInfo.regionLabel(), UiHelper.COL_TEAL));
-        chips.addView(Tabs.chip(a, "Android " + Build.VERSION.RELEASE, UiHelper.COL_ACCENT_2));
-        hero.addView(chips);
+        chipRow(col, 12, Tabs.chip(a, DeviceInfo.romName(), UiHelper.COL_PRIMARY),
+            Tabs.chip(a, "Android " + Build.VERSION.RELEASE, UiHelper.COL_ACCENT_2));
+        chipRow(col, 6, Tabs.chip(a, DeviceInfo.regionLabel(), UiHelper.COL_TEAL));
+        hero.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+        // the phone stands behind the card's bottom edge; tap it for the whole catalog
+        View art = new PhoneArt(a, Phones.drawingFor(phone, DeviceInfo.marketName(a)));
+        art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        art.setContentDescription(s(R.string.phones_title));
+        art.setOnClickListener(v -> Phones.showAll(a));
+        Motion.pressable(art, 0.97f);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT);
+        alp.topMargin = dp(18);
+        hero.addView(art, alp);
         hero.setOnClickListener(v -> showDetails());
         Motion.pressable(hero, 0.98f);
         root.addView(hero);
@@ -71,10 +78,15 @@ final class DeviceTab {
         tThermal = Tabs.tile(a, R.drawable.ui_thermo, UiHelper.COL_WARN, s(R.string.dev_sec_thermal), "", details);
         tRam = Tabs.tile(a, R.drawable.ui_cpu, UiHelper.COL_ACCENT_2, "RAM", "", details);
         tStorage = Tabs.tile(a, R.drawable.ui_layers, 0xFFA78BFA, s(R.string.dev_storage), "", details);
-        tSoc = Tabs.tile(a, R.drawable.ui_cpu, 0xFF818CF8, s(R.string.dev_soc), DeviceInfo.socFriendly().replaceFirst(" \\(.*\\)$", ""), details);
+        tSoc = Tabs.tile(a, R.drawable.ui_cpu, 0xFF818CF8, s(R.string.dev_soc), chipName(phone), details);
         boolean pk = DeviceInfo.version(a, "com.miui.powerkeeper") != null;
-        tStack = Tabs.tile(a, R.drawable.ui_gamepad, pk ? UiHelper.COL_TEAL : UiHelper.COL_WARN, "PowerKeeper",
-            s(pk ? R.string.dev_found : R.string.dev_missing), details);
+        if (pk) {   // without PowerKeeper nothing can work, so that comes first
+            int up = phone == null ? 0 : phone.optInt("works"), n = phone == null ? 0 : phone.optInt("reports");
+            tStack = Tabs.tile(a, R.drawable.ui_flag, n == 0 ? UiHelper.COL_PRIMARY : Phones.reportColor(phone), s(R.string.phones_tile),
+                n == 0 ? s(R.string.phones_first) : s(R.string.phones_tile_value, up, n), v -> CheckPage.open(a));
+        } else {
+            tStack = Tabs.tile(a, R.drawable.ui_gamepad, UiHelper.COL_WARN, "PowerKeeper", s(R.string.dev_missing), details);
+        }
         int st = Shell.state(a);
         tShell = Tabs.tile(a, R.drawable.ui_plug, st == Shell.READY ? UiHelper.COL_TEAL : UiHelper.COL_MUTED, "Shizuku",
             st == Shell.READY ? s(R.string.adb_connected_mode, Shell.mode()) : s(R.string.adb_title_off_short),
@@ -82,6 +94,19 @@ final class DeviceTab {
         root.addView(Tabs.grid(a, 2, tDisplay, tBattery, tThermal, tRam, tStorage, tSoc, tStack, tShell));
         refreshLive();
         return root;
+    }
+
+    private void chipRow(LinearLayout col, int top, View... chips) {
+        LinearLayout row = new LinearLayout(a);
+        row.setPadding(0, dp(top), 0, 0);
+        for (View c : chips) row.addView(c);
+        col.addView(row);
+    }
+
+    /** The catalog knows which version of a chip this phone has; otherwise the chip's own code decides. */
+    private String chipName(JSONObject phone) {
+        String chip = Phones.drawingFor(phone, DeviceInfo.marketName(a)) == null ? "" : phone.optString("chip");
+        return chip.isEmpty() ? DeviceInfo.socFriendly().replaceFirst(" \\(.*\\)$", "") : chip;
     }
 
     void setLive(boolean on) {

@@ -11,6 +11,12 @@
     <!-- Performance overlay (user turns it on and grants "Display over other apps"). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
+    <!-- Optional: automatic game profiles (and recording in the Play build). The user is told what it is for
+         before the system screen opens; only the package name of the app in front is read. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+
     <!-- Only launchable apps are listed, so no QUERY_ALL_PACKAGES is needed. -->
     <queries>
         <package android:name="com.miui.powerkeeper" />

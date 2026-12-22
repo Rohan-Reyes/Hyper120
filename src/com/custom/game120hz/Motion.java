@@ -3,11 +3,13 @@ package com.custom.game120hz;
 import android.animation.TimeInterpolator;
 import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.animation.PathInterpolator;
 import android.widget.TextView;
+import java.lang.ref.WeakReference;
 import java.util.Locale;
 
 /**
@@ -19,6 +21,11 @@ final class Motion {
     /** Material "emphasized decelerate"-like curve for entrances. */
     static final TimeInterpolator EASE_OUT = new PathInterpolator(0.05f, 0.7f, 0.1f, 1f);
     static final TimeInterpolator EASE_IN_OUT = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
+
+    private static final float MAX_TILT = 7f;
+    private static final long ORIGIN_MS = 700;
+    private static WeakReference<View> pressed;
+    private static long pressedAt;
 
     private Motion() {}
 
@@ -47,8 +54,10 @@ final class Motion {
     static final Spring SPRING_SNAPPY = new Spring(0.86f);
     static final Spring SPRING_BOUNCY = new Spring(0.55f);
 
-    /** Scales a view down while pressed and springs it back on release. Click handling is untouched. */
-    @SuppressLint("ClickableViewAccessibility")
+    /**
+     * Flexes a view toward the finger while pressed (scale, plus a slight 3D tilt on large tiles)
+     * and springs it back on release. Click handling is untouched.
+     */
     static void pressable(View v) {
         pressable(v, 0.96f);
     }
@@ -58,15 +67,52 @@ final class Motion {
         v.setOnTouchListener((view, e) -> {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    view.animate().scaleX(scale).scaleY(scale).setDuration(110).setInterpolator(EASE_OUT).start();
+                    pressed = new WeakReference<>(view);
+                    pressedAt = SystemClock.uptimeMillis();
+                    flex(view, e.getX(), e.getY(), scale);
                     break;
                 case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    view.animate().scaleX(1f).scaleY(1f).setDuration(380).setInterpolator(SPRING_BOUNCY).start();
+                    pressedAt = SystemClock.uptimeMillis();
+                    release(view);
+                    break;
+                case MotionEvent.ACTION_CANCEL:   // a scroll took over: nothing was opened from here
+                    pressed = null;
+                    release(view);
                     break;
             }
             return false;
         });
+    }
+
+    private static void flex(View v, float x, float y, float scale) {
+        float rx = 0f, ry = 0f;
+        float d = v.getResources().getDisplayMetrics().density;
+        int w = v.getWidth(), h = v.getHeight();
+        if (w > 0 && h > 0 && ValueAnimator.areAnimatorsEnabled()) {
+            // small buttons don't tilt; wide cards tilt less, so their edges don't swing
+            float size = Math.max(0f, Math.min(1f, (Math.min(w, h) / d - 52f) / 40f));
+            float amount = MAX_TILT * size * Math.min(1f, 220f * d / Math.max(w, h));
+            float nx = Math.max(-1f, Math.min(1f, x / w * 2f - 1f));
+            float ny = Math.max(-1f, Math.min(1f, y / h * 2f - 1f));
+            rx = -ny * amount;
+            ry = nx * amount;
+            v.setCameraDistance(6000f * d);
+        }
+        v.animate().scaleX(scale).scaleY(scale).rotationX(rx).rotationY(ry)
+            .setStartDelay(0).setDuration(110).setInterpolator(EASE_OUT).start();
+    }
+
+    private static void release(View v) {
+        v.animate().scaleX(1f).scaleY(1f).rotationX(0f).rotationY(0f)
+            .setStartDelay(0).setDuration(380).setInterpolator(SPRING_BOUNCY).start();
+    }
+
+    /** The view pressed just now, once; null when there is none that a page could grow out of. */
+    static View takeOrigin() {
+        View v = pressed == null ? null : pressed.get();
+        pressed = null;
+        if (v == null || SystemClock.uptimeMillis() - pressedAt > ORIGIN_MS || !v.isAttachedToWindow()) return null;
+        return v;
     }
 
     static void tick(View v) { v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); }

@@ -7,7 +7,7 @@ import android.view.View;
 
 /** How one overlay style looks. Mini and Compact ship in every build; Plus.skins() can add more. */
 class OverlaySkin {
-    static final int MINI = 0, PILL = 1, COMPACT = 2, SCENE = 3, NEON = 4, DIAMOND = 5;
+    static final int MINI = 0, COMPACT = 2;
 
     /** A live chart view a skin may add under the readings. */
     interface Chart { void set(float[] fps, int count, int displayHz); }
