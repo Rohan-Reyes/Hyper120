@@ -1,6 +1,6 @@
 name: Device Compatibility Report
 description: Report whether Hyper120 works or is locked at 60Hz on your Xiaomi / Redmi / POCO device
-title: "[Compatibility] <Device Model> - Working / Not Working"
+title: "[Compatibility] "
 labels: ["compatibility"]
 body:
   - type: dropdown
