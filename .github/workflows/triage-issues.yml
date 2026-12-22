@@ -46,7 +46,7 @@ jobs:
             };
 
             // Same person, same report again: close it quietly, the first one already got the reply.
-            if (/^\[(App|Game|Compatibility)\]/i.test(title) && !/<Device Model>/i.test(title)) {
+            if (/^\[(App|Game|Compatibility)\]\s*\S/i.test(title) && !/<Device Model>/i.test(title)) {   // an untouched form title says nothing
               const same = (t) => (t || "").trim().replace(/\s+/g, " ").toLowerCase();
               const { data } = await github.rest.issues.listForRepo({
                 owner, repo, creator: issue.user.login, state: "all", sort: "created", direction: "desc", per_page: 100,
