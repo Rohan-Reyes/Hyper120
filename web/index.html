@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://hyper120.aten-systems.site/assets/banner.png" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="assets/site.css?v=6" />
+  <link rel="stylesheet" href="assets/site.css?v=7" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -63,45 +63,67 @@
     <section class="story" id="story" aria-label="How Hyper120 works">
       <div class="wrap st-grid">
         <div class="st-hero chap" data-hz="120">
-          <h1>Your games at <span class="grad-t">120&nbsp;Hz</span></h1>
-          <p>Free app for Xiaomi, Redmi and POCO.<br />No root. No PC. No ads.</p>
+          <div class="badge"><i></i>5.0 is out · free and open source</div>
+          <h1>Your games,<br />at <span class="grad-t">120&nbsp;Hz</span>.</h1>
+          <p>For Xiaomi, Redmi and POCO. Nothing else on your phone changes.</p>
           <div class="cta">
             <a class="btn btn-primary js-dl" href="/download?src=hero" rel="noopener"><svg aria-hidden="true"><use href="#i-download"/></svg><span class="js-dl-label">Download · v5.0</span></a>
             <a class="btn btn-ghost" href="https://github.com/Rohan-Reyes/Hyper120" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-code"/></svg>GitHub</a>
           </div>
+          <ul class="facts"><li><svg aria-hidden="true"><use href="#i-check"/></svg>No root</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>No PC</li><li><svg aria-hidden="true"><use href="#i-check"/></svg>No ads</li></ul>
         </div>
 
         <div class="st-stage" id="stage" data-step="0">
-          <div class="st-num" aria-hidden="true"><b>120</b><span>Hz in game</span></div>
+          <i class="st-glow" aria-hidden="true"></i>
+          <div class="st-rig">
+          <svg class="ring" id="ring" viewBox="0 0 200 200" aria-hidden="true"></svg>
+          <div class="float a" aria-hidden="true"><small>DISPLAY MODE</small><b>120.0 Hz</b></div>
+          <div class="float b st-num" aria-hidden="true"><b>120</b><span>Hz in game</span></div>
           <div class="st-phone"><div class="st-screen"><img src="assets/s_120.webp" width="600" height="1335" alt="Home screen of Hyper120 set to 120 Hz" class="on" fetchpriority="high" /><img src="assets/s_60.webp" width="600" height="1335" alt="Home screen set to 60 Hz" aria-hidden="true" /><img src="assets/s_list.webp" width="600" height="1335" alt="Game list with Minecraft, Mobile Legends and Roblox ticked" aria-hidden="true" /><img src="assets/s_120.webp" width="600" height="1335" alt="Home screen after Apply, set to 120 Hz" aria-hidden="true" /><img src="assets/s_check.webp" width="600" height="1335" alt="Check screen: 120 FPS, 120 Hz works" aria-hidden="true" /><img src="assets/s_light.webp" width="600" height="1335" alt="Home screen in the light theme" aria-hidden="true" /><i class="st-tap" aria-hidden="true"></i></div></div>
+          </div>
         </div>
 
         <div class="st-chaps">
           <article class="chap" id="how" data-hz="60">
+            <div class="overline">The problem</div>
             <h2>Stuck at 60.</h2>
             <p>Your screen can do 120. HyperOS holds many games at 60.</p>
-            <div class="st-lanes">
+            <div class="glass card st-lanes st-in">
               <div class="lane slow"><div class="lane-label"><b>60</b></div><canvas data-hz="60" role="img" aria-label="A dot moving at 60 frames per second"></canvas></div>
               <div class="lane fast"><div class="lane-label"><b>120</b></div><canvas data-hz="120" role="img" aria-label="A dot moving at 120 frames per second, twice as many steps"></canvas></div>
             </div>
           </article>
           <article class="chap" data-hz="60">
+            <div class="overline">Step 1</div>
             <h2>Pick your games.</h2>
             <p>They are found and ticked for you. New ones are added too.</p>
+            <ul class="picks"><li><img src="assets/game-mlbb.jpg?v=2" width="1600" height="719" alt="" loading="lazy" /><span><b>Mobile Legends</b><small class="">UP TO 120</small></span><svg aria-hidden="true"><use href="#i-check"/></svg></li><li><img src="assets/game-codm.jpg?v=2" width="1600" height="719" alt="" loading="lazy" /><span><b>Call of Duty: Mobile</b><small class="">UP TO 120</small></span><svg aria-hidden="true"><use href="#i-check"/></svg></li><li><img src="assets/game-minecraft.jpg?v=2" width="1600" height="719" alt="" loading="lazy" /><span><b>Minecraft</b><small class="">UP TO 120</small></span><svg aria-hidden="true"><use href="#i-check"/></svg></li></ul>
           </article>
           <article class="chap" data-hz="120">
+            <div class="overline">Step 2</div>
             <h2>Tap Apply.</h2>
             <p>Hyper120 asks Xiaomi's own PowerKeeper for 120, only for those games. Keep PowerKeeper on.</p>
-            <details class="more in"><summary>See the exact message</summary><div class="glass snippet" role="region" aria-label="Example broadcast" tabindex="0"><span class="c"># the broadcast Hyper120 sends (no root required)</span>
+            <div class="glass snippet st-in" role="region" aria-label="Example broadcast" tabindex="0"><span class="c"># what Hyper120 sends, no root</span>
 action   <span class="s">com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE</span>
 package  <span class="s">com.miui.powerkeeper</span>
 extras   override_pkg_name  = <span class="s">"com.mobile.legends"</span>
-         override_freshrate = <span class="n">120</span></div></details>
+         override_freshrate = <span class="n">120</span></div>
           </article>
           <article class="chap" id="proof" data-hz="120">
+            <div class="overline">Step 3</div>
             <h2>See it work.</h2>
             <p>Check measures your real screen rate. No guessing.</p>
-            <details class="more in"><summary>Mobile Legends, before and after</summary><div class="proof">
+            <div class="proof st-in">
+          <div class="glass term">
+            <div class="term-bar"><span>Before</span><span class="pill p-no"><i></i>Capped</span></div>
+            <div class="read"><b class="lo">60.0</b><span>Hz in Mobile Legends</span></div>
+          </div>
+          <div class="glass term">
+            <div class="term-bar"><span>With Hyper120</span><span class="pill p-ok"><i></i>Unlocked</span></div>
+            <div class="read"><b class="hi">120.0</b><span>Hz in Mobile Legends</span></div>
+          </div>
+        </div>
+            <details class="more in"><summary>Raw output, Xiaomi 14</summary><div class="proof">
           <div class="glass term">
             <div class="term-bar"><span>Before</span><span class="pill p-no"><i></i>Capped</span></div>
             <pre tabindex="0">mDisplayModeSpecs={baseModeId=2 ...
@@ -118,9 +140,10 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
         </div></details>
           </article>
           <article class="chap" id="screens" data-hz="120">
+            <div class="overline">And then</div>
             <h2>Make it yours.</h2>
             <p>Dark or light, with as much glass as your phone likes.</p>
-            <ul class="chips" id="new"><li>Rate per game</li><li>Live FPS</li><li>Device check</li><li>Home widget</li><li>Hidden settings</li></ul>
+            <ul class="tiles" id="new"><li class="glass"><span class="ico "><svg aria-hidden="true"><use href="#i-gauge"/></svg></span>Rate per game</li><li class="glass"><span class="ico t"><svg aria-hidden="true"><use href="#i-zap"/></svg></span>Live FPS</li><li class="glass"><span class="ico v"><svg aria-hidden="true"><use href="#i-phone"/></svg></span>Device check</li><li class="glass"><span class="ico a"><svg aria-hidden="true"><use href="#i-tile"/></svg></span>Home widget</li></ul>
           </article>
         </div>
       </div>
@@ -139,16 +162,12 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
           <p class="limit"><b>Roblox and Genshin stay at 60. Free Fire may.</b></p>
         </div>
         <div class="row-b reveal">
+          <div class="glass card hot">
           <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="mini-q" type="search" placeholder="Search a game, e.g. MLBB" aria-label="Search a game" autocomplete="off" /></label>
           <ul class="mini-res" id="mini-res" aria-live="polite"></ul>
-          <a class="sup-link" id="mini-all" href="supported.html#games">See all games →</a>
-          <div class="games">
-          <figure class="game"><img src="assets/game-mlbb.jpg?v=2" width="1600" height="719" alt="Mobile Legends running with Hyper120" loading="lazy" /><figcaption>Mobile Legends</figcaption></figure>
-          <figure class="game"><img src="assets/game-codm.jpg?v=2" width="1600" height="719" alt="Call of Duty Mobile running with Hyper120" loading="lazy" /><figcaption>Call of Duty: Mobile</figcaption></figure>
-          <figure class="game"><img src="assets/game-minecraft.jpg?v=2" width="1600" height="719" alt="Minecraft running with Hyper120" loading="lazy" /><figcaption>Minecraft</figcaption></figure>
-          <figure class="game tall"><img src="assets/game-archero2.jpg?v=2" width="719" height="1600" alt="Archero 2 running with Hyper120" loading="lazy" /><figcaption>Archero 2 (stays at 60)</figcaption></figure>
-        </div>
-          <a class="sup-link" href="supported.html#phones">See results by phone →</a>
+          <div class="links"><a class="sup-link" id="mini-all" href="supported.html#games">See all games →</a>
+          <a class="sup-link" href="supported.html#phones">See results by phone →</a></div>
+          </div>
         </div>
         <div class="row-w reveal"><dl class="stats glass">
           <div class="stat"><dt>downloads</dt><dd data-count="13288">13,288</dd></div>
@@ -258,6 +277,6 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre></det
   </footer>
 
   <div class="lightbox" id="lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="Enlarged picture. Press Escape or click to close."><img id="lightbox-img" src="" alt="" /></div>
-  <script src="assets/site.js?v=6" defer></script>
+  <script src="assets/site.js?v=7" defer></script>
 </body>
 </html>

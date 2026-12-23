@@ -132,9 +132,21 @@
   if (stage) {
     var bar = document.querySelector('header.site'), chaps = [].slice.call(document.querySelectorAll('.chap'));
     var pics = stage.querySelectorAll('img'), num = stage.querySelector('.st-num b'), shown = 120, goal = 120, run = 0, now = -1, wait = false;
+    // the app icon's dial: 48 frame ticks lit as a motion trail; the story hides every second one at 60
+    (function () {
+      var N = 48, lit = 34, ramp = [[99, 102, 241], [56, 189, 248], [45, 212, 191]], h = '';
+      for (var i = 0; i < N; i++) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / N, t = 1 - (N - 1 - i) / (lit - 1), col = '#26304a', op = 0.6;
+        if (t >= 0) { var k = Math.min(1, Math.floor(t * 2)), f = t * 2 - k; col = 'rgb(' + ramp[k].map(function (v, n) { return Math.round(v + (ramp[k + 1][n] - v) * f); }) + ')'; op = 0.25 + 0.75 * t; }
+        h += '<line x1="' + (100 + 84 * Math.cos(a)) + '" y1="' + (100 + 84 * Math.sin(a)) + '" x2="' + (100 + 94 * Math.cos(a)) + '" y2="' + (100 + 94 * Math.sin(a)) + '" stroke="' + col + '" opacity="' + op.toFixed(2) + '"/>';
+      }
+      $('ring').innerHTML = h;
+    })();
+    var tag = stage.querySelector('.float.a'), TAGS = [['DISPLAY MODE', '120.0 Hz'], ['DISPLAY MODE', '60.0 Hz'], ['TICKED', '3 games'], ['REQUEST', 'Sent'], ['VERDICT', 'Works'], ['THEME', 'Light']];
     var fit = function () { document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px'); };
     var show = function (n) {
       if (n === now) return;
+      if (now >= 0) { tag.children[0].textContent = TAGS[n][0]; tag.children[1].textContent = TAGS[n][1]; tag.classList.remove('swap'); void tag.offsetWidth; tag.classList.add('swap'); }
       now = n; stage.dataset.step = n;
       chaps.forEach(function (c, k) { c.classList.toggle('now', k === n); });
       pics.forEach(function (p, k) { p.classList.toggle('on', k === n || (n === 5 && k === 3)); if (k === n) p.removeAttribute('aria-hidden'); else p.setAttribute('aria-hidden', 'true'); });
@@ -149,6 +161,14 @@
       show(best);
     };
     fit(); look();
+    tag.addEventListener('animationend', function () { tag.classList.remove('swap'); });
+    var rig = stage.querySelector('.st-rig');
+    if (!reduce && matchMedia('(hover:hover)').matches) addEventListener('pointermove', function (e) {
+      if (innerWidth <= 900 || scrollY > $('story').offsetHeight) return;
+      rig.style.setProperty('--ry', (e.clientX / innerWidth - 0.5) * 14 + 'deg'); rig.style.setProperty('--rx', (0.5 - e.clientY / innerHeight) * 9 + 'deg');
+    }, { passive: true });
+    // nothing turns while the story is out of view
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { stage.classList.toggle('idle', !es[0].isIntersecting); }).observe($('story'));
     addEventListener('scroll', function () { if (!wait) { wait = true; requestAnimationFrame(look); } }, { passive: true });
     addEventListener('resize', function () { fit(); look(); });
   }
