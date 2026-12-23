@@ -1,40 +1,56 @@
 <div align="center">
 
-<img src="docs/images/icon-512.png" width="96" alt="Hyper120 icon">
+<img src="docs/images/icon-512.png" width="88" alt="">
 
 # Hyper120
 
-**Play at 90, 120 or 144Hz on Xiaomi, Redmi and POCO. No root, no PC, no battery trade-off.**
+**Your games at 90, 120 or 144 Hz on Xiaomi, Redmi and POCO.**<br>
+Free and open source. No root, no PC, no ads.
 
 [![Latest release](https://img.shields.io/github/v/release/Rohan-Reyes/Hyper120?label=download&color=38BDF8)](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
-[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
-[![HyperOS / MIUI](https://img.shields.io/badge/HyperOS%20%2F%20MIUI-Xiaomi%20%C2%B7%20Redmi%20%C2%B7%20POCO-FF6900?logo=xiaomi&logoColor=white)](#does-it-work-on-my-phone)
-[![No root](https://img.shields.io/badge/root-not%20needed-2DD4BF)](#how-it-works)
-[![Google Play](https://img.shields.io/badge/Google%20Play-Coming%20Soon-414141?logo=googleplay&logoColor=white)](#install)
-[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-blue.svg)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Rohan-Reyes/Hyper120/total?color=818CF8)](https://github.com/Rohan-Reyes/Hyper120/releases)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#install)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-[**Download the APK**](https://github.com/Rohan-Reyes/Hyper120/releases/latest) · [Website](https://hyper120.aten-systems.site) · [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) · [Report your device](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
+### [Download the APK](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
 
-<img src="docs/images/banner.png" alt="Hyper120 on a Xiaomi 14: home screen, app picker and Check override">
+[Website](https://hyper120.aten-systems.site) · [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) · [Report a phone or game](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose) · [Buy me a coffee](https://buymeacoffee.com/rohan_reyes)
+
+<img src="docs/images/banner.png" alt="Hyper120 5.0 on a phone: the game list, the home screen at 120 Hz and the light theme">
 
 </div>
 
-## Why Hyper120
+## The problem, and the fix
 
-HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is set to 120Hz. The usual fixes cost you something: disabling PowerKeeper drains the battery, root voids your warranty, and ADB tricks reset on reboot.
+Your screen can do 120 Hz, but HyperOS and MIUI hold many games at **60**, even when the phone is set to 120.
 
-- **Only your games go fast.** Hyper120 asks PowerKeeper (the system service that sets the cap) to unlock the rate you pick for the apps you pick. Everything else keeps adaptive refresh and drops to 60Hz or lower as usual.
-- **Set it once.** It starts on boot, adds new games when you install them, and re-sends the override every 15 seconds while the screen is on, so the cap doesn't creep back.
-- **Display test and game checks.** Apply shows the requested rate, observed display mode and FPS measured in Hyper120. Use **Check this game** to see whether a selected game has a recent request and report gameplay FPS.
+Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it **only for the games you pick**. PowerKeeper stays on, and everything else on your phone works as before.
 
-## Screenshots
+1. **Pick your games.** They are found and ticked for you.
+2. **Tap Apply.** The request is re-sent every 15 seconds while the screen is on, and after a restart.
+3. **See it work.** Check measures the real rate of your screen.
+
+## New in 5.0
+
+- **Liquid Glass** look: Lite, Simple or Max. Lite is the smoothest on slower phones
+- **Light theme**
+- **Features** and **Device** tabs, with Device Check, game profiles and HyperOS tools
+- **Clearer results:** if 144 Hz fails but 120 works, it says so
+- **Less work in the background** while the screen is off
+- Portuguese (Brazil), Hindi, Vietnamese and Filipino
+
+Everything from 4.6 is still free. [Full release notes](https://github.com/Rohan-Reyes/Hyper120/releases/latest)
 
 <table>
   <tr>
-    <td align="center"><img src="docs/images/home.png" width="200"><br><sub><b>Home</b><br>Pick 60 / 90 / 120 / 144Hz</sub></td>
-    <td align="center"><img src="docs/images/apps.png" width="200"><br><sub><b>Apps</b><br>Games are found automatically</sub></td>
-    <td align="center"><img src="docs/images/tester.png" width="200"><br><sub><b>Check override</b><br>Live check with a verdict</sub></td>
-    <td align="center"><img src="docs/images/about.png" width="200"><br><sub><b>About</b><br>Updates, setup help, support</sub></td>
+    <td align="center"><img src="docs/images/home.png" width="240" alt="Home screen"><br><b>Home</b><br><sub>Pick a rate, tap Apply</sub></td>
+    <td align="center"><img src="docs/images/apps.png" width="240" alt="Game list"><br><b>Games</b><br><sub>Each game shows its own limit</sub></td>
+    <td align="center"><img src="docs/images/check.png" width="240" alt="Check override screen"><br><b>Check</b><br><sub>Measured, not guessed</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/images/features.png" width="240" alt="Features tab"><br><b>Features</b><br><sub>Overlay, profiles, HyperOS tools</sub></td>
+    <td align="center"><img src="docs/images/device.png" width="240" alt="Device tab"><br><b>Device</b><br><sub>Screen, battery and heat</sub></td>
+    <td align="center"><img src="docs/images/light.png" width="240" alt="Light theme"><br><b>Light theme</b><br><sub>Free for everyone</sub></td>
   </tr>
 </table>
 
@@ -50,52 +66,25 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 
 </details>
 
-## Features
-
-| | |
-|---|---|
-| **Per-app refresh rate** | Choose any rate your panel supports (detected from the display: 60, 90, 120, 144Hz). Only the apps you tick get it. |
-| **Auto-add games** | Installed games are ticked on first launch, and new ones are added the moment you install them. Untick a game and it stays unticked. |
-| **Smart-add apps** | Optional toggle to auto-enable general apps that benefit from 120Hz (browsers, social, messaging, video, music, maps, readers) while skipping core system utilities. Tagged `120HZ APP`. |
-| **Background override** | A small foreground service re-sends the override every 15 s while the screen is on and again after every reboot. |
-| **Live FPS overlay** | Real game FPS, frame time and 1% low with [Shizuku](https://shizuku.rikka.app). Without it, the overlay shows the display rate and says so. Drag, snap, touch lock, hide outside your games. |
-| **Device & Device Check** | ROM build and region, panel modes, battery watts, thermal state, and a scored audit with a measured 60 → 90 → 120Hz sweep. |
-| **HyperOS tools** | Hidden settings your ROM actually has, an activity explorer, a debloater that only does reversible user-0 changes, ADB tweaks with reset, and feature flags. Without Shizuku, each action gives you the `adb` command to copy. |
-| **Community results** | A game's page shows what other players reported, by phone model. Built from GitHub issues with `tools/merge_results.py`. |
-| **Tasker / MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay`. |
-| **Check override** | Apply checks itself automatically. The full screen points the override at Hyper120 itself, asks for the matching display mode and counts real frames. Test 60, 90 and 120Hz one after another to see exactly where your ROM stops. |
-| **Game limit tags** | Known games are tagged `UP TO 120`, `90 MAX` or `60 MAX`, so you can tell when the game itself is the limit. The list updates itself daily from the website, no app update needed. |
-| **Rate per game** | Long-press a game to give it its own rate, e.g. 120 for MLBB and 90 for Free Fire. |
-| **Report a game** | Long-press → *Check this game* → *Report* opens a GitHub issue with the game version, your phone, ROM version and region filled in. |
-| **Setup guide & health check** | A first-launch guide explains game limits and walks you through Autostart and battery settings. The home screen warns you if HyperOS stopped Hyper120 in the background. |
-| **Home-screen widget** | Shows the current rate and lets you switch it or turn Hyper120 on/off. Add it from **About → Add home-screen widget**, or long-press your home screen → **Widgets** → **Hyper120** (with preview). On HyperOS, first allow **App info → Other permissions → Home screen shortcuts**; the app walks you through it. |
-| **Languages** | English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, Tiếng Việt, Filipino. |
-| **Quick Settings tile** | Turn the background override on or off from Control Center. The tile shows the current rate and app count. |
-| **Activity log** | See each broadcast sent to PowerKeeper, with timestamps. |
-| **Bug & device reports** | One tap opens a GitHub issue pre-filled with your device, Android version, panel max and tester result. |
-| **Updates** | **About → Check for updates** looks at GitHub Releases. Obtainium works too. |
-
 ## Install
 
-> **Coming soon to Google Play** — Hyper120 is heading to the Play Store for effortless one-tap installs and updates (no more sideloading warnings). **[Sign up to test it first](https://hyper120.aten-systems.site/beta/).** The open-source GitHub APK stays free, with no locked features. The Play version adds optional paid extras (session recording, automatic game profiles, themes) whose code is not in this repo. If you'd like to help cover the $25 Play Developer registration fee, you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes).
+1. On your phone, download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) and open it. For automatic updates, use [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D).
+2. Set your screen to its top rate: **Settings → Display → Refresh rate**. Hyper120 can't go above this setting.
+3. Open **Hyper120** and tap **Apply**. Your games are already ticked.
+4. **Keep it running:** in Hyper120, open **About → App info · Autostart**. Turn on **Autostart** and set **Battery saver** to **No restrictions**. Without this, HyperOS may stop it.
 
-1. Download **Hyper120.apk** from the [latest release](https://github.com/Rohan-Reyes/Hyper120/releases/latest) on your phone, or add it to [Obtainium](https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D) for automatic updates.
-2. Open it and allow installs from unknown sources if asked.
-3. Launch **Hyper120**. Your games are detected and unlocked straight away.
-4. **Set your phone to 120Hz:** Settings → Display → Refresh rate → **120Hz (High)**. Hyper120 can't make games faster than this setting. The app warns you if it's on 60Hz.
-5. **Important on HyperOS:** open **About → Open App info**, turn on **Autostart** and set **Battery saver** to **No restrictions**. Otherwise HyperOS may stop the background service.
+Updating from 4.6? Install over it. Your games and settings stay.
 
-To go back to normal for a game, untick it (or pick 60Hz and tap Apply). PowerKeeper keeps the last value in memory until it restarts.
+<details>
+<summary><b>Your phone shows a warning?</b> That is normal for apps outside the Play Store</summary>
+<br>
 
-### "App not secure" or "blocked" while installing?
+- **Google Play Protect:** tap **More details → Install anyway**. Newer Android asks for your fingerprint or PIN.
+- **Xiaomi security scan:** tap **Continue installation** or **Install anyway**. Some phones make you wait a few seconds.
+- **"App not installed":** you probably have a copy from another source. Uninstall it, then try again.
 
-Hyper120 isn't on the Play Store, so your phone shows a warning for it like it does for any app installed from a download. It's safe to continue:
-
-- **Google Play Protect** (*"Unsafe app blocked"* / *"App scan recommended"*): tap **More details → Install anyway**. Newer Android asks for your fingerprint or PIN to confirm.
-- **Xiaomi / HyperOS security scan** (*"This app may be risky"*): tap **Continue installation** / **Install anyway** (some phones make you wait a few seconds).
-- **"App not installed"**: you probably have an old copy from another source. Uninstall it, then install again.
-
-Since v4.2.1 the app is signed with a proper release key and asks for fewer permissions, which avoids most of these warnings. To check your download is genuine, compare the APK's SHA-256 with the one in the [release notes](https://github.com/Rohan-Reyes/Hyper120/releases/latest). The signing certificate SHA-256 is `B1:01:F1:83:C5:8F:3C:F8:4A:30:76:23:84:E5:E7:B5:A6:CD:0B:37:46:E4:33:B3:EA:E6:00:C5:E9:4B:C1:80`.
+To check that your download is genuine, compare its SHA-256 with the one in the [release notes](https://github.com/Rohan-Reyes/Hyper120/releases/latest). The signing certificate SHA-256 is `B1:01:F1:83:C5:8F:3C:F8:4A:30:76:23:84:E5:E7:B5:A6:CD:0B:37:46:E4:33:B3:EA:E6:00:C5:E9:4B:C1:80`.
+</details>
 
 <details>
 <summary>Optional: install and whitelist with ADB</summary>
@@ -107,13 +96,15 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow
 ```
 </details>
 
-## Does it work on my phone?
+> **Coming to Google Play.** [Sign up to test it first](https://hyper120.aten-systems.site/beta/). The GitHub version stays free with nothing locked. The Play version will add optional paid extras, such as photo themes and session history, and their code is not in this repo.
 
-Tap **Apply**. Hyper120 shows the requested rate, the active display mode and the FPS measured on its own screen. For full details, open **Check** on the home screen.
+## Will it work for you?
+
+You need a **Xiaomi, Redmi or POCO** phone with HyperOS or MIUI, a screen **above 60 Hz**, and a **game that allows it**.
 
 | Status | Devices |
 |---|---|
-| ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16 & 17, China ROM: 60, 90 and 120Hz all confirmed |
+| ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16 and 17, China ROM. Tested by me at 60, 90 and 120 Hz |
 | ✅ **Reported working** | Xiaomi 17 (`pudding`, [#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)), Xiaomi 15T Pro, Xiaomi 12T · POCO X8 Pro (`klee`, [#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)), POCO X7 Pro, POCO F7, POCO F6 Pro, POCO X6 Pro 5G, POCO X4 GT · Redmi Note 17 / 17 Pro 5G, Note 15, Note 14 / 14 Pro 5G, Note 10 Pro, Redmi 15 5G, 15C, 14C, 13C, 13x, 10 |
 | ✅ **Expected to work** | Any Xiaomi, Redmi or POCO phone with HyperOS or MIUI and a 90Hz+ screen, including the Xiaomi 15 / 14 / 13 / 12 series (incl. T and Ultra), Redmi K80 / K70 / K60 / K50 and Note 14 / 13 / 12 Pro & Turbo, POCO F / X / M series, and Xiaomi Pad 6 / 7 |
 
@@ -121,7 +112,7 @@ Tap **Apply**. Hyper120 shows the requested rate, the active display mode and th
 <summary><b>Community-reported working games & devices</b> (349 reports across 59 games via GitHub Issues)</summary>
 <br>
 
-| Game | Working Reports |
+| Game | Reports above 60 |
 |---|---|
 | Free Fire | 80 |
 | Free Fire MAX | 51 |
@@ -140,19 +131,21 @@ Tap **Apply**. Hyper120 shows the requested rate, the active display mode and th
 | Minecraft | 4 |
 | Brawl Stars · Free Fire India · UFL · War Robots | 3 each |
 
-> *Note: Counts reflect user-submitted GitHub issue reports (`Works above 60 / 90 / 120 / 144`) on Xiaomi / Redmi / POCO devices. Individual FPS limits still apply per game and device (e.g. Roblox is capped at 60 FPS on the official Android client despite some user reports).*
+> *Free Fire is reported working on many phones, but it stayed at 60 on my Xiaomi 14. Counts reflect user-submitted GitHub issue reports (`Works above 60 / 90 / 120 / 144`) on Xiaomi / Redmi / POCO devices. Individual FPS limits still apply per game and device (e.g. Roblox is capped at 60 FPS on the official Android client despite some user reports).*
 
 **Most-reported working devices:** POCO X7 Pro (Global: 28) · POCO X8 Pro (Global: 21) · POCO F6 Pro (EEA: 10) · POCO F7 (Global: 9) · Redmi 13C (Global: 9) · REDMI 15C (Global: 8) · Redmi Note 14 (Global: 7) · POCO X4 GT (Global: 6) · POCO X6 Pro 5G (EEA: 6) · REDMI Note 17 Pro 5G (Global: 6) · Redmi 14C (Global: 5) · REDMI Note 15 (Global: 5) · Redmi Note 14 Pro 5G (Global: 5) · Redmi 10 (Global: 5) · Xiaomi 12T (Global: 5).
 
 </details>
 
-If the tester says **works** but a game still runs at 60, the game itself is the limit (see the [game list](#game-list-which-games-can-actually-go-above-60)). If the tester says **Clamped**, tap **Report** so we can look into your ROM.
+### Which games go above 60?
 
-## Game list: which games can actually go above 60?
+Hyper120 removes the **phone's** limit. A game can also have **its own** limit, and no app can push past that. **Roblox** and **Genshin Impact** stay at 60. **Free Fire** may stay at 60 too. Some games show their 90 or 120 option only on phones the developer has approved.
 
-Hyper120 removes the **phone's** 60Hz cap. Every game also has **its own** limit, and no app can push a game past it. If a game stops at 60, the screen runs at 120 but the game only draws 60 new frames. Many games also show their 90/120 option **only on phones the developer has approved**.
+The app marks each known game `UP TO 120`, `90 MAX`, `60 MAX` or `MAY STAY AT 60`, and updates the list daily.
 
-The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downloads this list once a day, so new entries reach you without an update. Long-press a game for tips, its own rate, or to report how it runs.
+<details>
+<summary><b>See all games on the list</b></summary>
+<br>
 
 <!-- games:table -->
 | ✅ Up to 120 (turn it on in the game) | 🔵 90 max | 🟠 60 max (game's own limit) |
@@ -210,20 +203,55 @@ The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downl
 <!-- /games:table -->
 
 <sub>Compiled from developer pages, patch coverage and player reports as of November 2026. Games change their limits in updates. Know a game that belongs here? <a href="https://github.com/Rohan-Reyes/Hyper120/issues/new/choose">Open an issue</a>.</sub>
+</details>
+
+Your game or phone is missing? [Tell me how it runs](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose).
+
+## Features
+
+**For your games**
+
+| | |
+|---|---|
+| **Rate per game** | Long-press a game to give it its own rate |
+| **Auto-add games** | New games are ticked when you install them. Untick one and it stays unticked |
+| **Smart-add apps** | Optional: also adds browsers, social, video and music apps |
+| **Game profiles** | When a game opens, its rate is sent again and the overlay can show, hide or change style |
+| **Live FPS overlay** | Real game FPS, frame time and 1% low with [Shizuku](https://shizuku.rikka.app). Without it, the overlay shows the screen rate and says so |
+| **Widget and tile** | Switch rates from your home screen or Control Center |
+
+**For your phone**
+
+| | |
+|---|---|
+| **Check** | Measures the rate your screen really reaches at 60, 90 and 120 Hz |
+| **Device Check** | Screen, battery and heat in one report, with a measured test |
+| **HyperOS tools** | Hidden settings, activity explorer, reversible debloater, ADB tweaks with reset, and feature flags. Without Shizuku you get the `adb` command to copy |
+| **Player reports** | See what others measured on the same game, by phone model |
+| **Tasker and MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay` |
+
+Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, Tiếng Việt, Filipino.
 
 ## FAQ
 
-**The tester says "Clamped at 60". What now?**
+**Check says "Clamped at 60". What now?**
 First check **Settings → Display → Refresh rate** is set to **120Hz (High)**. On 60Hz (Standard) the phone itself stays at 60 and nothing can go higher. This fixed it on a Xiaomi 17 ([#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)).
 
-**It works in the tester, but my game still runs at 60. Why?**
-The game has its own limit. The tester proves the phone's cap is gone; games like Roblox and Genshin Impact are built to stop at 60 on Android. Check the [game list](#game-list-which-games-can-actually-go-above-60).
+**Check says it works, but my game still runs at 60. Why?**
+The game has its own limit. Check proves the phone's cap is gone. Games like Roblox and Genshin Impact are built to stop at 60 on Android. Check the [game list](#which-games-go-above-60).
 
 **Which popular games are stuck at 60?**
-<!-- games:names60 -->PUBGM FLASH, Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. They limit themselves, so they stay at 60 even with Hyper120 on. The app tags them `60 MAX`.
+These limit themselves: <!-- games:names60 -->PUBGM FLASH, Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. They stay at 60 even with Hyper120 on. The app tags them `60 MAX`.
 
 **Which games can go above 60?**
-<!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape, RoV / Arena of Valor, Blood Strike, Car Parking Multiplayer and Fortnite<!-- /games:names120 -->, once you turn on the high frame rate in the game's settings. Many only show that option on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX / India / VN<!-- /games:names90 --> top out at 90.
+About 50 on the list, including Mobile Legends, Call of Duty: Mobile, PUBG Mobile and Minecraft, once you turn on the high frame rate in the game's settings. Many only show that option on phones the developer has approved. At most 90: <!-- games:names90 -->Free Fire / Free Fire MAX / India / VN<!-- /games:names90 -->, and these may stay at 60, because Free Fire decides which phones get more.
+
+<details>
+<summary>Full list</summary>
+<br>
+
+Up to 120: <!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto's Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape, RoV / Arena of Valor, Blood Strike, Car Parking Multiplayer and Fortnite<!-- /games:names120 -->.
+</details>
 
 **My game isn't on the list. How do I know?**
 Look in the game's graphics settings for a frame-rate option. If the highest choice is 60 (or there's none), the game is most likely capped at 60. Confirm with Game Turbo's FPS counter, then long-press the game in Hyper120 and tap **Report how it runs** so it can be added.
@@ -297,13 +325,15 @@ tools/build.sh --install   # build and adb install
 - `python tools/make_icon.py` writes the adaptive launcher icon, Quick Settings tile and SVG logo from one geometry. `python tools/render_icon_png.py` exports the PNGs with headless Chrome.
 - `python tools/make_ui_icons.py` writes the in-app line icons.
 - **Game list:** edit `data/games.json` (bump `"version"`), then run `python tools/sync_games.py`. It updates the bundled copy, `web/games.json` (which installed apps download daily) and the tables in this README and on the website.
-- `python tools/make_readme_images.py <dir>` builds `docs/images/` and the banner from `adb exec-out screencap -p` captures named `01_home.png`, `02_list.png`, `03_tester.png`, `04_about.png`.
+- `python tools/make_readme_images.py <dir>` builds `docs/images/` and the banner from `adb exec-out screencap -p` captures named `home.png`, `apps.png`, `check.png`, `features.png`, `device.png` and `light.png`.
 </details>
 
 ## Project layout
 
 ```
 src/        App source (plain Java, no AndroidX)
+src-github/ Parts used only by the GitHub build
+test/       Tests
 res/        Icons and drawables
 web/        Landing page (hyper120.aten-systems.site)
 tools/      Build script, icon and README image generators
@@ -313,6 +343,10 @@ assets/     In-game screenshots
 
 ## Support
 
-Hyper120 is free and open source ([GPL-3.0](LICENSE)). A **Google Play Store** release is coming soon for one-tap installs and updates (the GitHub APK stays free). If it made your games smoother — or you want to help cover the $25 Play Developer fee — you can [buy me a coffee](https://buymeacoffee.com/rohan_reyes) ☕. Bug reports and device results are just as welcome: [open an issue](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose).
+Hyper120 is free, open source ([GPL-3.0](LICENSE)) and built by a student in their spare time. If it made your games smoother, even a $1 coffee keeps the updates coming.
+
+[<img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy me a coffee">](https://buymeacoffee.com/rohan_reyes)
+
+A star, a [bug report or a device result](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose) helps just as much.
 
 <sub>Made by Rohan Reyes · [ATEN Systems](https://aten-systems.site). Not affiliated with Xiaomi.</sub>
