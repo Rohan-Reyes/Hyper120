@@ -20,6 +20,14 @@ MODEL = re.compile(r'^(?:Xiaomi|Redmi|REDMI|POCO|Mi)\b[ A-Za-z0-9+]{1,28}$')
 BLOCK = re.compile(r'```hyper120-result\s*\n(.*?)\n```', re.S)
 
 
+def invalid_stuck(body):
+    """True when the body shows the game was not asked for more than 60 Hz: unticked, nothing recorded, or 60 Hz or lower.
+    Older report formats have none of these lines and are kept."""
+    c = re.search(r'^Selected\W+Configured request: (\d+) Hz', body, re.M)
+    return bool(c and int(c.group(1)) <= 60) or bool(re.search(r'^Unselected\b', body, re.M)) \
+        or 'No request recorded' in body
+
+
 def parse(issue):
     """-> (package, codename, model or None, works, fps) or None."""
     title, body = issue['title'], (issue.get('body') or '').replace('\r\n', '\n')
@@ -39,6 +47,8 @@ def parse(issue):
             return None
         pkg, model, code = p.group(1), d.group(1).strip(), d.group(3).strip()
         works, fps = r.group(1).startswith('Works'), 0
+        if not works and invalid_stuck(body):
+            return None
     if 'PowerKeeper: missing' in body or not re.fullmatch(r'[A-Za-z0-9_.]{3,100}', pkg):
         return None
     return pkg, code, model if MODEL.match(model) else None, works, fps if 20 <= fps <= 165 else 0

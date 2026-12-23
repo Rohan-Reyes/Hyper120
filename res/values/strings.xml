@@ -57,6 +57,7 @@
     <string name="report_yes">Yes, 90/120 works</string>
     <string name="report_no">No, stuck at 60</string>
     <string name="report_unsure">Not sure</string>
+    <string name="report_next_pick_rate">Pick 90 or 120 Hz for this game and tap Apply first. At 60 Hz it cannot be stuck.</string>
     <string name="game_rate_saved">%1$s will use %2$dHz</string>
     <string name="game_rate_default">%s follows the main rate</string>
 
@@ -173,6 +174,9 @@
     <string name="check_fail_title_unknown">Couldn’t confirm %d Hz</string>
     <string name="check_fail_refresh">Your phone’s refresh rate setting is too low. Set Settings → Display → Refresh rate to the highest option, then tap Apply again.</string>
     <string name="check_fail_body">Try Apply again. If the display test stays below the requested rate, send a compatibility report.</string>
+    <string name="check_partial_title">%1$d Hz confirmed, %2$d Hz not reached</string>
+    <string name="check_partial_raise">Raise Settings → Display → Refresh rate, or choose the lower rate.</string>
+    <string name="check_partial_choose">Your screen ran at %d Hz. Choose that rate, or tap Apply again.</string>
     <string name="check_retry">Try again</string>
     <string name="check_report">Report on GitHub</string>
     <string name="check_faq">Read the FAQ</string>

@@ -196,6 +196,15 @@ public class OnboardingActivity extends Activity {
         if (!updater || FpsApplier.isOnboarded(this)) Tour.request(this);   // new installs, and when the guide is replayed; not after an update
         FpsApplier.setOnboarded(this);
         FpsApplier.setUsageSharingEnabled(this, true);
+        // With the dialog up, close only once it is answered
+        if (!FpsApplier.isAutoEnabled(this) || !UiHelper.askNotifications(this)) finish();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != UiHelper.REQ_NOTIFICATIONS) return;
+        UiHelper.onNotificationResult(this, grantResults);
         finish();
     }
 
@@ -283,7 +292,7 @@ public class OnboardingActivity extends Activity {
 
     private void pageWhatsNew() {
         FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.gradientBg(this, 24, UiHelper.COL_TEAL, 0xFF5EEAD4));
+        badge.setBackground(UiHelper.gradientBg(this, 24, UiHelper.COL_FILL_TEAL, 0xFF5EEAD4));
         badge.addView(UiHelper.icon(this, R.drawable.ui_check, UiHelper.COL_ON_PRIMARY, 34),
             new FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER));
         body.addView(badge, new LinearLayout.LayoutParams(dp(72), dp(72)));
@@ -555,7 +564,7 @@ public class OnboardingActivity extends Activity {
         t.setOnClickListener(open);
 
         FrameLayout num = new FrameLayout(this);
-        num.setBackground(done ? UiHelper.gradientBg(this, 99, UiHelper.COL_TEAL, 0xFF5EEAD4)
+        num.setBackground(done ? UiHelper.gradientBg(this, 99, UiHelper.COL_FILL_TEAL, 0xFF5EEAD4)
             : UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.14f), 0, 99));
         if (done) {
             num.addView(UiHelper.icon(this, R.drawable.ui_check, UiHelper.COL_ON_PRIMARY, 18),
@@ -585,7 +594,7 @@ public class OnboardingActivity extends Activity {
         ack.setText(getString(understood ? R.string.ob2_understood : R.string.ob2_understand));
         ack.setTextColor(understood ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_TEXT);
         if (understood) {
-            ack.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 18, UiHelper.COL_TEAL, 0xFF5EEAD4), 18));
+            ack.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 18, UiHelper.COL_FILL_TEAL, 0xFF5EEAD4), 18));
         } else {
             UiHelper.styleButton(this, ack, false);
         }

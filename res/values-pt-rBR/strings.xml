@@ -50,6 +50,7 @@
     <string name="report_yes">Sim, 90/120 funciona</string>
     <string name="report_no">Não, travou em 60</string>
     <string name="report_unsure">Não sei</string>
+    <string name="report_next_pick_rate">Escolha 90 ou 120 Hz para este jogo e toque em Aplicar primeiro. Em 60 Hz ele não pode ficar preso.</string>
     <string name="game_rate_saved">%1$s vai usar %2$dHz</string>
     <string name="game_rate_default">%s segue a taxa principal</string>
     <string name="about_version">Versão %s</string>
@@ -150,6 +151,9 @@
     <string name="check_fail_title_unknown">Não deu para confirmar %d Hz</string>
     <string name="check_fail_refresh">O ajuste de taxa de atualização do celular está baixo. Ponha Configurações → Tela → Taxa de atualização na maior opção e toque em Aplicar de novo.</string>
     <string name="check_fail_body">Tente Aplicar de novo. Se o teste de tela continuar abaixo da taxa pedida, envie um relato de compatibilidade.</string>
+    <string name="check_partial_title">%1$d Hz confirmados, %2$d Hz não alcançados</string>
+    <string name="check_partial_raise">Aumente Configurações → Tela → Taxa de atualização, ou escolha a taxa menor.</string>
+    <string name="check_partial_choose">Sua tela funcionou a %d Hz. Escolha essa taxa ou toque em Aplicar de novo.</string>
     <string name="check_retry">Repetir</string>
     <string name="check_report">Relatar no GitHub</string>
     <string name="check_faq">Ler o FAQ</string>

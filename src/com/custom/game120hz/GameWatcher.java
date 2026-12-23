@@ -62,10 +62,22 @@ final class GameWatcher {
     private static final Runnable loop = new Runnable() {
         @Override public void run() {
             if (app == null) return;
+            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            if (pm != null && !pm.isInteractive()) return;   // screen off: resume() restarts the loop
             tick(app);
             ui.postDelayed(this, PERIOD_MS);
         }
     };
+
+    /** Screen went off: stop ticking. */
+    static void pause() { ui.removeCallbacks(loop); }
+
+    /** Screen came on: tick again right away. */
+    static void resume() {
+        if (app == null) return;
+        ui.removeCallbacks(loop);
+        ui.post(loop);
+    }
 
     static void start(Context c) {
         app = c.getApplicationContext();

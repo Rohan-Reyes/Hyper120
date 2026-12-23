@@ -1,5 +1,5 @@
-- New look: five tabs, glass design, light theme
-- Live FPS overlay (real game FPS with Shizuku)
-- Device tab and scored Device Check
-- Hidden HyperOS settings, reversible debloater, ADB tweaks, feature flags
-- Community results per game, Tasker control
+- New look: Liquid Glass (Lite, Simple or Max) and a light theme
+- Four tabs: Home, Features, Device, About
+- Device Check, Live FPS overlay (real game FPS with Shizuku), hidden HyperOS settings, reversible debloater
+- Clearer Apply and Check results; games that may stay at 60 are labelled
+- Less work while the screen is off, three crashes fixed

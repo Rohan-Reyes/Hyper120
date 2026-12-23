@@ -1,21 +1,21 @@
 {
-  "version": "4.6",
+  "version": "5.0",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "New Smart-add apps toggle: auto-enable general apps that benefit from 120Hz (browsers, social, video, music)",
-      "120HZ APP tag in the app list for qualifying non-game apps",
-      "Buy me a coffee banner now sits right on the main screen without scrolling"
+      "New look: Liquid Glass (Lite, Simple or Max) and a light theme",
+      "Device Check, Live FPS overlay, hidden HyperOS settings and more on the new Features page",
+      "Clearer Apply results, less work while the screen is off, three crashes fixed"
     ],
     "es": [
-      "Nuevo interruptor Añadir apps inteligentes: activa apps generales que aprovechan 120Hz (navegadores, redes, vídeo, música)",
-      "Etiqueta APP 120HZ en la lista para apps compatibles que no son juegos",
-      "El banner de Buy me a coffee ahora aparece en la pantalla principal sin desplazarse"
+      "Nuevo diseño: Liquid Glass (Lite, Simple o Max) y tema claro",
+      "Device Check, FPS en vivo, ajustes ocultos de HyperOS y más en la nueva página de funciones",
+      "Resultados de Aplicar más claros, menos trabajo con la pantalla apagada y tres cierres corregidos"
     ],
     "in": [
-      "Tombol baru Tambah aplikasi otomatis: aktifkan aplikasi umum yang cocok 120Hz (browser, sosial, video, musik)",
-      "Label APL 120HZ di daftar untuk aplikasi non-game yang memenuhi syarat",
-      "Banner Buy me a coffee kini langsung terlihat di layar utama tanpa menggulir"
+      "Tampilan baru: Liquid Glass (Lite, Simple, atau Max) dan tema terang",
+      "Device Check, FPS langsung, pengaturan HyperOS tersembunyi, dan lainnya di halaman Fitur baru",
+      "Hasil Terapkan lebih jelas, lebih sedikit kerja saat layar mati, tiga crash diperbaiki"
     ]
   }
 }

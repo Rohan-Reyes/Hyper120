@@ -1,9 +1,13 @@
 package com.custom.game120hz;
 
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.view.Choreographer;
 import java.util.ArrayDeque;
@@ -62,7 +66,9 @@ class FpsMonitor {
     /** This run's queue. A new one per start(), so work left over from an older run sees it is stale. */
     private volatile Handler bg;
     private volatile boolean running;
-    private long intervalMs = 1000;
+    private long intervalMs = 1000, wantInterval = 1000;
+    private boolean wantLive;
+    private BroadcastReceiver screenReceiver;
     private volatile boolean live;
     private long lastDump;
     private int tickNo;
@@ -83,8 +89,26 @@ class FpsMonitor {
 
     void start(long interval, boolean preferLive) {
         stop();
-        intervalMs = Math.max(250, Math.min(3000, interval));
-        live = preferLive && canLive();
+        wantInterval = interval;
+        wantLive = preferLive;
+        if (screenReceiver == null) {
+            screenReceiver = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    if (Intent.ACTION_SCREEN_OFF.equals(i.getAction())) halt();   // no sampling with the screen off
+                    else if (Intent.ACTION_SCREEN_ON.equals(i.getAction()) && screenReceiver != null && !running) begin();
+                }
+            };
+            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            f.addAction(Intent.ACTION_SCREEN_ON);
+            ctx.registerReceiver(screenReceiver, f);
+        }
+        PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+        if (pm == null || pm.isInteractive()) begin();   // else the next SCREEN_ON begins
+    }
+
+    private void begin() {
+        intervalMs = Math.max(250, Math.min(3000, wantInterval));
+        live = wantLive && canLive();
         running = true;
         window.clear();
         histWindow.clear();
@@ -99,6 +123,14 @@ class FpsMonitor {
     }
 
     void stop() {
+        if (screenReceiver != null) {
+            try { ctx.unregisterReceiver(screenReceiver); } catch (RuntimeException ignored) {}
+            screenReceiver = null;
+        }
+        halt();
+    }
+
+    private void halt() {
         running = false;
         main.removeCallbacksAndMessages(null);
         Handler h = bg;

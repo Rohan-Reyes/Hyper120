@@ -50,6 +50,7 @@
     <string name="report_yes">हाँ, 90/120 चलता है</string>
     <string name="report_no">नहीं, 60 पर अटका</string>
     <string name="report_unsure">पक्का नहीं</string>
+    <string name="report_next_pick_rate">पहले इस गेम के लिए 90 या 120 Hz चुनें और अभी लगाएँ दबाएँ। 60 Hz पर यह अटका हुआ नहीं माना जा सकता।</string>
     <string name="game_rate_saved">%1$s %2$dHz पर चलेगा</string>
     <string name="game_rate_default">%s मुख्य रेट पर चलेगा</string>
     <string name="about_version">वर्शन %s</string>
@@ -150,6 +151,9 @@
     <string name="check_fail_title_unknown">%d Hz की पुष्टि नहीं हुई</string>
     <string name="check_fail_refresh">आपके फ़ोन की रिफ़्रेश रेट सेटिंग कम है। सेटिंग → डिस्प्ले → रिफ़्रेश रेट में सबसे ऊँचा ऑप्शन चुनें, फिर अप्लाई टैप करें।</string>
     <string name="check_fail_body">फिर से अप्लाई करें। डिस्प्ले टेस्ट माँगे गए रेट से नीचे रहे तो कम्पैटिबिलिटी रिपोर्ट भेजें।</string>
+    <string name="check_partial_title">%1$d Hz पक्का हुआ, %2$d Hz नहीं मिला</string>
+    <string name="check_partial_raise">सेटिंग्स → डिस्प्ले → रिफ़्रेश रेट बढ़ाएँ, या कम रेट चुनें।</string>
+    <string name="check_partial_choose">आपकी स्क्रीन %d Hz पर चली। वही रेट चुनें, या फिर से अप्लाई करें।</string>
     <string name="check_retry">दोबारा करें</string>
     <string name="check_report">GitHub पर रिपोर्ट करें</string>
     <string name="check_faq">FAQ पढ़ें</string>

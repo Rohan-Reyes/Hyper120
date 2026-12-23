@@ -132,7 +132,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         UiHelper.setupDarkBars(this);
         themeKey = themeKey();
         Plus.init(this);
-        selectedPackages = FpsApplier.syncInstalledGames(this);
+        selectedPackages = FpsApplier.loadPackages(this);
+        FpsApplier.syncInstalledGamesAsync(this, this::onScanDone);
         GameCaps.init(this);
         Community.init(this);
         Phones.init(this);
@@ -399,16 +400,27 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             ? mainScroll.getHeight() - mainScroll.getPaddingTop() - mainScroll.getPaddingBottom() : 0);
     }
 
+    /** The overlay was switched on without "Display over other apps": ask about notifications on the way back. */
+    private boolean askOnOverlayGrant;
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == UiHelper.REQ_NOTIFICATIONS) UiHelper.onNotificationResult(this, grantResults);
+    }
+
     private void toggleOverlay(android.widget.CompoundButton b, boolean checked) {
         if (checked && !OverlayService.canDraw(this)) {
             b.setChecked(false);
             OverlayService.sp(this).edit().putBoolean(OverlayService.K_ON, true).apply();
+            askOnOverlayGrant = true;   // a dialog now would be buried under the system screen
             Toast.makeText(this, getString(R.string.overlay_perm), Toast.LENGTH_LONG).show();
             UiHelper.openSettings(this, new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 android.net.Uri.parse("package:" + getPackageName())));
             return;
         }
         OverlayService.setOn(this, checked);
+        if (checked) UiHelper.askNotifications(this);
         appendLog("Overlay " + (checked ? "on" : "off"));
         b.postDelayed(this::refreshOverlayCard, 250);
     }
@@ -481,6 +493,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (watch != null) watch.start();
         CheckPage.onActivityResume();   // live glass lighting follows device tilt while the app is visible
         OverlayService.sync(this);   // starts it once "Display over other apps" was granted
+        if (askOnOverlayGrant) {
+            askOnOverlayGrant = false;
+            if (OverlayService.isOn(this) && OverlayService.canDraw(this)) UiHelper.askNotifications(this);
+        }
         if (FpsApplier.isServiceBlocked(this) && FpsApplier.isAutoEnabled(this)) syncServiceState(true);
         updateHealth();
         if (hzNumber != null) updateSegments();
@@ -635,7 +651,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         actions.setPadding(0, dp(12), 0, 0);
         TextView now = actionChip(getString(R.string.upd_now), UiHelper.COL_PRIMARY, v2 -> openUpdate());
         now.setTextColor(UiHelper.COL_ON_PRIMARY);
-        now.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 99, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2), 99));
+        now.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 99, UiHelper.COL_FILL, UiHelper.COL_FILL_2), 99));
         actions.addView(now);
         actions.addView(actionChip(getString(R.string.upd_whats_new), UiHelper.COL_PRIMARY, v2 -> showUpdateSheet(v)));
         actions.addView(actionChip(getString(R.string.upd_later), UiHelper.COL_MUTED, v2 -> {
@@ -652,7 +668,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         c.setOrientation(LinearLayout.VERTICAL);
 
         FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.gradientBg(this, 18, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2));
+        badge.setBackground(UiHelper.gradientBg(this, 18, UiHelper.COL_FILL, UiHelper.COL_FILL_2));
         badge.addView(UiHelper.icon(this, R.drawable.ui_refresh, UiHelper.COL_ON_PRIMARY, 26),
             new FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER));
         c.addView(badge, new LinearLayout.LayoutParams(dp(54), dp(54)));
@@ -905,7 +921,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             s.setText(locked ? "\uD83D\uDD12 " + rate : String.valueOf(rate));
             s.setTextColor(on ? UiHelper.COL_ON_PRIMARY : locked ? UiHelper.COL_DIM : UiHelper.COL_MUTED);
             s.setBackground(on
-                ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2)
+                ? UiHelper.gradientBg(this, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2)
                 : UiHelper.ripple(this, null, 12));
         }
         heroCaption.setText(active > 120 ? getString(R.string.main_caption_high, active) : "");
@@ -940,6 +956,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         autoSwitch.setOnCheckedChangeListener((b, on) -> {
             FpsApplier.setAutoEnabled(this, on);
             syncServiceState(on);
+            if (on) UiHelper.askNotifications(this);
             Hyper120Widget.updateAll(this);
             updateStatusChip(FpsApplier.isPowerKeeperInstalled(this));
             Hyper120TileService.requestTileSync(this);
@@ -1459,6 +1476,17 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         super.onDestroy();
     }
 
+    /** Main thread: the background scan found games that were not in the list yet. */
+    private void onScanDone(Set<String> scanned) {
+        if (isDestroyed() || selectedPackages == null) return;
+        if (!selectedPackages.addAll(scanned)) return;
+        applyNow(false, "Auto-add");
+        if (listCard != null) {
+            updateFilterChips();
+            refreshList();
+        }
+    }
+
     private void loadInstalledAppsAsync() {
         if (appsLoading) return;
         appsLoading = true;
@@ -1760,7 +1788,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         for (TextView o : opts) {
             boolean on = (Integer) o.getTag() == selected;
             o.setTextColor(on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED);
-            o.setBackground(on ? UiHelper.gradientBg(this, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2)
+            o.setBackground(on ? UiHelper.gradientBg(this, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2)
                 : UiHelper.ripple(this, null, 12));
         }
     }
@@ -1793,7 +1821,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         TextView summary = UiHelper.text(this, gameRequestStatus(e), 14, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
         summary.setLineSpacing(dp(4), 1f);
         content.addView(summary, UiHelper.matchWrap(this, 12));
-        FpsApplier.SentRequest sent = FpsApplier.lastRequest(e.packageName);
+        FpsApplier.SentRequest sent = FpsApplier.lastRequest(this, e.packageName);
         int guidance = !pkOk ? R.string.health_unsupported_body
             : !selected ? R.string.game_check_select_guide
             : (caps != null && caps.cap == GameCaps.MAX_60) ? R.string.game_check_capped60_guide
@@ -1843,13 +1871,18 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
     private String gameRequestStatus(AppEntry e) {
         boolean selected = selectedPackages.contains(e.packageName);
-        FpsApplier.SentRequest sent = FpsApplier.lastRequest(e.packageName);
+        FpsApplier.SentRequest sent = FpsApplier.lastRequest(this, e.packageName);
         String status = selected
             ? getString(R.string.game_check_selected, FpsApplier.getEffectiveGameFps(this, e.packageName))
             : getString(R.string.game_check_unselected);
         if (sent == null) return status + "\n" + getString(R.string.game_check_no_request);
         long elapsed = (android.os.SystemClock.elapsedRealtime() - sent.sentAt) / 1000;
         return status + "\n" + getString(R.string.game_check_last_request, sent.rate, elapsed);
+    }
+
+    /** "Stuck at 60" only makes sense when the game is ticked, can go higher, and a request above 60 was sent. */
+    static boolean canReportStuck(boolean selected, boolean cap60, int rate, FpsApplier.SentRequest sent) {
+        return selected && !cap60 && rate > 60 && sent != null && sent.rate > 60;
     }
 
     private void showReportSheet(AppEntry e) {
@@ -1864,14 +1897,17 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         q.setPadding(dp(2), 0, 0, dp(10));
         c.addView(q);
         GameCaps.Info caps = GameCaps.get(e.packageName);
-        if (!selectedPackages.contains(e.packageName)) {
-            TextView warn = UiHelper.text(this, getString(R.string.report_warn_unselected),
-                12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
-            warn.setPadding(dp(2), 0, 0, dp(12));
-            c.addView(warn);
-        } else if (caps != null && caps.cap == GameCaps.MAX_60) {
-            TextView warn = UiHelper.text(this, getString(R.string.game_check_capped60_guide),
-                12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
+        boolean selected = selectedPackages.contains(e.packageName);
+        boolean cap60 = caps != null && caps.cap == GameCaps.MAX_60;
+        int rate = FpsApplier.getEffectiveGameFps(this, e.packageName);
+        FpsApplier.SentRequest sent = FpsApplier.lastRequest(this, e.packageName);
+        boolean stuckPossible = canReportStuck(selected, cap60, rate, sent);
+        if (!stuckPossible) {
+            int next = !selected ? R.string.report_warn_unselected
+                : cap60 ? R.string.game_check_capped60_guide
+                : rate <= 60 ? R.string.report_next_pick_rate
+                : R.string.game_check_apply_guide;
+            TextView warn = UiHelper.text(this, getString(next), 12.5f, UiHelper.COL_WARN, UiHelper.TF_MEDIUM);
             warn.setPadding(dp(2), 0, 0, dp(12));
             c.addView(warn);
         }
@@ -1879,6 +1915,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         String[] results = {"Works above 60", "Stuck at 60", "Not sure"};
         int[] icons = {R.drawable.ui_check, R.drawable.ui_flag, R.drawable.ui_info};
         for (int i = 0; i < 3; i++) {
+            if (i == 0 && (!selected || cap60)) continue;   // above 60 is not Hyper120's doing, or not possible
+            if (i == 1 && !stuckPossible) continue;   // nothing above 60 was asked for, so it cannot be stuck
             final String result = results[i];
             TextView b = UiHelper.button(this, getString(labels[i]), icons[i], i == 0, v -> {
                 holder[0].dismiss();
@@ -1931,7 +1969,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         GradientDrawable d;
         if (on) {
             d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2});
+                new int[]{UiHelper.COL_FILL, UiHelper.COL_FILL_2});
         } else {
             d = new GradientDrawable();
             d.setColor(0);
@@ -1996,7 +2034,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             applyBtn.setText(getString(R.string.btn_sent, res.fps, res.count));
             setButtonIcon(R.drawable.ui_check);
             applyBtn.setBackground(UiHelper.ripple(this,
-                UiHelper.gradientBg(this, 18, UiHelper.COL_TEAL, 0xFF5EEAD4), 18));
+                UiHelper.gradientBg(this, 18, UiHelper.COL_FILL_TEAL, 0xFF5EEAD4), 18));
         } else {
             applyBtn.setText(getString(res.refused ? R.string.health_refused_title : R.string.btn_pk_not_found));
             applyBtn.setBackground(UiHelper.ripple(this,
@@ -2031,7 +2069,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             applyBtn.setText(getString(R.string.check_running, fps));
             setButtonIcon(R.drawable.ui_gauge);
             android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
-                UiHelper.gradientBg(HomeActivity.this, 18, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2), Gravity.START,
+                UiHelper.gradientBg(HomeActivity.this, 18, UiHelper.COL_FILL, UiHelper.COL_FILL_2), Gravity.START,
                 android.graphics.drawable.ClipDrawable.HORIZONTAL);
             applyBtn.setBackground(new android.graphics.drawable.LayerDrawable(new Drawable[]{
                 UiHelper.gradientBg(HomeActivity.this, 18, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.45f), UiHelper.alpha(UiHelper.COL_ACCENT_2, 0.45f)), fill}));
@@ -2110,9 +2148,26 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         check.begin();
     }
 
+    static final int CHECK_FAIL = 0, CHECK_PARTIAL = 1, CHECK_VERIFIED = 2;
+
+    /** Verified: the asked rate was reached. Partial: a lower high rate (90+) was reached and measured. */
+    static int checkVerdict(int requested, int displayHz, float measured) {
+        if (displayHz >= requested - 1 && measured >= requested * 0.95f) return CHECK_VERIFIED;
+        if (displayHz >= 90 && displayHz < requested - 1 && measured >= displayHz * 0.95f) return CHECK_PARTIAL;
+        return CHECK_FAIL;
+    }
+
+    /** The phone's own refresh setting is below what was asked, so raising it may unlock the rate. */
+    static boolean phoneSettingBelow(int requested, int phoneSetting) {
+        return phoneSetting > 0 && phoneSetting < requested;
+    }
+
     private void onCheckDone(int fps, int displayHz, float measured) {
         check = null;
-        boolean verified = displayHz >= fps - 1 && measured >= fps * 0.95f;
+        int verdict = checkVerdict(fps, displayHz, measured);
+        boolean verified = verdict == CHECK_VERIFIED;
+        boolean partial = verdict == CHECK_PARTIAL;
+        boolean raiseSetting = partial && phoneSettingBelow(fps, FpsApplier.getSystemRefreshSetting(this));
         appendLog(String.format(Locale.US, "Check %dHz: display %dHz, Hyper120 test %.1f FPS",
             fps, displayHz, measured));
         resetApplyButton();
@@ -2124,6 +2179,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             UiHelper.alpha(accent, 0.30f), 16));
 
         TextView heading = UiHelper.text(this, verified ? getString(R.string.check_verified)
+            : partial ? getString(R.string.check_partial_title, displayHz, fps)
             : getString(R.string.check_fail_title_unknown, fps), 15, accent, UiHelper.TF_BOLD);
         Drawable icon = getDrawable(verified ? R.drawable.ui_check : R.drawable.ui_info).mutate();
         icon.setTint(accent);
@@ -2141,13 +2197,17 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
         boolean refreshLow = FpsApplier.isRateLocked(this, fps);
         int bodyRes = verified ? R.string.check_result_scope
+            : partial ? (raiseSetting ? R.string.check_partial_raise : R.string.check_partial_choose)
             : refreshLow ? R.string.check_fail_refresh : R.string.check_fail_body;
-        TextView body = UiHelper.text(this, getString(bodyRes), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        TextView body = UiHelper.text(this, partial && !raiseSetting ? getString(bodyRes, displayHz) : getString(bodyRes),
+            13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         body.setLineSpacing(dp(3), 1f);
         checkBox.addView(body, UiHelper.matchWrap(this, 8));
 
         if (!verified) {
-            if (refreshLow) addCheckAction(R.string.health_open_display, v -> UiHelper.openDisplaySettings(this));
+            if (raiseSetting) addCheckAction(R.string.health_open_display, v -> UiHelper.openDisplaySettings(this));
+            else if (partial) { /* the lower rate worked: nothing to report */ }
+            else if (refreshLow) addCheckAction(R.string.health_open_display, v -> UiHelper.openDisplaySettings(this));
             else addCheckAction(R.string.check_report, v -> reportCheck(fps, displayHz, measured));
         } else {
             FpsApplier.recordVerifiedWorking(this);

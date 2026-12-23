@@ -275,7 +275,7 @@ final class DeviceInfo {
     }
 
     private static final Pattern TEMP = Pattern.compile(
-        "Temperature\\{mValue=([-0-9.]+), mType=(-?\\d+), mName=([^,]+)");
+        "Temperature\\{mValue=([-0-9.]+), mType=(-?\\d+), mName=([^,}\\n]+)");
 
     static Temps parseThermal(String dump) {
         Temps t = new Temps();
@@ -285,7 +285,8 @@ final class DeviceInfo {
         while (m.find()) {
             float v;
             try { v = Float.parseFloat(m.group(1)); } catch (Exception e) { continue; }
-            int type = Integer.parseInt(m.group(2));
+            int type;
+            try { type = Integer.parseInt(m.group(2)); } catch (NumberFormatException e) { continue; }
             if (v <= -50 || v > 150) continue;
             switch (type) {
                 case 0: t.cpu = Float.isNaN(t.cpu) ? v : Math.max(t.cpu, v); break;

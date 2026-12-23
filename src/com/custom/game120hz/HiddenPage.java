@@ -160,8 +160,8 @@ final class HiddenPage {
         c.setPadding(dp(4), dp(10), dp(4), dp(10));
         c.setBackground(UiHelper.ripple(a, null, 18));
         android.widget.FrameLayout badge = new android.widget.FrameLayout(a);
-        badge.setBackground(UiHelper.gradientBg(a, 99, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2));
-        badge.addView(UiHelper.icon(a, icon, UiHelper.LIGHT ? 0xFFFFFFFF : UiHelper.COL_ON_PRIMARY, 22),
+        badge.setBackground(UiHelper.gradientBg(a, 99, UiHelper.COL_FILL, UiHelper.COL_FILL_2));
+        badge.addView(UiHelper.icon(a, icon, UiHelper.COL_ON_PRIMARY, 22),
             new android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER));
         c.addView(badge, new LinearLayout.LayoutParams(dp(46), dp(46)));
         TextView t = UiHelper.text(a, a.getString(label), 12.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
@@ -244,8 +244,8 @@ final class HiddenPage {
     private void styleChip(TextView c, boolean on) {
         int color = UiHelper.COL_PRIMARY;
         c.setSelected(on);
-        c.setTextColor(on ? (UiHelper.LIGHT ? 0xFFFFFFFF : UiHelper.COL_ON_PRIMARY) : UiHelper.COL_MUTED);
-        c.setBackground(new InsetDrawable(UiHelper.ripple(a, on ? UiHelper.pillBg(a, color, 0, 99)
+        c.setTextColor(on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED);
+        c.setBackground(new InsetDrawable(UiHelper.ripple(a, on ? UiHelper.pillBg(a, UiHelper.COL_FILL, 0, 99)
             : UiHelper.pillBg(a, UiHelper.alpha(color, 0.06f), UiHelper.alpha(UiHelper.COL_MUTED, 0.28f), 99), 99),
             0, dp(4), 0, dp(4)));
         c.setPadding(dp(15), 0, dp(15), 0);   // after the background: InsetDrawable brings its own

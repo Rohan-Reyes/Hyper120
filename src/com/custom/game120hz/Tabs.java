@@ -115,7 +115,7 @@ final class Tabs {
         b.setGravity(Gravity.CENTER);
         b.setSingleLine(true);
         b.setPadding(UiHelper.dp(a, 12), 0, UiHelper.dp(a, 12), 0);
-        b.setBackground(UiHelper.ripple(a, filled ? UiHelper.gradientBg(a, 99, color, UiHelper.COL_ACCENT_2)
+        b.setBackground(UiHelper.ripple(a, filled ? UiHelper.gradientBg(a, 99, color == UiHelper.COL_PRIMARY ? UiHelper.COL_FILL : color, UiHelper.COL_FILL_2)
             : UiHelper.pillBg(a, UiHelper.alpha(color, 0.08f), UiHelper.alpha(color, 0.4f), 99), 99));
         b.setOnClickListener(l);
         Motion.pressable(b);

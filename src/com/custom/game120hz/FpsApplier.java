@@ -33,6 +33,8 @@ public final class FpsApplier {
     private static final String KEY_SHARE_USAGE = "share_usage";
     private static final Object PING_LOCK = new Object();
     private static final java.util.Map<String, SentRequest> lastRequests = new java.util.HashMap<>();
+    private static final String KEY_LAST_REQ_RATE = "last_req_rate_";
+    private static final String KEY_LAST_REQ_AT = "last_req_at_";
     private static final String KEY_ANON_ID = "anon_id";
     private static final String KEY_LAST_PING = "last_ping_ms";
     private static final String KEY_GAME_FPS_PREFIX = "game_fps_";
@@ -316,21 +318,54 @@ public final class FpsApplier {
         Set<String> ignored = loadIgnoredPackages(ctx);
         PackageManager pm = ctx.getPackageManager();
         List<ApplicationInfo> apps = pm.getInstalledApplications(0);
-        boolean changed = false;
+        Set<String> found = new LinkedHashSet<>();
         String selfPkg = ctx.getPackageName();
         for (ApplicationInfo ai : apps) {
             if (selfPkg.equals(ai.packageName)) continue;
-            if (pm.getLaunchIntentForPackage(ai.packageName) == null) continue;
+            if (pkgs.contains(ai.packageName)) continue;   // already selected: skip the binder call
             if (ignored.contains(ai.packageName)) continue;
             boolean qualify = (addGames && (isGameApp(ai) || GameCaps.get(ai.packageName) != null)) || (addApps && isSmartAppCandidate(ai));
-            if (qualify && pkgs.add(ai.packageName)) {
-                changed = true;
+            if (qualify && pm.getLaunchIntentForPackage(ai.packageName) != null) {
+                found.add(ai.packageName);
             }
         }
-        if (changed) {
-            savePackages(ctx, pkgs);
+        if (found.isEmpty()) return pkgs;
+        // Merge into the freshest saved list, so a toggle made while the scan ran is not overwritten.
+        synchronized (SYNC_LOCK) {
+            Set<String> fresh = loadPackages(ctx);
+            if (fresh.addAll(found)) savePackages(ctx, fresh);
+            return fresh;
         }
-        return pkgs;
+    }
+
+    private static final Object SYNC_LOCK = new Object();
+    private static final java.util.concurrent.ExecutorService SCANNER =
+        java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "hyper120-scan");
+            t.setDaemon(true);
+            return t;
+        });
+    /** The thread the last scan ran on; read by tests. */
+    static volatile Thread lastScanThread;
+
+    /**
+     * Runs {@link #syncInstalledGames} off the main thread (one binder call per installed app is
+     * slow on phones with hundreds of apps) and hands the result to {@code onDone} on the main thread.
+     */
+    public static void syncInstalledGamesAsync(Context ctx, java.util.function.Consumer<Set<String>> onDone) {
+        Context app = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;
+        android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        SCANNER.execute(() -> {
+            lastScanThread = Thread.currentThread();
+            Set<String> result;
+            try {
+                result = syncInstalledGames(app);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Installed-app scan failed", e);
+                return;
+            }
+            if (onDone != null) main.post(() -> onDone.accept(result));
+        });
     }
 
     /** Adds qualifying general apps now and returns how many new apps were added. */
@@ -365,13 +400,36 @@ public final class FpsApplier {
         final long sentAt;
 
         SentRequest(int rate) {
+            this(rate, android.os.SystemClock.elapsedRealtime());
+        }
+
+        SentRequest(int rate, long sentAt) {
             this.rate = rate;
-            this.sentAt = android.os.SystemClock.elapsedRealtime();
+            this.sentAt = sentAt;
         }
     }
 
     static SentRequest lastRequest(String pkg) {
-        return lastRequests.get(pkg);
+        synchronized (lastRequests) {
+            return lastRequests.get(pkg);
+        }
+    }
+
+    /** The last request for a game, also from an earlier run of the app (the map dies with the process). */
+    static SentRequest lastRequest(Context ctx, String pkg) {
+        if (pkg == null) return null;
+        SentRequest mem = lastRequest(pkg);
+        if (mem != null || ctx == null) return mem;
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            int rate = sp.getInt(KEY_LAST_REQ_RATE + pkg, 0);
+            long at = sp.getLong(KEY_LAST_REQ_AT + pkg, 0L);
+            if (rate <= 0 || at <= 0) return null;
+            long age = Math.max(0L, System.currentTimeMillis() - at);
+            return new SentRequest(rate, android.os.SystemClock.elapsedRealtime() - age);
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     public static boolean isPowerKeeperInstalled(Context ctx) {
@@ -391,6 +449,7 @@ public final class FpsApplier {
         boolean pkFound = isPowerKeeperInstalled(ctx);
         List<String> sent = new ArrayList<>();
         String refusal = null;
+        SharedPreferences.Editor remember = null;
         PackageManager pm = ctx.getPackageManager();
         for (String pkg : pkgs) {
             String trimmed = pkg.trim();
@@ -415,9 +474,17 @@ public final class FpsApplier {
                 Log.w(TAG, "override refused: " + refusal);
                 break;
             }
-            if (pkFound) lastRequests.put(trimmed, new SentRequest(rate));
+            if (pkFound) {
+                synchronized (lastRequests) {
+                    lastRequests.put(trimmed, new SentRequest(rate));
+                }
+                if (remember == null) remember = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+                remember.putInt(KEY_LAST_REQ_RATE + trimmed, rate)
+                    .putLong(KEY_LAST_REQ_AT + trimmed, System.currentTimeMillis());
+            }
             sent.add(trimmed);
         }
+        if (remember != null) remember.apply();
         Log.i(TAG, "applyTargetFps: fps=" + fps + " sent=" + sent.size() + " powerKeeperFound=" + pkFound + " pkgs=" + sent);
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (refusal != null) sp.edit().putString(KEY_SEND_REFUSED, refusal).apply();

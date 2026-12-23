@@ -40,6 +40,8 @@ public final class UiHelper {
     public static int COL_ACCENT_2 = Color.parseColor("#818CF8");
     public static final int COL_INDIGO = Color.parseColor("#6366F1");
     public static int COL_TEAL = Color.parseColor("#2DD4BF");
+    /** Filled buttons and badges. Brighter than COL_PRIMARY in the light theme, always under a COL_ON_PRIMARY label. */
+    public static int COL_FILL = Color.parseColor("#63BDF3"), COL_FILL_2 = Color.parseColor("#8488F2"), COL_FILL_TEAL = Color.parseColor("#2DD4BF");
     public static final int COL_ON_PRIMARY = Color.parseColor("#04121C");
     public static int COL_TEXT = Color.parseColor("#F1F5F9");
     public static int COL_MUTED = Color.parseColor("#8B97AC");
@@ -61,6 +63,31 @@ public final class UiHelper {
     public static final Typeface TF_DISPLAY = Typeface.create("sans-serif-black", Typeface.NORMAL);
 
     private UiHelper() {}
+
+    static final int REQ_NOTIFICATIONS = 33;
+
+    /**
+     * Android 13+ hides the service and overlay notifications until the user allows them. Asked once,
+     * ever, and only from something the user just did. Nothing depends on the answer.
+     * True when the system dialog was requested.
+     */
+    static boolean askNotifications(Activity a) {
+        if (android.os.Build.VERSION.SDK_INT < 33) return false;
+        String permission = android.Manifest.permission.POST_NOTIFICATIONS;
+        if (a.checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) return false;
+        android.content.SharedPreferences sp = a.getSharedPreferences("hyper120_tips", android.content.Context.MODE_PRIVATE);
+        if (sp.getBoolean("asked_notifications", false)) return false;
+        sp.edit().putBoolean("asked_notifications", true).apply();
+        a.requestPermissions(new String[]{permission}, REQ_NOTIFICATIONS);
+        return true;
+    }
+
+    /** Just allowed: notifications posted while blocked were dropped, so the running services post them again. */
+    static void onNotificationResult(android.content.Context c, int[] results) {
+        if (results.length == 0 || results[0] != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+        if (FpsApplier.isAutoEnabled(c)) Auto120Service.start(c);
+        OverlayService.sync(c);
+    }
 
     public static int dp(Activity act, float v) {
         return Math.round(v * act.getResources().getDisplayMetrics().density);
@@ -214,7 +241,9 @@ public final class UiHelper {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(0, 0, 0, dp(act, 8));
-        bar.addView(iconButton(act, R.drawable.ui_back, v -> act.finish()));
+        FrameLayout back = iconButton(act, R.drawable.ui_back, v -> act.finish());
+        back.setContentDescription(act.getString(R.string.back));
+        bar.addView(back);
         TextView t = text(act, title, 20, COL_TEXT, TF_BOLD);
         t.setPadding(dp(act, 14), 0, 0, 0);
         bar.addView(t);
@@ -406,7 +435,7 @@ public final class UiHelper {
 
     public static void styleButton(Activity act, TextView b, boolean primary) {
         Drawable bg = primary
-            ? gradientBg(act, 18, COL_PRIMARY, COL_ACCENT_2)
+            ? gradientBg(act, 18, COL_FILL, COL_FILL_2)
             : glass(act, 18);
         b.setBackground(ripple(act, bg, 18));
     }
@@ -479,7 +508,9 @@ public final class UiHelper {
     }
 
     public static void openUrl(Activity act, String url) {
-        act.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        if (!tryStart(act, new Intent(Intent.ACTION_VIEW, Uri.parse(url)))) {
+            android.widget.Toast.makeText(act, R.string.hidden_blocked, android.widget.Toast.LENGTH_LONG).show();
+        }
     }
 
     // ---------- Keep-alive helpers ----------

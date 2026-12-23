@@ -477,6 +477,8 @@ final class Glass {
         private final float radius, stroke, density;
         private final int tint;
         private final boolean dense;
+        private final android.graphics.Matrix gm = new android.graphics.Matrix();
+        private boolean litLight, touchLight;
         private float lastLx = 9, lastLy = 9;
         private float hx = -1, hy = -1;
         private boolean pressed;
@@ -541,12 +543,24 @@ final class Glass {
             float sx = cx + lx * reach, sy = cy + ly * reach;
             int hot = tint != 0 ? UiHelper.alpha(Theme.mix(tint, 0xFFFFFFFF, 0.45f), 0.9f)
                 : UiHelper.alpha(0xFFFFFFFF, light ? 1f : 0.55f);
-            rim.setShader(new RadialGradient(sx, sy, reach * 1.25f, new int[]{hot, UiHelper.alpha(hot, 0.25f), 0x00FFFFFF},
-                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+            // built once as unit gradients at the origin, then only moved and scaled
+            if (rim.getShader() == null || sheen.getShader() == null || litLight != light) {
+                litLight = light;
+                rim.setShader(new RadialGradient(0, 0, 1f, new int[]{hot, UiHelper.alpha(hot, 0.25f), 0x00FFFFFF},
+                    new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+                sheen.setShader(new RadialGradient(0, 0, 1f,
+                    new int[]{UiHelper.alpha(0xFFFFFFFF, light ? 0.45f : 0.075f), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            }
+            place(rim.getShader(), sx, sy, reach * 1.25f);
             // sheen: a broad soft reflection across the face, offset toward the light
-            float gx = cx + lx * w * 0.35f, gy = cy + ly * h * 0.55f;
-            sheen.setShader(new RadialGradient(gx, gy, Math.max(w, h) * 0.75f,
-                new int[]{UiHelper.alpha(0xFFFFFFFF, light ? 0.45f : 0.075f), 0x00FFFFFF}, null, Shader.TileMode.CLAMP));
+            place(sheen.getShader(), cx + lx * w * 0.35f, cy + ly * h * 0.55f, Math.max(w, h) * 0.75f);
+        }
+
+        /** Puts a unit gradient at (x, y) with the given radius. */
+        private void place(Shader s, float x, float y, float radius) {
+            gm.setScale(radius, radius);
+            gm.postTranslate(x, y);
+            s.setLocalMatrix(gm);
         }
 
         private static Object lensShader;   // RuntimeShader; one for all, each draw keeps its own uniforms
@@ -647,8 +661,13 @@ final class Glass {
                 if (b.height() <= 2 * b.width()) c.drawRoundRect(r, rr, rr, sheen);   // it would wash over a long list
             }
             if (pressAmt > 0.01f && hx >= 0) {   // light follows the finger while pressed
-                touch.setShader(new RadialGradient(hx, hy, Math.max(b.width(), b.height()) * 0.6f,
-                    UiHelper.alpha(0xFFFFFFFF, (UiHelper.LIGHT ? 0.35f : 0.12f) * pressAmt), 0x00FFFFFF, Shader.TileMode.CLAMP));
+                if (touch.getShader() == null || touchLight != UiHelper.LIGHT) {   // unit gradient at the origin, placed by matrix
+                    touchLight = UiHelper.LIGHT;
+                    touch.setShader(new RadialGradient(0, 0, 1f,
+                        UiHelper.alpha(0xFFFFFFFF, touchLight ? 0.35f : 0.12f), 0x00FFFFFF, Shader.TileMode.CLAMP));
+                }
+                place(touch.getShader(), hx, hy, Math.max(b.width(), b.height()) * 0.6f);
+                touch.setAlpha(Math.round(255 * pressAmt));
                 c.drawRoundRect(r, rr, rr, touch);
             }
             float i = stroke / 2f;

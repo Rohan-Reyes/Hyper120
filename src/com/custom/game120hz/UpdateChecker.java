@@ -156,9 +156,12 @@ final class UpdateChecker {
     }
 
     private static int num(String s) {
+        // First run of digits only ("v5" -> 5, "0-rc1" -> 0); empty or oversized -> 0.
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(s);
+        if (!m.find()) return 0;
         try {
-            return Integer.parseInt(s.replaceAll("[^0-9]", ""));
-        } catch (Exception e) {
+            return Integer.parseInt(m.group());
+        } catch (NumberFormatException e) {
             return 0;
         }
     }

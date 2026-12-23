@@ -428,7 +428,7 @@ final class AboutPage {
                     }
                 }
                 final String target = apkUrl;
-                final boolean newer = compareVersions(tag, currentVer) > 0;
+                final boolean newer = UpdateChecker.compare(tag, currentVer) > 0;
                 main.post(() -> {
                     checking = false;
                     if (newer) {
@@ -451,26 +451,6 @@ final class AboutPage {
                 if (conn != null) conn.disconnect();
             }
         }).start();
-    }
-
-    private static int compareVersions(String a, String b) {
-        String[] pa = a.split("\\.");
-        String[] pb = b.split("\\.");
-        int len = Math.max(pa.length, pb.length);
-        for (int i = 0; i < len; i++) {
-            int va = i < pa.length ? parseDigits(pa[i]) : 0;
-            int vb = i < pb.length ? parseDigits(pb[i]) : 0;
-            if (va != vb) return Integer.compare(va, vb);
-        }
-        return 0;
-    }
-
-    private static int parseDigits(String s) {
-        try {
-            return Integer.parseInt(s.replaceAll("[^0-9]", ""));
-        } catch (Exception e) {
-            return 0;
-        }
     }
 
     private int dp(float v) {

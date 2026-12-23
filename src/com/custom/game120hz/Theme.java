@@ -26,8 +26,11 @@ final class Theme {
         UiHelper.LIGHT = light;
         if (light) {
             // Accents are tuned for dark backgrounds; darken them so text and icons keep contrast on white.
-            UiHelper.COL_PRIMARY = mix(a[0], 0xFF000000, 0.22f);
-            UiHelper.COL_ACCENT_2 = mix(a[1], 0xFF000000, 0.15f);
+            UiHelper.COL_PRIMARY = mix(a[0], 0xFF000000, 0.44f);
+            UiHelper.COL_ACCENT_2 = mix(a[1], 0xFF000000, 0.34f);
+            UiHelper.COL_FILL = mix(a[0], 0xFF000000, 0.12f);
+            UiHelper.COL_FILL_2 = mix(a[1], 0xFF000000, 0.08f);
+            UiHelper.COL_FILL_TEAL = 0xFF0D9488;
             UiHelper.COL_BG = 0xFFF2F4F8;
             UiHelper.COL_SURFACE = 0xFFFFFFFF;
             UiHelper.COL_SURFACE_2 = 0xFFEEF1F6;
@@ -36,10 +39,10 @@ final class Theme {
             UiHelper.COL_DIVIDER = 0xFFE7EBF1;
             UiHelper.COL_TEXT = 0xFF0F172A;
             UiHelper.COL_MUTED = 0xFF526071;
-            UiHelper.COL_DIM = 0xFF8792A5;
-            UiHelper.COL_TEAL = 0xFF0D9488;
-            UiHelper.COL_WARN = 0xFFC27803;
-            UiHelper.COL_ERROR = 0xFFDC2626;
+            UiHelper.COL_DIM = 0xFF5C6370;
+            UiHelper.COL_TEAL = 0xFF0A6F66;
+            UiHelper.COL_WARN = 0xFF8C5602;
+            UiHelper.COL_ERROR = 0xFFD32424;
             UiHelper.COL_HERO_A = mix(0xFFFFFFFF, a[0], 0.16f);
             UiHelper.COL_HERO_B = mix(0xFFFFFFFF, a[1], 0.14f);
             UiHelper.COL_LOG_BG = 0xFF101722;
@@ -49,7 +52,10 @@ final class Theme {
         UiHelper.COL_ACCENT_2 = a[1];
         UiHelper.COL_TEXT = 0xFFF1F5F9;
         UiHelper.COL_MUTED = 0xFF8B97AC;
-        UiHelper.COL_DIM = 0xFF5A6478;
+        UiHelper.COL_FILL = a[0];
+        UiHelper.COL_FILL_2 = a[1];
+        UiHelper.COL_FILL_TEAL = 0xFF2DD4BF;
+        UiHelper.COL_DIM = 0xFF7E8696;
         UiHelper.COL_TEAL = 0xFF2DD4BF;
         UiHelper.COL_WARN = 0xFFFBBF24;
         UiHelper.COL_ERROR = 0xFFF87171;

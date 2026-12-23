@@ -49,6 +49,7 @@
     <string name="report_yes">Sí, 90/120 funciona</string>
     <string name="report_no">No, se queda en 60</string>
     <string name="report_unsure">No estoy seguro</string>
+    <string name="report_next_pick_rate">Elige 90 o 120 Hz para este juego y toca Aplicar primero. A 60 Hz no puede quedarse atascado.</string>
     <string name="game_rate_saved">%1$s usará %2$dHz</string>
     <string name="game_rate_default">%s usa la tasa principal</string>
 
@@ -164,6 +165,9 @@
     <string name="check_fail_title_unknown">No se pudo confirmar %d Hz</string>
     <string name="check_fail_refresh">La tasa de refresco del móvil está demasiado baja. Pon Ajustes → Pantalla → Tasa de refresco en la opción más alta y vuelve a tocar Aplicar.</string>
     <string name="check_fail_body">Vuelve a pulsar Aplicar. Si la prueba sigue por debajo de la frecuencia solicitada, envía un informe de compatibilidad.</string>
+    <string name="check_partial_title">%1$d Hz confirmados, %2$d Hz no alcanzados</string>
+    <string name="check_partial_raise">Sube Ajustes → Pantalla → Frecuencia de actualización, o elige la frecuencia menor.</string>
+    <string name="check_partial_choose">Tu pantalla funcionó a %d Hz. Elige esa frecuencia o vuelve a pulsar Aplicar.</string>
     <string name="check_retry">Reintentar</string>
     <string name="check_report">Reportar en GitHub</string>
     <string name="check_faq">Ver la FAQ</string>

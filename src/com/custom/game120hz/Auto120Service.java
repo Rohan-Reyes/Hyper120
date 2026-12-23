@@ -43,11 +43,10 @@ public class Auto120Service extends Service {
     private final Runnable periodicApply = new Runnable() {
         @Override
         public void run() {
+            if (powerManager != null && !powerManager.isInteractive()) return;   // screen off: SCREEN_ON restarts the beat
             FpsApplier.markServiceAlive(Auto120Service.this);
             Plus.serviceTick(Auto120Service.this);
-            if (powerManager == null || powerManager.isInteractive()) {
-                applyInBackground(FpsApplier.loadPackages(Auto120Service.this));
-            }
+            applyInBackground(FpsApplier.loadPackages(Auto120Service.this));
             handler.postDelayed(this, REFRESH_INTERVAL_MS);
         }
     };
@@ -72,13 +71,21 @@ public class Auto120Service extends Service {
         screenReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
+                if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                    handler.removeCallbacks(periodicApply);
+                    GameWatcher.pause();
+                } else if (Intent.ACTION_SCREEN_ON.equals(intent.getAction())) {
                     FpsApplier.markServiceAlive(context);
                     applyInBackground(FpsApplier.loadPackages(context));
+                    handler.removeCallbacks(periodicApply);
+                    handler.postDelayed(periodicApply, REFRESH_INTERVAL_MS);
+                    GameWatcher.resume();
                 }
             }
         };
-        registerReceiver(screenReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
+        IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        screen.addAction(Intent.ACTION_SCREEN_OFF);
+        registerReceiver(screenReceiver, screen);
         // Android does not deliver this one to manifest receivers, so it only works from here
         IntentFilter added = new IntentFilter(Intent.ACTION_PACKAGE_ADDED);
         added.addDataScheme("package");
@@ -90,7 +97,7 @@ public class Auto120Service extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (refused) return START_NOT_STICKY;
-        applyInBackground(FpsApplier.syncInstalledGames(this));
+        FpsApplier.syncInstalledGamesAsync(this, this::applyInBackground);   // apply stays on the main thread, like the beat
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm != null) {
             nm.notify(NOTIF_ID, buildNotification());

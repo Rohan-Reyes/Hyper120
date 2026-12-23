@@ -69,7 +69,7 @@ HyperOS and MIUI quietly cap many games at **60Hz**, even when your screen is se
 | **Report a game** | Long-press → *Check this game* → *Report* opens a GitHub issue with the game version, your phone, ROM version and region filled in. |
 | **Setup guide & health check** | A first-launch guide explains game limits and walks you through Autostart and battery settings. The home screen warns you if HyperOS stopped Hyper120 in the background. |
 | **Home-screen widget** | Shows the current rate and lets you switch it or turn Hyper120 on/off. Add it from **About → Add home-screen widget**, or long-press your home screen → **Widgets** → **Hyper120** (with preview). On HyperOS, first allow **App info → Other permissions → Home screen shortcuts**; the app walks you through it. |
-| **Languages** | English, Español, Bahasa Indonesia. |
+| **Languages** | English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, Tiếng Việt, Filipino. |
 | **Quick Settings tile** | Turn the background override on or off from Control Center. The tile shows the current rate and app count. |
 | **Activity log** | See each broadcast sent to PowerKeeper, with timestamps. |
 | **Bug & device reports** | One tap opens a GitHub issue pre-filled with your device, Android version, panel max and tester result. |
@@ -157,7 +157,7 @@ The app tags these games in its list (`UP TO 120`, `90 MAX`, `60 MAX`) and downl
 <!-- games:table -->
 | ✅ Up to 120 (turn it on in the game) | 🔵 90 max | 🟠 60 max (game's own limit) |
 |---|---|---|
-| **Mobile Legends: Bang Bang**: HyperOS 4 working report on Redmi K90 Pro Max | **Free Fire / Free Fire MAX / India / VN**: Up to 90 FPS where supported; mixed results on some devices | **PUBGM FLASH**: Self-capped at ~50–60 FPS |
+| **Mobile Legends: Bang Bang**: HyperOS 4 working report on Redmi K90 Pro Max | **Free Fire / Free Fire MAX / India / VN**: Free Fire decides which phones go above 60 FPS | **PUBGM FLASH**: Self-capped at ~50–60 FPS |
 | **Call of Duty: Mobile**: FPS varies by device, regional build and game mode |  | **Roblox**: Capped at 60. Measured: 60 FPS while the screen ran at 120Hz |
 | **PUBG Mobile / BGMI**: Graphics: Smooth → Frame Rate: Ultra Extreme |  | **Genshin Impact**: 120 is iPhone / iPad only |
 | **Honor of Kings**: Settings → Graphics → 120 FPS |  | **Honkai: Star Rail**: 120 is iPhone / iPad only |

@@ -49,6 +49,7 @@
     <string name="report_yes">Có, 90/120 chạy được</string>
     <string name="report_no">Không, kẹt ở 60</string>
     <string name="report_unsure">Không chắc</string>
+    <string name="report_next_pick_rate">Hãy chọn 90 hoặc 120 Hz cho game này và nhấn Áp dụng trước. Ở 60 Hz thì không thể bị kẹt.</string>
     <string name="game_rate_saved">%1$s sẽ dùng %2$dHz</string>
     <string name="game_rate_default">%s theo tần số chung</string>
     <string name="about_version">Phiên bản %s</string>
@@ -149,6 +150,9 @@
     <string name="check_fail_title_unknown">Chưa xác nhận được %d Hz</string>
     <string name="check_fail_refresh">Cài đặt tần số quét của máy quá thấp. Đặt Cài đặt → Màn hình → Tần số quét ở mức cao nhất rồi chạm Áp dụng lại.</string>
     <string name="check_fail_body">Thử Áp dụng lại. Nếu bài thử màn hình vẫn thấp hơn tần số yêu cầu, hãy gửi báo cáo tương thích.</string>
+    <string name="check_partial_title">Đã xác nhận %1$d Hz, chưa đạt %2$d Hz</string>
+    <string name="check_partial_raise">Hãy tăng Cài đặt → Màn hình → Tần số quét, hoặc chọn tần số thấp hơn.</string>
+    <string name="check_partial_choose">Màn hình của bạn chạy ở %d Hz. Hãy chọn tần số đó, hoặc nhấn Áp dụng lại.</string>
     <string name="check_retry">Thử lại</string>
     <string name="check_report">Báo cáo trên GitHub</string>
     <string name="check_faq">Đọc FAQ</string>

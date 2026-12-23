@@ -48,6 +48,7 @@
     <string name="report_yes">Ya, 90/120 berfungsi</string>
     <string name="report_no">Tidak, tetap 60</string>
     <string name="report_unsure">Tidak yakin</string>
+    <string name="report_next_pick_rate">Pilih 90 atau 120 Hz untuk game ini dan ketuk Terapkan dulu. Pada 60 Hz tidak bisa dibilang macet.</string>
     <string name="game_rate_saved">%1$s akan memakai %2$dHz</string>
     <string name="game_rate_default">%s mengikuti refresh rate utama</string>
 
@@ -163,6 +164,9 @@
     <string name="check_fail_title_unknown">Tidak bisa memastikan %d Hz</string>
     <string name="check_fail_refresh">Pengaturan refresh rate HP terlalu rendah. Atur Setelan → Tampilan → Kecepatan refresh ke opsi tertinggi, lalu ketuk Terapkan lagi.</string>
     <string name="check_fail_body">Ketuk Terapkan lagi. Jika hasil tes layar tetap di bawah refresh rate yang diminta, kirim laporan kompatibilitas.</string>
+    <string name="check_partial_title">%1$d Hz terkonfirmasi, %2$d Hz tidak tercapai</string>
+    <string name="check_partial_raise">Naikkan Pengaturan → Layar → Refresh rate, atau pilih rate yang lebih rendah.</string>
+    <string name="check_partial_choose">Layar Anda berjalan di %d Hz. Pilih rate itu, atau ketuk Terapkan lagi.</string>
     <string name="check_retry">Coba lagi</string>
     <string name="check_report">Lapor di GitHub</string>
     <string name="check_faq">Baca FAQ</string>

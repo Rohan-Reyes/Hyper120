@@ -16,6 +16,7 @@ import android.graphics.Typeface;
 import android.os.Build;
 import android.os.IBinder;
 import android.provider.Settings;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -69,6 +70,8 @@ public class OverlayService extends Service {
 
     static final String ACTION_TOGGLE_LOCK = "com.custom.game120hz.OVERLAY_LOCK";
     static final String ACTION_STOP = "com.custom.game120hz.OVERLAY_STOP";
+    /** Set by sync's plain-start fallback: the service may then run without being foreground. */
+    static final String EXTRA_PLAIN = "plain";
     private static final String CHANNEL_ID = "hyper120_overlay";
     private static final int NOTIF_ID = 121;
 
@@ -86,6 +89,7 @@ public class OverlayService extends Service {
     private int accent;
     private Set<String> selected;
     private ValueAnimator snapAnim;
+    private boolean refused;
 
     // ---------------------------------------------------------------- prefs
 
@@ -133,7 +137,7 @@ public class OverlayService extends Service {
         } catch (Exception background) {
             // Android 12+ refuses foreground starts from the background. While the override service
             // runs the process is already foreground, so a plain start works and is just as safe.
-            try { c.startService(i); } catch (Exception ignored) {   // the next app open syncs it
+            try { c.startService(i.putExtra(EXTRA_PLAIN, true)); } catch (Exception ignored) {   // the next app open syncs it
             }
         }
     }
@@ -148,12 +152,20 @@ public class OverlayService extends Service {
         createChannel();
         try {
             startForeground(NOTIF_ID, notification());
-        } catch (Exception background) {   // started as a plain service: Auto120Service keeps the process up
+        } catch (Exception background) {
+            // A plain start (sync's fallback) may run without it: Auto120Service keeps the process up.
+            // After startForegroundService, though, the app would be killed ~5 s later: onStartCommand gives up.
+            Log.w("Hyper120", "overlay foreground refused: " + background);
+            refused = true;
         }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        if (refused && (intent == null || !intent.getBooleanExtra(EXTRA_PLAIN, false))) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             sp(this).edit().putBoolean(K_ON, false).apply();

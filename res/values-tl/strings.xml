@@ -50,6 +50,7 @@
     <string name="report_yes">Oo, gumagana ang 90/120</string>
     <string name="report_no">Hindi, stuck sa 60</string>
     <string name="report_unsure">Hindi sure</string>
+    <string name="report_next_pick_rate">Pumili muna ng 90 o 120 Hz para sa larong ito at i-tap ang Apply. Sa 60 Hz, hindi ito maituturing na stuck.</string>
     <string name="game_rate_saved">Gagamit ang %1$s ng %2$dHz</string>
     <string name="game_rate_default">Susunod ang %s sa main rate</string>
     <string name="about_version">Version %s</string>
@@ -150,6 +151,9 @@
     <string name="check_fail_title_unknown">Hindi ma-confirm ang %d Hz</string>
     <string name="check_fail_refresh">Masyadong mababa ang refresh rate setting ng phone mo. Itakda sa pinakamataas ang Settings → Display → Refresh rate, tapos i-tap ulit ang Apply.</string>
     <string name="check_fail_body">Subukan ulit ang Apply. Kung mas mababa pa rin sa hininging rate ang display test, magpadala ng compatibility report.</string>
+    <string name="check_partial_title">Nakumpirma ang %1$d Hz, hindi naabot ang %2$d Hz</string>
+    <string name="check_partial_raise">Itaas ang Settings → Display → Refresh rate, o piliin ang mas mababang rate.</string>
+    <string name="check_partial_choose">Tumakbo ang screen mo sa %d Hz. Piliin ang rate na iyon, o i-tap ulit ang Apply.</string>
     <string name="check_retry">Subukan ulit</string>
     <string name="check_report">I-report sa GitHub</string>
     <string name="check_faq">Basahin ang FAQ</string>

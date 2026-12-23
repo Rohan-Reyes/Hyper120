@@ -34,7 +34,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     private final Activity a;
     private GaugeView gauge;
     private MotionBarView motion;
-    private TextView chip, verdict;
+    private TextView chip, verdict, report;
     private View tDisplay, tTesting;
     private final List<TextView> segs = new ArrayList<>();
     private final long[] intervals = new long[1024];
@@ -128,6 +128,8 @@ final class CheckPage implements Choreographer.FrameCallback {
         row.setLayoutParams(UiHelper.matchWrap(a, 10));
         TextView copy = UiHelper.button(a, s(R.string.tester_copy), R.drawable.ui_copy, false, v -> Tabs.copy(a, report()));
         TextView rep = UiHelper.button(a, s(R.string.tester_report), R.drawable.ui_flag, false, v -> openIssue());
+        report = rep;
+        setReportReady(false);
         LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, dp(52), 1f);
         l1.rightMargin = dp(5);
         LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, dp(52), 1f);
@@ -185,12 +187,13 @@ final class CheckPage implements Choreographer.FrameCallback {
         for (TextView o : segs) {
             boolean on = (Integer) o.getTag() == fps;
             o.setTextColor(on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED);
-            o.setBackground(on ? UiHelper.gradientBg(a, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2) : UiHelper.ripple(a, null, 12));
+            o.setBackground(on ? UiHelper.gradientBg(a, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2) : UiHelper.ripple(a, null, 12));
         }
         Tabs.valueOf(tTesting).setText(s(R.string.hz_value, fps));
         resetSamples();
         UiHelper.setChip(a, chip, s(R.string.tester_measuring_at, fps), UiHelper.COL_PRIMARY);
         verdict.setText(s(R.string.tester_keep_open));
+        setReportReady(false);
     }
 
     @Override
@@ -246,6 +249,7 @@ final class CheckPage implements Choreographer.FrameCallback {
         int expected = Math.min(testFps, maxHz);
         if (measuredFps > 0) gauge.setValue(measuredFps);
         if (collectedNs < 1_500_000_000L) return;
+        setReportReady(reportReady(collectedNs, measuredFps));
         Tabs.valueOf(tDisplay).setText(s(R.string.hz_value, Math.round(displayHz)));
         boolean high = displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
         if (!FpsApplier.isPowerKeeperInstalled(a)) {
@@ -270,15 +274,34 @@ final class CheckPage implements Choreographer.FrameCallback {
                 displayHz, measuredFps, onTimePct) + "\n" + FpsApplier.backgroundReport(a);
     }
 
+    /** A measurement is finished once 1.5 s of frames after warm-up exist and stats were computed. */
+    static boolean reportReady(long collectedNs, float measuredFps) {
+        return collectedNs >= 1_500_000_000L && measuredFps > 0;
+    }
+
+    /** Issue title suffix. Never "Works" at 60 Hz or below: the triage workflow closes such titles as confirmed. */
+    static String issueVerdict(int expected, float displayHz, float measuredFps, int testedHz) {
+        int fps = Math.round(measuredFps);
+        if (expected <= 60) return "Tested at " + testedHz + " Hz (" + fps + " FPS)";
+        return displayHz >= expected - 1 && measuredFps >= expected * 0.95f
+            ? "Works (" + fps + " FPS)" : "Clamped at " + fps + " FPS";
+    }
+
+    private void setReportReady(boolean ready) {
+        if (report == null) return;
+        report.setEnabled(ready);
+        report.setAlpha(ready ? 1f : 0.4f);
+    }
+
     private void openIssue() {
         if (!FpsApplier.isPowerKeeperInstalled(a)) {
             Toast.makeText(a, s(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
             return;
         }
+        if (!reportReady(collectedNs, measuredFps)) return;
         try {
             int expected = Math.min(testFps, maxHz);
-            String v = displayHz >= expected - 1 && measuredFps >= expected * 0.95f
-                ? "Works (" + Math.round(measuredFps) + " FPS)" : "Clamped at " + Math.round(measuredFps) + " FPS";
+            String v = issueVerdict(expected, displayHz, measuredFps, testFps);
             String title = "[Compatibility] " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") - " + v;
             String body = "### Device & Tester Output\n```\n" + report() + "\n```\n\n### Games Tested & Notes\n- Games tested:\n";
             UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + URLEncoder.encode(title, "UTF-8")

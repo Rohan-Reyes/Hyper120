@@ -481,7 +481,7 @@ final class ToolsTab {
             TextView o = UiHelper.text(a, s(names[i]), 12, on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED, UiHelper.TF_BOLD);
             o.setGravity(Gravity.CENTER);
             o.setSingleLine(true);
-            o.setBackground(on ? UiHelper.gradientBg(a, 12, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2) : UiHelper.ripple(a, null, 12));
+            o.setBackground(on ? UiHelper.gradientBg(a, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2) : UiHelper.ripple(a, null, 12));
             o.setOnClickListener(v -> { h[0].dismiss(); renderDebloater(pkgs, t, haveStatus); });
             seg.addView(o, new LinearLayout.LayoutParams(0, dp(36), 1f));
         }
