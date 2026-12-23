@@ -37,6 +37,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     private TextView chip, verdict, report;
     private View tDisplay, tTesting;
     private final List<TextView> segs = new ArrayList<>();
+    private GlassSegment rateSwitch;
     private final long[] intervals = new long[1024];
     private int iHead, iCount;
     private long lastFrameNs, warmUntilNs, lastReadoutNs, collectedNs;
@@ -88,17 +89,15 @@ final class CheckPage implements Choreographer.FrameCallback {
         mp.topMargin = dp(2);
         mp.bottomMargin = dp(14);
         card.addView(motion, mp);
-        LinearLayout seg = new LinearLayout(a);
-        seg.setBackground(UiHelper.pillBg(a, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
-        seg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        GlassSegment seg = new GlassSegment(a);
         for (int fps : FpsApplier.selectableRates(a)) {
             TextView o = UiHelper.text(a, fps + " Hz", 14, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
-            o.setGravity(Gravity.CENTER);
             o.setTag(fps);
             o.setOnClickListener(v -> { Motion.tick(v); startTest(fps); });
-            seg.addView(o, new LinearLayout.LayoutParams(0, dp(40), 1f));
+            seg.add(o);
             segs.add(o);
         }
+        rateSwitch = seg;
         card.addView(seg, UiHelper.matchWrap(a, 0));
         root.addView(card);
 
@@ -184,11 +183,7 @@ final class CheckPage implements Choreographer.FrameCallback {
         testFps = fps;
         FpsApplier.applyTargetFps(a, java.util.Collections.singleton(a.getPackageName()), fps);
         setWindowRate(fps);
-        for (TextView o : segs) {
-            boolean on = (Integer) o.getTag() == fps;
-            o.setTextColor(on ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_MUTED);
-            o.setBackground(on ? UiHelper.gradientBg(a, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2) : UiHelper.ripple(a, null, 12));
-        }
+        for (int i = 0; i < segs.size(); i++) if ((Integer) segs.get(i).getTag() == fps) rateSwitch.setSelected(i, true);
         Tabs.valueOf(tTesting).setText(s(R.string.hz_value, fps));
         resetSamples();
         UiHelper.setChip(a, chip, s(R.string.tester_measuring_at, fps), UiHelper.COL_PRIMARY);

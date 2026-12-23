@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://hyper120.aten-systems.site/assets/banner.png" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="assets/site.css?v=3" />
+  <link rel="stylesheet" href="assets/site.css?v=5" />
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -46,10 +46,9 @@
     <div class="wrap nav">
       <a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="34" height="34" />Hyper120</a>
       <nav class="nav-links" aria-label="Main">
-        <a href="#how">How it works</a>
-        <a href="#screens">Screens</a>
         <a href="#install">Install</a>
         <a href="supported.html">Phones &amp; games</a>
+        <a href="supporters.html">Supporters</a>
         <a href="#faq">FAQ</a>
       </nav>
       <div class="nav-actions">
@@ -64,194 +63,44 @@
     <section class="hero" aria-labelledby="h1">
       <div class="wrap hero-grid">
         <div>
-          <div class="badge"><i></i>Free &amp; open source · for Xiaomi, Redmi and POCO</div>
-          <h1 id="h1">Ask for <span class="grad-t">120&nbsp;Hz</span> in your games.<br />Nothing else changes.</h1>
-          <p class="lede">
-            HyperOS caps many games at 60Hz even when your screen is set to 120. Hyper120 lifts the cap
-            <b>only for the games you choose</b>. No root, no PC. It needs Xiaomi's PowerKeeper, which stays on.
-          </p>
+          <div class="badge"><i></i><span>Free<span class="wide"> &amp; open source</span> · <span class="wide">for </span>Xiaomi, Redmi and POCO</span></div>
+          <h1 id="h1">Your games at <span class="grad-t"><span data-count="120" data-from="60">120</span>&nbsp;Hz</span></h1>
+          <p class="lede">HyperOS holds many games at 60. Hyper120 lifts that, <b>only for the games you pick</b>.</p>
           <div class="cta">
             <a class="btn btn-primary js-dl" href="/download?src=hero" rel="noopener">
-              <svg aria-hidden="true"><use href="#i-download"/></svg><span class="js-dl-label">Download APK · v5.0</span>
+              <svg aria-hidden="true"><use href="#i-download"/></svg><span class="js-dl-label">Download<span class="wide"> APK</span> · v5.0</span>
             </a>
             <a class="btn btn-ghost" href="https://github.com/Rohan-Reyes/Hyper120" target="_blank" rel="noopener">
-              <svg aria-hidden="true"><use href="#i-code"/></svg>Source on GitHub
+              <svg aria-hidden="true"><use href="#i-code"/></svg><span><span class="wide">Source on </span>GitHub</span>
             </a>
           </div>
-          <p class="cta-note"><b>v5.0 is the current release.</b> <a class="lnk" href="#new">See what's new</a>.</p>
           <ul class="facts">
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>No root</li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>No PC</li>
-            <li><svg aria-hidden="true"><use href="#i-check"/></svg>PowerKeeper stays on</li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg>Nothing to disable</li>
             <li><svg aria-hidden="true"><use href="#i-check"/></svg>No ads, no accounts</li>
           </ul>
         </div>
-        <div class="stage">
-          <div class="tag a"><small>DISPLAY MODE</small>120.0 Hz</div>
-          <div class="phone"><img src="assets/v5_home.webp" width="600" height="1335" alt="Hyper120 5.0 home screen set to 120Hz on a Xiaomi 14" fetchpriority="high" /></div>
-        </div>
+        <div class="stage" id="demo">
+        <div class="phone tilt"><div class="screens-stack"><img src="assets/v5_home.webp" width="600" height="1335" alt="Hyper120 5.0 home screen set to 120Hz on a Xiaomi 14" class=on fetchpriority=high /><img src="assets/v5_feat.webp" width="600" height="1335" alt="Hyper120 5.0 Features page" aria-hidden=true loading=lazy /><img src="assets/v5_check.webp" width="600" height="1335" alt="Hyper120 5.0 Check override screen showing 120 FPS and 120 Hz works" aria-hidden=true loading=lazy /><img src="assets/v5_dev.webp" width="600" height="1335" alt="Hyper120 5.0 Device screen" aria-hidden=true loading=lazy /><img src="assets/v5_about.webp" width="600" height="1335" alt="Hyper120 5.0 About screen with look and setup options" aria-hidden=true loading=lazy /></div><i class="shine" aria-hidden="true"></i></div>
+        <div class="gbar" role="group" aria-label="Show an app screen"><i class="gpill" aria-hidden="true"></i><button type="button" aria-pressed="true">Home</button><button type="button" aria-pressed="false">Features</button><button type="button" aria-pressed="false">Check</button><button type="button" aria-pressed="false">Device</button><button type="button" aria-pressed="false">About</button></div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- PROOF STRIP -->
+  <!-- PROOF STRIP -->
     <section class="proof-strip" aria-labelledby="proof-title" style="padding-top:8px">
       <div class="wrap">
         <h2 id="proof-title" class="overline" style="margin-bottom:12px">Real numbers</h2>
         <dl class="stats glass">
-          <div class="stat"><dt>APK downloads on GitHub, all releases</dt><dd>13,288</dd></div>
-          <div class="stat"><dt>downloads of v4.6 since 19 Dec</dt><dd>3,603</dd></div>
-          <div class="stat"><dt>GitHub stars</dt><dd>61</dd></div>
-          <div class="stat"><dt>forks, code is public</dt><dd>7</dd></div>
-          <div class="stat" hidden><dt>recorded installs (checked in)</dt><dd data-stat="installs"></dd></div>
-          <div class="stat" hidden><dt>installs active in the past 24h</dt><dd data-stat="active_24h"></dd></div>
+          <div class="stat"><dt>downloads</dt><dd data-count="13288">13,288</dd></div>
+          <div class="stat"><dt>of v4.6 since 19 Dec</dt><dd data-count="3603">3,603</dd></div>
+          <div class="stat"><dt>GitHub stars</dt><dd data-count="61">61</dd></div>
+          <div class="stat"><dt>forks</dt><dd data-count="7">7</dd></div>
+          <div class="stat" hidden><dt>installs</dt><dd data-stat="installs"></dd></div>
+          <div class="stat" hidden><dt>active in 24h</dt><dd data-stat="active_24h"></dd></div>
         </dl>
         <p class="proof-note">GitHub counts as of 23 Dec 2026. <span id="stats-live-note" hidden>Installs are anonymous check-ins, snapshot <time id="stats-date"></time>.</span> <a class="lnk" href="supported.html#phones">See phone and game reports</a></p>
-      </div>
-    </section>
-
-    <!-- FRAME PACING -->
-    <section>
-      <div class="wrap">
-        <div class="head reveal">
-          <div class="overline">Why it matters</div>
-          <h2>Twice the screen refreshes.</h2>
-          <p>Each dot is one frame your screen shows. At 60Hz a fast swipe jumps 16.7&nbsp;ms at a time; at 120Hz it moves in 8.3&nbsp;ms steps. The game itself must also draw that fast: some, like Free Fire and Roblox, may stay at 60.</p>
-        </div>
-        <div class="glass pace reveal">
-          <div class="lane slow">
-            <div class="lane-label"><b>60 Hz</b><span>HyperOS default for games</span></div>
-            <canvas data-hz="60" role="img" aria-label="Animation of a dot moving at 60 frames per second"></canvas>
-          </div>
-          <div class="lane fast">
-            <div class="lane-label"><b>120 Hz</b><span>with Hyper120</span></div>
-            <canvas data-hz="120" role="img" aria-label="Animation of a dot moving at 120 frames per second"></canvas>
-          </div>
-          <p class="pace-note">Drawn as frame trails, so you can see the difference even on a 60Hz monitor. An illustration, not a measurement.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW -->
-    <section id="how">
-      <div class="wrap">
-        <div class="head reveal">
-          <div class="overline">How it works</div>
-          <h2>It uses Xiaomi's own switch.</h2>
-          <p>PowerKeeper, the system service that caps your games, already listens for a "this game may run faster" message from Xiaomi's game service. Hyper120 sends that same message for the games you pick.</p>
-        </div>
-        <div class="flow reveal">
-          <div class="glass card step"><div class="k">01 · YOU</div><h3>Pick games &amp; a rate</h3><p>Games are ticked automatically. Choose 90, 120 or 144Hz.</p></div>
-          <div class="glass card step hl"><div class="k">02 · HYPER120</div><h3>Sends the override</h3><p>One broadcast per game, repeated every 15 s while the screen is on.</p></div>
-          <div class="glass card step"><div class="k">03 · POWERKEEPER</div><h3>Adds it to the allow-list</h3><p>The game moves into <code>mPrivGames</code> and is no longer capped.</p></div>
-          <div class="glass card step"><div class="k">04 · DISPLAY</div><h3>Switches to 120Hz</h3><p>Only while that game is open. Everything else stays adaptive.</p></div>
-        </div>
-        <div class="glass snippet reveal" role="region" aria-label="Example broadcast" tabindex="0"><span class="c"># the broadcast Hyper120 sends (no root required)</span>
-action   <span class="s">com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE</span>
-package  <span class="s">com.miui.powerkeeper</span>
-extras   override_pkg_name  = <span class="s">"com.mobile.legends"</span>
-         override_freshrate = <span class="n">120</span></div>
-      </div>
-    </section>
-
-    <!-- SCREENS -->
-    <section id="screens">
-      <div class="wrap">
-        <div class="head center reveal">
-          <div class="overline">The app · v5.0</div>
-          <h2>Simple on purpose.</h2>
-          <p>Open it once, check the tester, forget about it. Tap a picture to enlarge it.</p>
-        </div>
-        <div class="screens reveal">
-          <div class="screen"><button type="button" data-zoom aria-label="Enlarge: Home screen"><img src="assets/v5_home.webp" width="600" height="1335" alt="Hyper120 5.0 home screen with 120Hz selected and the Apply button" loading="lazy" /></button><h3>Home</h3><p>Pick the rate, tap Apply</p></div>
-          <div class="screen"><button type="button" data-zoom aria-label="Enlarge: Features page"><img src="assets/v5_feat.webp" width="600" height="1335" alt="Hyper120 5.0 Features page" loading="lazy" /></button><h3>Features</h3><p>Extra tools in one place</p></div>
-          <div class="screen"><button type="button" data-zoom aria-label="Enlarge: Check override"><img src="assets/v5_check.webp" width="600" height="1335" alt="Hyper120 5.0 Check override screen showing 120 FPS and 120 Hz works" loading="lazy" /></button><h3>Check override</h3><p>Real frames, real verdict</p></div>
-          <div class="screen"><button type="button" data-zoom aria-label="Enlarge: About screen"><img src="assets/v5_about.webp" width="600" height="1335" alt="Hyper120 5.0 About screen with appearance options and setup help" loading="lazy" /></button><h3>About</h3><p>Look and setup help</p></div>
-        </div>
-        <div class="games reveal">
-          <figure class="game"><img src="assets/game-mlbb.jpg?v=2" width="1600" height="719" alt="Mobile Legends running with Hyper120" loading="lazy" /><figcaption>Mobile Legends</figcaption></figure>
-          <figure class="game"><img src="assets/game-codm.jpg?v=2" width="1600" height="719" alt="Call of Duty Mobile running with Hyper120" loading="lazy" /><figcaption>Call of Duty: Mobile</figcaption></figure>
-          <figure class="game"><img src="assets/game-minecraft.jpg?v=2" width="1600" height="719" alt="Minecraft running with Hyper120" loading="lazy" /><figcaption>Minecraft</figcaption></figure>
-          <figure class="game tall"><img src="assets/game-archero2.jpg?v=2" width="719" height="1600" alt="Archero 2 running with Hyper120" loading="lazy" /><figcaption>Archero 2 (stays at 60)</figcaption></figure>
-        </div>
-        <p class="games-note">Pictures from the project. What a game reaches depends on the game and your phone: see the <a class="lnk" href="supported.html#games">game list</a>.</p>
-      </div>
-    </section>
-
-    <!-- NEW IN 5.0 -->
-    <section id="new" style="padding-top:20px">
-      <div class="wrap">
-        <div class="coming reveal">
-          <div>
-            <span class="pill-soon">OUT NOW · FREE APK</span>
-            <h2>New in 5.0</h2>
-            <ul>
-              <li>Floating Liquid Glass look: Lite, Simple or Max</li>
-              <li>Light theme</li>
-              <li>Features page</li>
-              <li>Device check</li>
-              <li>Faster start, and less background work with the screen off</li>
-              <li>A Check result you can trust</li>
-              <li>An honest &ldquo;may stay at 60&rdquo; label for Free Fire</li>
-            </ul>
-            <p style="margin-top:14px">Google Play is still coming.</p>
-            <a class="btn btn-ghost" href="beta/">Test it on Google Play</a>
-          </div>
-          <div class="coming-shots">
-            <figure><img src="assets/v5_light.webp" width="600" height="1335" alt="Hyper120 5.0 About screen in the light theme" loading="lazy" /><figcaption>Light theme</figcaption></figure>
-            <figure><img src="assets/v5_dev.webp" width="600" height="1335" alt="Hyper120 5.0 Device screen with display, battery and player report details" loading="lazy" /><figcaption>Device</figcaption></figure>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FEATURES -->
-    <section>
-      <div class="wrap">
-        <div class="head reveal">
-          <div class="overline">Features</div>
-          <h2>Set it once. It keeps working.</h2>
-        </div>
-        <div class="features reveal">
-          <div class="glass card feature"><div class="ico"><svg aria-hidden="true"><use href="#i-zap"/></svg></div><h3>Per-game refresh rate</h3><p>Rates come from your panel: 60, 90, 120 or 144Hz. Only the apps you tick get them.</p></div>
-          <div class="glass card feature"><div class="ico t"><svg aria-hidden="true"><use href="#i-battery"/></svg></div><h3>Only your games change</h3><p>PowerKeeper and adaptive refresh stay on, so your home screen and apps still drop to save power. Games at 120 use more battery than at 60.</p></div>
-          <div class="glass card feature"><div class="ico v"><svg aria-hidden="true"><use href="#i-gamepad"/></svg></div><h3>Auto-adds new games</h3><p>Install a game and it's added straight away. Untick one and it stays unticked.</p></div>
-          <div class="glass card feature"><div class="ico"><svg aria-hidden="true"><use href="#i-gauge"/></svg></div><h3>Display check on Apply</h3><p>See the requested refresh rate, observed display mode and FPS measured in Hyper120.</p></div>
-          <div class="glass card feature"><div class="ico a"><svg aria-hidden="true"><use href="#i-tile"/></svg></div><h3>Rate per game + widget</h3><p>Long-press a game to give it its own rate, like 120 for MLBB and 90 for Free Fire. Long-press your home screen → Widgets → Hyper120 to add a widget that switches rates in one tap (on HyperOS, allow the Home screen shortcuts permission first).</p></div>
-          <div class="glass card feature"><div class="ico v"><svg aria-hidden="true"><use href="#i-flag"/></svg></div><h3>One-tap game reports</h3><p>Tell us if a game hit 120. The report fills in the game, your phone, ROM and region. The game list updates in the app daily.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INSTALL -->
-    <section id="install">
-      <div class="wrap">
-        <div class="head reveal">
-          <div class="overline">Install</div>
-          <h2>Under a minute, on the phone.</h2>
-        </div>
-        <div class="install reveal">
-          <ol class="glass steps">
-            <li><b>Download the APK</b>If your phone warns that the app isn't safe, tap <i>More details → Install anyway</i> (see <a class="lnk" href="#faq">FAQ</a>). Get <code>Hyper120.apk</code> from <a class="lnk" href="/download?src=install">here</a> or <a class="lnk" href="https://github.com/Rohan-Reyes/Hyper120/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> and open it. Allow installs from unknown sources if asked.</li>
-            <li><b>Open Hyper120</b>Your games are found and set to your screen's top rate straight away.</li>
-            <li><b>Choose your phone’s highest refresh rate</b>Open Settings → Display → Refresh rate. Select 90 Hz if it’s the highest option. If setup still reports a low rate, tap <strong>Continue and test</strong>.</li>
-            <li><b>Let it run in the background</b>In <strong>About → Open App info</strong>, turn on Autostart and set Battery saver to No restrictions.</li>
-            <li><b>Run the display check</b>Tap Apply for the requested rate, display mode and Hyper120 test FPS. Use <strong>Check this game</strong> to see its most recent request and get gameplay help.</li>
-          </ol>
-          <div class="side">
-            <div class="glass card">
-              <h3>Auto-updates with Obtainium</h3>
-              <p style="margin-bottom:12px">Track the GitHub repo and get every new version automatically.</p>
-              <a class="btn btn-ghost btn-sm" href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D" target="_blank" rel="noopener">Add to Obtainium</a>
-            </div>
-            <div class="glass card">
-              <h3>Optional: ADB whitelist</h3>
-              <p>Extra protection against HyperOS killing the background service.</p>
-              <pre class="cmd" id="adb" tabindex="0"><button class="copy" type="button" data-copy="adb">Copy</button>adb install -r Hyper120.apk
-adb shell dumpsys deviceidle whitelist +com.custom.game120hz
-adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -259,17 +108,21 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre>
     <section id="supported">
       <div class="wrap">
         <div class="head reveal">
-          <div class="overline">Compatibility</div>
-          <h2>Will it work on my phone and game?</h2>
-          <p>See what testers reported on Xiaomi, Redmi and POCO phones, including the HyperOS version, game and measured rate where available.</p>
+          <h2>Your phone? Your game?</h2>
         </div>
-        <div class="sup-grid reveal">
+        <div class="games reveal">
+          <figure class="game"><img src="assets/game-mlbb.jpg?v=2" width="1600" height="719" alt="Mobile Legends running with Hyper120" loading="lazy" /><figcaption>Mobile Legends</figcaption></figure>
+          <figure class="game"><img src="assets/game-codm.jpg?v=2" width="1600" height="719" alt="Call of Duty Mobile running with Hyper120" loading="lazy" /><figcaption>Call of Duty: Mobile</figcaption></figure>
+          <figure class="game"><img src="assets/game-minecraft.jpg?v=2" width="1600" height="719" alt="Minecraft running with Hyper120" loading="lazy" /><figcaption>Minecraft</figcaption></figure>
+          <figure class="game tall"><img src="assets/game-archero2.jpg?v=2" width="719" height="1600" alt="Archero 2 running with Hyper120" loading="lazy" /><figcaption>Archero 2 (stays at 60)</figcaption></figure>
+        </div>
+        
+      <div class="sup-grid reveal" style="margin-top:16px">
           <a class="glass card sup-card" href="supported.html#phones">
             <div class="sup-top"><span class="ico t"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><h3>Phone and game reports</h3></div>
             <div class="rom-strip">
               <span>MIUI 14</span><span>HyperOS 2</span><span>HyperOS 3</span><span>HyperOS 4</span>
             </div>
-            <p>Includes World of Tanks Blitz at 120 FPS on POCO F8 Ultra, and reports for Minecraft, Mobile Legends and COD Mobile on Redmi K90 Pro Max.</p>
             <span class="sup-link">See phones, ROM versions and results →</span>
           </a>
           <div class="glass card sup-card">
@@ -279,19 +132,55 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre>
             <a class="sup-link" id="mini-all" href="supported.html#games">See all games →</a>
           </div>
         </div>
-        <p class="sup-note reveal"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Support still depends on the phone itself: its screen must go to 90/120Hz and <b>Settings → Display → Refresh rate</b> must be on the highest option. Some games stay at 60 whatever you do (Roblox, Genshin Impact and others), and Free Fire may stay at 60.</span></p>
+        <p class="sup-note reveal"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Needs a 90 or 120 Hz Xiaomi, Redmi or POCO. <b>Roblox and Genshin stay at 60. Free Fire may.</b></span></p>
       </div>
     </section>
 
-    <!-- PROOF -->
-    <section>
-      <div class="wrap">
-        <div class="head reveal">
-          <div class="overline">Proof</div>
-          <h2>Straight from <span class="mono" style="font-size:.8em">dumpsys</span>.</h2>
-          <p>Mobile Legends on a Xiaomi 14, before and after. PowerKeeper and Smart FPS are on in both.</p>
+    <!-- FRAME PACING -->
+  <section>
+    <div class="wrap">
+      <div class="head reveal"><h2>Twice the frames.</h2></div>
+      <div class="glass pace reveal">
+        <div class="lane slow">
+          <div class="lane-label"><b>60 Hz</b></div>
+          <canvas data-hz="60" role="img" aria-label="Animation of a dot moving at 60 frames per second"></canvas>
         </div>
-        <div class="proof reveal">
+        <div class="lane fast">
+          <div class="lane-label"><b>120 Hz</b></div>
+          <canvas data-hz="120" role="img" aria-label="Animation of a dot moving at 120 frames per second"></canvas>
+        </div>
+        <p class="pace-note">Illustration. The game must draw 120 too: Roblox stays at 60, Free Fire may.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section id="how">
+    <div class="wrap">
+      <div class="head reveal"><h2>Xiaomi's own switch.</h2></div>
+      <ol class="chain reveal"><li><span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12a4 4 0 0 1 3.8 5.2l-.9 2.8a2.3 2.3 0 0 1-3.9.8L15 15H9l-2 2.8a2.3 2.3 0 0 1-3.9-.8l-.9-2.8A4 4 0 0 1 6 9Z"/><path d="M8 11v3M6.500 12.500h3M16 12.500h.01"/></svg></span><h3>You pick</h3><p>games and a rate</p></li><li><span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13h6l-1 8 8-10h-6l1-8Z"/></svg></span><h3>Hyper120 asks</h3><p>every 15 s, screen on</p></li><li><span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>PowerKeeper allows</h3><p>it must stay on</p></li><li><span class="node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="3"/><path d="M10 18.500h4"/></svg></span><h3>Screen runs 120</h3><p>only in that game</p></li></ol>
+      <details class="more"><summary>See the exact message</summary><div class="glass snippet" role="region" aria-label="Example broadcast" tabindex="0"><span class="c"># the broadcast Hyper120 sends (no root required)</span>
+action   <span class="s">com.xiaomi.joyose.OVERRIDE_GAME_FRESHRATE</span>
+package  <span class="s">com.miui.powerkeeper</span>
+extras   override_pkg_name  = <span class="s">"com.mobile.legends"</span>
+         override_freshrate = <span class="n">120</span></div></details>
+    </div>
+  </section>
+
+    <!-- PROOF -->
+  <section>
+    <div class="wrap">
+      <div class="head center reveal"><h2>Measured, not promised.</h2></div>
+      <div class="meter reveal" id="meter">
+        <svg viewBox="0 0 240 150" role="img" aria-label="Screen rate in Mobile Legends on a Xiaomi 14: 60 Hz before, 120 Hz with Hyper120">
+          <defs><linearGradient id="mg" x1="0" x2="1"><stop stop-color="#4cc3ff"/><stop offset=".6" stop-color="#8b7bff"/><stop offset="1" stop-color="#35e0c0"/></linearGradient></defs>
+          <path class="mt" d="M24 130a96 96 0 0 1 192 0" pathLength="100"/><path class="mv" d="M24 130a96 96 0 0 1 192 0" pathLength="100"/>
+        </svg>
+        <div class="mnum"><b>120</b><small>Hz screen rate</small></div>
+        <div class="gbar" role="group" aria-label="Compare"><i class="gpill" aria-hidden="true"></i><button type="button" aria-pressed="false">Before</button><button type="button" aria-pressed="true">With Hyper120</button></div>
+        <p>Mobile Legends, Xiaomi 14</p>
+      </div>
+      <details class="more"><summary>See the raw output</summary><div class="proof">
           <div class="glass term">
             <div class="term-bar"><span>Before</span><span class="pill p-no"><i></i>Capped</span></div>
             <pre tabindex="0">mDisplayModeSpecs={baseModeId=2 ...
@@ -305,20 +194,89 @@ mActiveRenderFrameRate=<span class="lo">60.000004</span></pre>
 mActiveRenderFrameRate=<span class="hi">120.00001</span>
 mPrivGames={com.mobile.legends=120, ...}</pre>
           </div>
+        </div></details>
+    </div>
+  </section>
+
+  <!-- SCREENS -->
+  <section id="screens">
+    <div class="wrap look">
+      <div class="reveal">
+        <h2>Glass. Dark or light.</h2>
+        <p>Lite, Simple or Max. Lite suits slower phones.</p>
+      </div>
+      <div class="cmp reveal" id="cmp">
+        <img src="assets/v5_about.webp" width="600" height="1335" alt="Hyper120 5.0 About screen in the dark theme" loading="lazy" />
+        <img class="top" src="assets/v5_light.webp" width="600" height="1335" alt="The same screen in the light theme" loading="lazy" />
+        <i class="edge" aria-hidden="true"></i>
+        <input type="range" min="0" max="100" value="50" aria-label="Slide between dark and light theme" />
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW -->
+  <section id="new" style="padding-top:20px">
+    <div class="wrap">
+      <div class="new reveal">
+        <h2>New in 5.0</h2>
+        <ul class="chips"><li>Liquid Glass</li><li>Light theme</li><li>Features page</li><li>Device check</li><li>Faster start</li><li>Less background work</li><li>Clearer results</li></ul>
+        <a class="btn btn-ghost" href="beta/">Join the Google Play test</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section>
+    <div class="wrap">
+      <div class="head reveal"><h2>Set it once.</h2></div>
+      <div class="features reveal">
+        <div class="glass card feature"><div class="ico "><svg aria-hidden="true"><use href="#i-zap"/></svg></div><h3>Rate per game</h3><p>60, 90, 120 or 144. Hold a game to change it.</p></div>
+        <div class="glass card feature"><div class="ico t"><svg aria-hidden="true"><use href="#i-battery"/></svg></div><h3>Only your games</h3><p>Everything else still saves power. 120 uses more battery.</p></div>
+        <div class="glass card feature"><div class="ico v"><svg aria-hidden="true"><use href="#i-gamepad"/></svg></div><h3>Adds new games</h3><p>Untick one and it stays off.</p></div>
+        <div class="glass card feature"><div class="ico "><svg aria-hidden="true"><use href="#i-gauge"/></svg></div><h3>Checks itself</h3><p>Rate asked, screen mode, FPS measured.</p></div>
+        <div class="glass card feature"><div class="ico a"><svg aria-hidden="true"><use href="#i-tile"/></svg></div><h3>Home widget</h3><p>Switch rates in one tap.</p></div>
+        <div class="glass card feature"><div class="ico v"><svg aria-hidden="true"><use href="#i-flag"/></svg></div><h3>One-tap reports</h3><p>The game list updates daily.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+    <section id="install">
+      <div class="wrap">
+        <div class="head reveal">
+          <h2>Ready in a minute.</h2>
+        </div>
+        <div class="install reveal">
+          <ol class="glass steps">
+          <li><b>Get the APK</b><a class="lnk" href="/download?src=install">Download</a> and open it. Warning? <a class="lnk" href="#faq">See why</a>.</li>
+          <li><b>Set your screen to its top rate</b>Settings → Display → Refresh rate</li>
+          <li><b>Open Hyper120, tap Apply</b>Your games are already ticked.</li>
+          <li><b>Keep it running</b>App info → Autostart on, Battery saver: No restrictions</li>
+        </ol>
+          <div class="side">
+            <div class="glass card">
+              <h3 style="margin-bottom:12px">Automatic updates</h3>
+              <a class="btn btn-ghost btn-sm" href="https://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22com.custom.game120hz%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FRohan-Reyes%2FHyper120%22%2C%22author%22%3A%22Rohan-Reyes%22%2C%22name%22%3A%22Hyper120%22%7D" target="_blank" rel="noopener">Add to Obtainium</a>
+            </div>
+            <div class="glass card">
+              <details class="more in"><summary>Extra: keep it alive with ADB</summary><pre class="cmd" id="adb" tabindex="0"><button class="copy" type="button" data-copy="adb">Copy</button>adb install -r Hyper120.apk
+adb shell dumpsys deviceidle whitelist +com.custom.game120hz
+adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow</pre></details>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
+  <!-- FAQ -->
     <section id="faq">
       <div class="wrap">
         <div class="head center reveal">
-          <div class="overline">FAQ</div>
           <h2>Questions</h2>
         </div>
         <div class="faq reveal">
           <details><summary>Is it safe?</summary><p>Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does. All the code is <a href="https://github.com/Rohan-Reyes/Hyper120">open source on GitHub</a>, it needs no root and changes no system files, and there are no ads or accounts. Download the signed APK only from GitHub or this site.</p></details>
-          <details open><summary>Why does my game still run at 60 or 90 FPS after Apply?</summary><p>Apply shows what Hyper120 requested, the display mode Android reported, and FPS measured in Hyper120. Use <strong>Check this game</strong> to confirm the game is selected and see the most recent request. Choose the highest FPS option the game offers for your mode and graphics preset, then measure FPS in a match. <a href="supported.html#games">Look up your game</a> or report its settings, counter and when any drop starts.</p></details>
+          <details><summary>Why does my game still run at 60 or 90 FPS after Apply?</summary><p>Apply shows what Hyper120 requested, the display mode Android reported, and FPS measured in Hyper120. Use <strong>Check this game</strong> to confirm the game is selected and see the most recent request. Choose the highest FPS option the game offers for your mode and graphics preset, then measure FPS in a match. <a href="supported.html#games">Look up your game</a> or report its settings, counter and when any drop starts.</p></details>
           <details><summary>Which popular games are stuck at 60?</summary><p><!-- games:names60 -->PUBGM FLASH, Roblox, Genshin Impact, Honkai: Star Rail, Zenless Zone Zero, Wuthering Waves, Pokémon UNITE, PPSSPP (PSP games), Bus Simulator Indonesia, Truckers of Europe 3, eFootball, Monster Hunter Now and Archero 2<!-- /games:names60 -->. These games limit themselves, so they stay at 60 even with Hyper120 on. The app tags them <b style="color:var(--amber)">60 MAX</b>. See the <a href="supported.html#games">full game list</a>.</p></details>
           <details><summary>Which games can go above 60?</summary><p><!-- games:names120 -->Mobile Legends: Bang Bang, Call of Duty: Mobile, PUBG Mobile / BGMI, Honor of Kings, League of Legends: Wild Rift, Delta Force, Standoff 2, Brawl Stars, Clash of Clans, Clash Royale, Minecraft, Asphalt Legends, CSR 2, Top Drives, Pokémon GO, EA SPORTS FC Mobile, World of Tanks Blitz, Block Blast!, Spaceflight Simulator, 8 Ball Pool, Subway Surfers, Shadow Fight 2, Shadow Fight 3, Shadowgun Legends, Dead Trigger 2, Pixel Gun 3D, Plants vs Zombies 2, Soul Knight, Hill Climb Racing 2, Temple Run 2, Sonic Dash, Marvel Contest of Champions, Mortal Kombat, Injustice 2, Summoners War, Toon Blast, Tank Stars, Stick War: Legacy, Traffic Rider, Bullet Force, Mini Metro, Alto&#x27;s Odyssey, Grimvalor, Super Mario Run, Dragon Ball Legends, Old School RuneScape, RoV / Arena of Valor, Blood Strike, Car Parking Multiplayer and Fortnite<!-- /games:names120 --> can, but you must turn on the high frame rate in each game's settings, and many only show it on phones the developer has approved. <!-- games:names90 -->Free Fire / Free Fire MAX / India / VN<!-- /games:names90 --> top out at 90.</p></details>
           <details><summary>My game isn't on the list. How do I know?</summary><p>Look in the game's graphics settings for a frame-rate option. If the highest choice is 60 (or there's no option at all), the game is most likely capped at 60. Then check with Game Turbo's FPS counter while playing, open the game’s gear in Hyper120, choose <strong>Check this game</strong>, and tap <strong>Report how it runs</strong>. We'll add it to the list.</p></details>
@@ -361,22 +319,14 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
         <div class="glass support reveal">
           <div class="support-top">
             <div>
-              <div class="overline" style="color:#b8aeff">Founding supporter offer</div>
               <h2>Smoother games? Buy me a coffee.</h2>
-              <p>Hyper120 is free, open source and built in my spare time. Support <b>$2+ / ₱100+</b> before the Google Play launch to claim a free <b>lifetime Diamond supporter voucher</b> (worth $10) and your name on the live Supporter Wall.</p>
+              <p><b>$2+ / ₱100+</b> before the Google Play launch gets you a lifetime Diamond supporter voucher (worth $10) and your name on the wall.</p>
             </div>
             <div class="btnrow">
               <a class="btn btn-coffee" href="https://buymeacoffee.com/rohan_reyes" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-coffee"/></svg>Buy Me a Coffee</a>
-              <a class="btn btn-ghost" href="https://github.com/Rohan-Reyes/Hyper120" target="_blank" rel="noopener">Star on GitHub</a>
+              <a class="btn btn-ghost" href="supporters.html">See supporters</a>
+              <a class="btn btn-ghost" href="supporters.html#qr">GCash / InstaPay QR</a>
             </div>
-          </div>
-          <div class="qr-block">
-            <h3>Philippines — Direct InstaPay / QR Ph (0% fee, no card needed)</h3>
-            <p>Works with GCash, Maya, MariBank, BPI, BDO, UnionBank &amp; any InstaPay app. Tap the QR code to open it full size.</p>
-            <a class="qr-link" href="/assets/qr-gcash-v2.jpg" target="_blank" rel="noopener">
-              <img src="/assets/qr-gcash-v2.jpg" width="1200" height="1202" alt="GCash InstaPay QR" loading="lazy">
-              <span>GCash</span>
-            </a>
           </div>
         </div>
       </div>
@@ -387,6 +337,7 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
     <div class="wrap foot">
       <div>Hyper120 by Rohan Reyes · <a href="https://aten-systems.site" target="_blank" rel="noopener">ATEN Systems</a> · Not affiliated with Xiaomi · <a href="privacy.html">Privacy</a></div>
       <nav aria-label="Project links">
+        <a href="supporters.html">Supporters</a>
         <a href="https://github.com/Rohan-Reyes/Hyper120" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/Rohan-Reyes/Hyper120/releases" target="_blank" rel="noopener">Releases</a>
         <a href="https://github.com/Rohan-Reyes/Hyper120/issues/new/choose" target="_blank" rel="noopener">Report an issue</a>
@@ -395,6 +346,6 @@ mPrivGames={com.mobile.legends=120, ...}</pre>
   </footer>
 
   <div class="lightbox" id="lightbox" tabindex="-1" role="dialog" aria-modal="true" aria-label="Enlarged picture. Press Escape or click to close."><img id="lightbox-img" src="" alt="" /></div>
-  <script src="assets/site.js?v=3" defer></script>
+  <script src="assets/site.js?v=5" defer></script>
 </body>
 </html>

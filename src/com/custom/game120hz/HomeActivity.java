@@ -81,6 +81,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private final Runnable resetBtnRunnable = this::resetApplyButton;
     private final Deque<String> logLines = new ArrayDeque<>();
     private final List<TextView> segments = new ArrayList<>();
+    private GlassSegment rateSwitch;
     private final TextView[] filterChips = new TextView[3];
 
     private TextView statusChip;
@@ -848,14 +849,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         hero.addView(heroCaption);
 
         // Segmented control
-        LinearLayout seg = new LinearLayout(this);
-        seg.setOrientation(LinearLayout.HORIZONTAL);
-        seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
-        seg.setPadding(dp(4), dp(4), dp(4), dp(4));
+        GlassSegment seg = new GlassSegment(this);
         segments.clear();
         for (int fps : FpsApplier.selectableRates(this)) {
             TextView s = UiHelper.text(this, String.valueOf(fps), 15, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
-            s.setGravity(Gravity.CENTER);
             s.setTag(fps);
             s.setOnClickListener(v -> {
                 if (FpsApplier.isRateLocked(this, fps)) {
@@ -879,9 +876,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 applyNow(true, "Target " + fps + "Hz");
                 Hyper120TileService.requestTileSync(this);
             });
-            seg.addView(s, new LinearLayout.LayoutParams(0, dp(40), 1f));
+            seg.add(s);
             segments.add(s);
         }
+        rateSwitch = seg;
         hero.addView(seg);
 
         applyBtn = UiHelper.button(this, "", R.drawable.ui_zap, true, v -> {
@@ -914,16 +912,14 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             checkResultTarget = 0;
             checkBox.setVisibility(View.GONE);
         }
-        for (TextView s : segments) {
+        int picked = -1;
+        for (int i = 0; i < segments.size(); i++) {
+            TextView s = segments.get(i);
             int rate = (Integer) s.getTag();
-            boolean on = rate == active;
-            boolean locked = FpsApplier.isRateLocked(this, rate);
-            s.setText(locked ? "\uD83D\uDD12 " + rate : String.valueOf(rate));
-            s.setTextColor(on ? UiHelper.COL_ON_PRIMARY : locked ? UiHelper.COL_DIM : UiHelper.COL_MUTED);
-            s.setBackground(on
-                ? UiHelper.gradientBg(this, 12, UiHelper.COL_FILL, UiHelper.COL_FILL_2)
-                : UiHelper.ripple(this, null, 12));
+            if (rate == active) picked = i;
+            s.setText(FpsApplier.isRateLocked(this, rate) ? "\uD83D\uDD12 " + rate : String.valueOf(rate));
         }
+        rateSwitch.setSelected(picked, true);
         heroCaption.setText(active > 120 ? getString(R.string.main_caption_high, active) : "");
         heroCaption.setVisibility(active > 120 ? View.VISIBLE : View.GONE);
         heroCaption.setTextColor(active > 120 ? UiHelper.COL_WARN : UiHelper.COL_MUTED);

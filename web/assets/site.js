@@ -14,18 +14,27 @@
     revs.forEach(function (el) { io.observe(el); });
   } else revs.forEach(function (el) { el.classList.add('in'); });
 
-  // supporters wall (from /supporters.json, as live)
-  var wall = $('supporters');
-  if (wall) fetch('/supporters.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    var names = (d && Array.isArray(d.diamond) ? d.diamond : []).map(function (x) { return String(x.name || '').trim(); }).filter(Boolean);
+  // supporters (from /supporters.json, newest first): hidden strip on the home page, chips on supporters.html
+  var wall = $('supporters'), chipWall = $('wall-names');
+  if (wall || chipWall) fetch('/supporters.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    return (d && Array.isArray(d.diamond) ? d.diamond : []).map(function (x) { return String((x && x.name) || '').trim(); }).filter(Boolean).reverse();
+  }).catch(function () { return []; }).then(function (names) {
+    if (chipWall) {
+      names.forEach(function (n, i) {
+        var li = document.createElement('li'); li.textContent = n; li.style.setProperty('--i', Math.min(i, 30)); chipWall.append(li);
+      });
+      if (!names.length) $('wall-empty').hidden = false;
+      else if (location.hash === '#qr') $('qr').scrollIntoView();   // the names pushed the QR down
+      return;
+    }
     if (!names.length) return;
     var el = $('supporters-names');
-    names.reverse().forEach(function (n, i) {
+    names.forEach(function (n, i) {
       if (i) el.append(document.createTextNode('  ·  '));
       var s = document.createElement('span'); s.textContent = n; el.append(s);
     });
     wall.hidden = false;
-  }).catch(function () {});
+  });
 
   // live stats (from /stats.json, as live): installs and active users
   var live = document.querySelectorAll('[data-stat]');
@@ -77,7 +86,7 @@
       c.width = c.clientWidth * dpr; c.height = c.clientHeight * dpr;
       c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    lanes.forEach(size); addEventListener('resize', function () { lanes.forEach(size); });
+    lanes.forEach(size); addEventListener('resize', function () { lanes.forEach(size); if (reduce) requestAnimationFrame(draw); });
     var ease = function (p) { return 0.5 - 0.5 * Math.cos(p * Math.PI * 2); };
     var visible = true;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !reduce) requestAnimationFrame(draw); }).observe(lanes[0].parentNode.parentNode);
@@ -99,6 +108,78 @@
       if (!reduce && visible) requestAnimationFrame(draw);
     };
     requestAnimationFrame(draw);
+  }
+
+  // run once when an element comes into view
+  var once = function (el, fn) {
+    if (!('IntersectionObserver' in window)) return fn();
+    var o = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { o.disconnect(); fn(); } }, { threshold: 0.35 });
+    o.observe(el);
+  };
+  var tween = function (a, b, ms, set) {
+    var t0; if (reduce) return set(b);
+    var f = function (t) { t0 = t0 || t; var k = Math.min(1, (t - t0) / ms); set(a + (b - a) * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  };
+
+  // numbers count up (the page already holds the final value)
+  if (!reduce) document.querySelectorAll('[data-count]').forEach(function (el) {
+    once(el, function () { tween(+el.dataset.from || 0, +el.dataset.count, 1400, function (v) { el.textContent = Math.round(v).toLocaleString('en-US'); }); });
+  });
+
+  // glass bar: a pill that slides to the pressed button
+  var glassBar = function (bar, pick) {
+    var bs = Array.prototype.slice.call(bar.querySelectorAll('button')), cur = 0;
+    var move = function () { bar.style.setProperty('--x', bs[cur].offsetLeft + 'px'); bar.style.setProperty('--w', bs[cur].offsetWidth + 'px'); };
+    var go = function (i) { bs.forEach(function (b, n) { b.setAttribute('aria-pressed', n === i); }); cur = i; move(); pick(i); };
+    bs.forEach(function (b, n) { if (b.getAttribute('aria-pressed') === 'true') cur = n; });
+    move(); addEventListener('resize', move);
+    return { go: go, buttons: bs, onTap: function (fn) { bs.forEach(function (b, n) { b.addEventListener('click', function () { fn(); go(n); }); }); } };
+  };
+
+  // hero phone: shows each screen once, then waits for a tap
+  var demo = $('demo');
+  if (demo) {
+    var shots = demo.querySelectorAll('.screens-stack img'), at = 0, timer = 0;
+    var bar = glassBar(demo.querySelector('.gbar'), function (i) {
+      shots.forEach(function (m, n) { m.className = n === i ? 'on' : n < i ? 'was' : ''; if (n === i) m.removeAttribute('aria-hidden'); else m.setAttribute('aria-hidden', 'true'); }); at = i;
+    });
+    bar.onTap(function () { clearInterval(timer); });
+    if (!reduce) once(demo, function () {
+      shots.forEach(function (m) { m.loading = 'eager'; });
+      timer = setInterval(function () { if (document.hidden) return; bar.go((at + 1) % shots.length); if (at === 0) clearInterval(timer); }, 2600);
+    });
+    var ph = demo.querySelector('.tilt');
+    if (!reduce && matchMedia('(hover:hover)').matches) {
+      demo.addEventListener('pointermove', function (e) { var r = demo.getBoundingClientRect(); ph.style.setProperty('--ry', ((e.clientX - r.left) / r.width - 0.5) * 16 + 'deg'); ph.style.setProperty('--rx', (0.5 - (e.clientY - r.top) / r.height) * 10 + 'deg'); });
+      demo.addEventListener('pointerleave', function () { ph.style.setProperty('--ry', '0deg'); ph.style.setProperty('--rx', '0deg'); });
+    }
+  }
+
+  // dark / light slider
+  var cmp = $('cmp');
+  if (cmp) {
+    var range = cmp.querySelector('input'), touched = false, setp = function (v) { cmp.style.setProperty('--p', v + '%'); };
+    range.addEventListener('input', function () { touched = true; setp(range.value); });
+    if (!reduce) once(cmp, function () {
+      var swing = [[100, 8, 1700], [8, 88, 1700], [88, 50, 1200]], step = function (i) {
+        if (touched || !swing[i]) return;
+        tween(swing[i][0], swing[i][1], swing[i][2], function (v) { if (!touched) { setp(v); range.value = v; } });
+        setTimeout(function () { step(i + 1); }, swing[i][2]);
+      };
+      step(0);
+    });
+  }
+
+  // screen-rate meter: 60 before, 120 with Hyper120
+  var meter = $('meter');
+  if (meter) {
+    var num = meter.querySelector('.mnum b'), val = 120, run = 0;
+    var mbar = glassBar(meter.querySelector('.gbar'), function (i) {
+      var id = ++run; tween(val, i ? 120 : 60, 1100, function (v) { if (id !== run) return; val = v; num.textContent = Math.round(v); meter.style.setProperty('--v', v / 1.2); });
+    });
+    var tapped = false; mbar.onTap(function () { tapped = true; });
+    if (!reduce) once(meter, function () { if (tapped) return; mbar.go(0); setTimeout(function () { if (!tapped) mbar.go(1); }, 1900); });
   }
 
   // landing mini game search
