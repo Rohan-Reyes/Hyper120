@@ -1,21 +1,18 @@
 {
-  "version": "5.0",
+  "version": "5.1",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "New look: Liquid Glass (Lite, Simple or Max) and a light theme",
-      "Device Check, Live FPS overlay, hidden HyperOS settings and more on the new Features page",
-      "Clearer Apply results, less work while the screen is off, three crashes fixed"
+      "Fixed: scrolling got stuck when it started on a switch or slider",
+      "165 and 185 Hz screens: every rate now fits on the Check page and in per-game settings"
     ],
     "es": [
-      "Nuevo diseño: Liquid Glass (Lite, Simple o Max) y tema claro",
-      "Device Check, FPS en vivo, ajustes ocultos de HyperOS y más en la nueva página de funciones",
-      "Resultados de Aplicar más claros, menos trabajo con la pantalla apagada y tres cierres corregidos"
+      "Corregido: el desplazamiento se atascaba al empezar sobre un interruptor o deslizador",
+      "Pantallas de 165 y 185 Hz: ahora caben todas las tasas en la comprobación y en los ajustes por juego"
     ],
     "in": [
-      "Tampilan baru: Liquid Glass (Lite, Simple, atau Max) dan tema terang",
-      "Device Check, FPS langsung, pengaturan HyperOS tersembunyi, dan lainnya di halaman Fitur baru",
-      "Hasil Terapkan lebih jelas, lebih sedikit kerja saat layar mati, tiga crash diperbaiki"
+      "Diperbaiki: gulir macet saat dimulai di atas sakelar atau penggeser",
+      "Layar 165 dan 185 Hz: semua pilihan kini muat di halaman pemeriksaan dan pengaturan per game"
     ]
   }
 }

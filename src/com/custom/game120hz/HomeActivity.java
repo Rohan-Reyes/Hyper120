@@ -257,7 +257,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             View teaser = tab == TAB_FEATURES ? Plus.teaser(this) : null;
             if (teaser != null) ((LinearLayout) content).addView(teaser);
         }
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new PageScroll(this);
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setClipToPadding(false);
@@ -1728,6 +1728,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         rateLabel.setPadding(dp(2), dp(22), 0, dp(10));
         c.addView(rateLabel);
         LinearLayout seg = new LinearLayout(this);
+        seg.setOrientation(LinearLayout.VERTICAL);
         seg.setBackground(UiHelper.pillBg(this, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 16));
         seg.setPadding(dp(4), dp(4), dp(4), dp(4));
         List<TextView> opts = new ArrayList<>();
@@ -1735,6 +1736,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         int[] values = new int[rates.length + 1];
         values[0] = 0;
         System.arraycopy(rates, 0, values, 1, rates.length);
+        LinearLayout line = new LinearLayout(this);
+        seg.addView(line);
         for (int val : values) {
             String label = val == 0 ? getString(R.string.dlg_rate_default, FpsApplier.getTargetFps(this)) : String.valueOf(val);
             TextView o = UiHelper.text(this, label, 13.5f, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
@@ -1753,7 +1756,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 appendLog(e.packageName + " rate " + (val == 0 ? "default" : val + "Hz"));
                 if (selectedPackages.contains(e.packageName)) applyNow(false, "Game rate");
             });
-            seg.addView(o, new LinearLayout.LayoutParams(0, dp(40), val == 0 ? 1.9f : 1f));
+            line.addView(o, new LinearLayout.LayoutParams(0, dp(40), val == 0 ? 1.9f : 1f));
+            if (val == 0 && rates.length > 4) {   // a 165 / 185 Hz screen: the default gets its own line
+                line = new LinearLayout(this);
+                seg.addView(line);
+            }
             opts.add(o);
         }
         styleOptions(opts, FpsApplier.getGameFps(this, e.packageName));

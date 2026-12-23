@@ -133,7 +133,7 @@ public class OnboardingActivity extends Activity {
         top.addView(skipBtn);
         root.addView(top);
 
-        ScrollView scroll = new ScrollView(this);
+        ScrollView scroll = new PageScroll(this);
         scroll.setVerticalScrollBarEnabled(false);
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);

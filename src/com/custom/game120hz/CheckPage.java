@@ -90,8 +90,9 @@ final class CheckPage implements Choreographer.FrameCallback {
         mp.bottomMargin = dp(14);
         card.addView(motion, mp);
         GlassSegment seg = new GlassSegment(a);
-        for (int fps : FpsApplier.selectableRates(a)) {
-            TextView o = UiHelper.text(a, fps + " Hz", 14, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
+        int[] rates = FpsApplier.selectableRates(a);
+        for (int fps : rates) {
+            TextView o = UiHelper.text(a, rates.length > 4 ? String.valueOf(fps) : fps + " Hz", 14, UiHelper.COL_MUTED, UiHelper.TF_BOLD);
             o.setTag(fps);
             o.setOnClickListener(v -> { Motion.tick(v); startTest(fps); });
             seg.add(o);

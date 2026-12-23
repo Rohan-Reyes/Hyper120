@@ -1,0 +1,2 @@
+- Fixed: scrolling got stuck when it started on a switch, the rate selector or a slider
+- 165 and 185 Hz screens: every rate now fits on the Check page and in per-game settings

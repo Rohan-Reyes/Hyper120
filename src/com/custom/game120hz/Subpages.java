@@ -126,7 +126,7 @@ final class Subpages {
             if (h.content.getParent() != null) ((ViewGroup) h.content.getParent()).removeView(h.content);
             col.addView(h.content, new LinearLayout.LayoutParams(-1, -2));
 
-            ScrollView sv = new ScrollView(a);
+            ScrollView sv = new PageScroll(a);
             sv.setFillViewport(true);
             sv.setVerticalScrollBarEnabled(false);
             sv.setClipToPadding(false);
