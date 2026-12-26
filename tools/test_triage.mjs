@@ -37,6 +37,8 @@ assert.deepEqual([r.replies, r.state, r.labels], [1, "open", ["game", "stuck-60"
 assert.match(r.said, /^\*\*Does not work - Free Fire\*\*\n/);
 assert.equal((await run(stuck, { times: 2 })).replies, 1, "a second run stays quiet");
 assert.equal((await run(stuck, { comments: [{ body: "hi", user: { type: "User", login: "Owner" } }] })).replies, 0, "maintainer already answered");
+for (const n of [90, 120]) assert.deepEqual([(r = await run(stuck.replace("at 60", "at " + n))).replies, r.labels], [0, ["game"]], "above 60 is not held at 60");
+assert.equal((await run(stuck.replace("at 60", "at 30"))).replies, 1);
 const said = async (pkg, extra = "", title = stuck) => (await run(title, { text: `### Game\nX (\`${pkg}\` v1)\n${extra}` })).said;
 assert.match(await said("com.dts.freefiremax"), /games\/free-fire\/[^]*!\[[^\]]+\]\(https:\/\/\S+free-fire\.jpg\?v=\d+\)/);
 assert.match(await said("com.roblox.client"), /Does not work - Roblox[^]*limits itself to 60/);

@@ -116,7 +116,7 @@ jobs:
                 );
                 return;
               }
-              const stuck = /Stuck at \d+/i.test(title);
+              const stuck = Number((title.match(/Stuck at (\d+)/i) || [])[1] || 999) <= 60;   // "Stuck at 120" is not held at 60
               if (stuck) labels.push("stuck-60");
               await addLabels(labels);
               if (stuck && !(await answered())) {
