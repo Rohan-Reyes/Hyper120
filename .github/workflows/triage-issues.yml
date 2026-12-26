@@ -6,6 +6,7 @@ on:
 
 permissions:
   issues: write
+  contents: read
 
 # one run per issue at a time, so two runs can never both see "no reply yet"
 concurrency:
@@ -43,6 +44,34 @@ jobs:
                 await github.rest.issues.createComment({ owner, repo, issue_number, body: comment + "\n\n" + MARK });
               }
               await github.rest.issues.update({ owner, repo, issue_number, state: "closed", state_reason });
+            };
+
+            // "Does not work - <game>", one sentence, and a screenshot that links to the page about it.
+            // Games, pages and pictures come from .github/stuck-replies.json (made with the website pages).
+            const stuckReply = async () => {
+              const { data: file } = await github.rest.repos.getContent({ owner, repo, path: ".github/stuck-replies.json" });
+              const known = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+              const body = issue.body || "";
+              const pkg = (body.match(/\(`([A-Za-z0-9_.]+)` v/) || [])[1];
+              const game = Object.hasOwn(known.games, pkg || "") ? known.games[pkg] : null;
+              // a typed name is never repeated as is: no links, mentions or formatting
+              const typed = title.replace(/^\[Game\]\s*/i, "").replace(/\s+-\s+Stuck at.*$/i, "").replace(/[^\p{L}\p{N} :.'’-]/gu, "").replace(/[.:]+(?=\S)/g, " ").trim().slice(0, 50);
+              const name = game?.name || typed || "this game";
+              const asked = body.match(/Configured request:\s*(\d+) Hz/);
+              let text = "Something on the phone or in the game is still holding it at 60. Go through the five things that can do it:";
+              let page = known.pages.stuck;
+              if (game?.cap === 60) {
+                text = `${name} limits itself to 60 FPS, so Hyper120 can't raise it. You can look up other games here:`;
+                page = known.pages.limits;
+              } else if (/^Unselected\b/m.test(body)) {
+                text = "Your report says the game isn't ticked in Hyper120. Tick it, tap Apply and try a match again. Still at 60? Check these:";
+              } else if (asked && Number(asked[1]) <= 60) {
+                text = `Your report says Hyper120 was asking for ${Number(asked[1])} Hz. Pick 90 or 120, tap Apply and try a match again. Still at 60? Check these:`;
+              } else if (game?.page) {
+                text = game.text;
+                page = known.pages[game.page];
+              }
+              return `**Does not work - ${name}**\n\n${text}\n${page.url}\n\n[![${page.alt}](${page.shot})](${page.url})`;
             };
 
             // Same person, same report again: close it quietly, the first one already got the reply.
@@ -87,10 +116,12 @@ jobs:
                 );
                 return;
               }
-              if (/Stuck at 60/i.test(title)) {
-                labels.push("stuck-60");
-              }
+              const stuck = /Stuck at \d+/i.test(title);
+              if (stuck) labels.push("stuck-60");
               await addLabels(labels);
+              if (stuck && !(await answered())) {
+                await github.rest.issues.createComment({ owner, repo, issue_number, body: (await stuckReply()) + "\n\n" + MARK });
+              }
               return;
             }
 

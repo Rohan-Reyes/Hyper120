@@ -1,0 +1,329 @@
+{
+ "pages": {
+  "stuck": {
+   "url": "https://hyper120.aten-systems.site/help/stuck-at-60/",
+   "shot": "https://hyper120.aten-systems.site/assets/pages/stuck-at-60.jpg?v=2",
+   "alt": "Screenshot: the five things that can hold a game at 60 FPS"
+  },
+  "limits": {
+   "url": "https://hyper120.aten-systems.site/supported.html#games",
+   "shot": "https://hyper120.aten-systems.site/assets/pages/game-limits.jpg?v=2",
+   "alt": "Screenshot: the list of games and their own limits"
+  },
+  "free-fire": {
+   "url": "https://hyper120.aten-systems.site/games/free-fire/",
+   "shot": "https://hyper120.aten-systems.site/assets/pages/free-fire.jpg?v=2",
+   "alt": "Screenshot of the Free Fire page"
+  }
+ },
+ "games": {
+  "com.mobile.legends": {
+   "name": "Mobile Legends: Bang Bang",
+   "cap": 120
+  },
+  "com.garena.game.codm": {
+   "name": "Call of Duty: Mobile",
+   "cap": 120
+  },
+  "com.activision.callofduty.shooter": {
+   "name": "Call of Duty: Mobile",
+   "cap": 120
+  },
+  "com.tencent.ig": {
+   "name": "PUBG Mobile / BGMI",
+   "cap": 120
+  },
+  "com.pubg.imobile": {
+   "name": "PUBG Mobile / BGMI",
+   "cap": 120
+  },
+  "com.vng.pubgmobile": {
+   "name": "PUBG Mobile / BGMI",
+   "cap": 120
+  },
+  "com.pubg.krmobile": {
+   "name": "PUBG Mobile / BGMI",
+   "cap": 120
+  },
+  "com.rekoo.pubgm": {
+   "name": "PUBG Mobile / BGMI",
+   "cap": 120
+  },
+  "com.levelinfinite.sgameGlobal": {
+   "name": "Honor of Kings",
+   "cap": 120
+  },
+  "com.riotgames.league.wildrift": {
+   "name": "League of Legends: Wild Rift",
+   "cap": 120
+  },
+  "com.proxima.dfm": {
+   "name": "Delta Force",
+   "cap": 120
+  },
+  "com.garena.game.df": {
+   "name": "Delta Force",
+   "cap": 120
+  },
+  "com.axlebolt.standoff2": {
+   "name": "Standoff 2",
+   "cap": 120
+  },
+  "com.supercell.brawlstars": {
+   "name": "Brawl Stars",
+   "cap": 120
+  },
+  "com.supercell.clashofclans": {
+   "name": "Clash of Clans",
+   "cap": 120
+  },
+  "com.supercell.clashroyale": {
+   "name": "Clash Royale",
+   "cap": 120
+  },
+  "com.mojang.minecraftpe": {
+   "name": "Minecraft",
+   "cap": 120
+  },
+  "com.gameloft.android.ANMP.GloftA9HM": {
+   "name": "Asphalt Legends",
+   "cap": 120
+  },
+  "com.naturalmotion.customstreetracer2": {
+   "name": "CSR 2",
+   "cap": 120
+  },
+  "com.hutchgames.cccg": {
+   "name": "Top Drives",
+   "cap": 120
+  },
+  "com.nianticlabs.pokemongo": {
+   "name": "Pokémon GO",
+   "cap": 120
+  },
+  "com.ea.gp.fifamobile": {
+   "name": "EA SPORTS FC Mobile",
+   "cap": 120
+  },
+  "net.wargaming.wot.blitz": {
+   "name": "World of Tanks Blitz",
+   "cap": 120
+  },
+  "com.block.juggle": {
+   "name": "Block Blast!",
+   "cap": 120
+  },
+  "com.StefMorojna.SpaceflightSimulator": {
+   "name": "Spaceflight Simulator",
+   "cap": 120
+  },
+  "com.miniclip.eightballpool": {
+   "name": "8 Ball Pool",
+   "cap": 120
+  },
+  "com.kiloo.subwaysurf": {
+   "name": "Subway Surfers",
+   "cap": 120
+  },
+  "com.nekki.shadowfight": {
+   "name": "Shadow Fight 2",
+   "cap": 120
+  },
+  "com.nekki.shadowfight3": {
+   "name": "Shadow Fight 3",
+   "cap": 120
+  },
+  "com.madfingergames.legends": {
+   "name": "Shadowgun Legends",
+   "cap": 120
+  },
+  "com.madfingergames.deadtrigger2": {
+   "name": "Dead Trigger 2",
+   "cap": 120
+  },
+  "com.pixel.gun3d": {
+   "name": "Pixel Gun 3D",
+   "cap": 120
+  },
+  "com.ea.game.pvz2_row": {
+   "name": "Plants vs Zombies 2",
+   "cap": 120
+  },
+  "com.ChillyRoom.DungeonShooter": {
+   "name": "Soul Knight",
+   "cap": 120
+  },
+  "com.fingersoft.hcr2": {
+   "name": "Hill Climb Racing 2",
+   "cap": 120
+  },
+  "com.imangi.templerun2": {
+   "name": "Temple Run 2",
+   "cap": 120
+  },
+  "com.sega.sonicdash": {
+   "name": "Sonic Dash",
+   "cap": 120
+  },
+  "com.kabam.marvelbattle": {
+   "name": "Marvel Contest of Champions",
+   "cap": 120
+  },
+  "com.wb.goog.mkx": {
+   "name": "Mortal Kombat",
+   "cap": 120
+  },
+  "com.wb.goog.injustice.brawler2017": {
+   "name": "Injustice 2",
+   "cap": 120
+  },
+  "com.com2us.smon.normal.freefull.google.kr.android.common": {
+   "name": "Summoners War",
+   "cap": 120
+  },
+  "net.peakgames.toonblast": {
+   "name": "Toon Blast",
+   "cap": 120
+  },
+  "com.playgendary.tanks": {
+   "name": "Tank Stars",
+   "cap": 120
+  },
+  "com.maxgames.stickwarlegacy": {
+   "name": "Stick War: Legacy",
+   "cap": 120
+  },
+  "com.skgames.trafficrider": {
+   "name": "Traffic Rider",
+   "cap": 120
+  },
+  "com.blayzegames.iosfps": {
+   "name": "Bullet Force",
+   "cap": 120
+  },
+  "nz.co.codepoint.minimetro": {
+   "name": "Mini Metro",
+   "cap": 120
+  },
+  "com.noodlecake.altosodyssey": {
+   "name": "Alto's Odyssey",
+   "cap": 120
+  },
+  "com.direlight.grimvalor": {
+   "name": "Grimvalor",
+   "cap": 120
+  },
+  "com.nintendo.zara": {
+   "name": "Super Mario Run",
+   "cap": 120
+  },
+  "com.bandainamcoent.dblegends_ww": {
+   "name": "Dragon Ball Legends",
+   "cap": 120
+  },
+  "com.jagex.oldscape.android": {
+   "name": "Old School RuneScape",
+   "cap": 120
+  },
+  "com.dts.freefireth": {
+   "name": "Free Fire",
+   "cap": 90,
+   "page": "free-fire",
+   "text": "Free Fire chooses which phones get more than 60 FPS, so it can stay at 60 on yours. See which phones work and what to try:"
+  },
+  "com.dts.freefiremax": {
+   "name": "Free Fire",
+   "cap": 90,
+   "page": "free-fire",
+   "text": "Free Fire chooses which phones get more than 60 FPS, so it can stay at 60 on yours. See which phones work and what to try:"
+  },
+  "com.garena.game.ffi": {
+   "name": "Free Fire",
+   "cap": 90,
+   "page": "free-fire",
+   "text": "Free Fire chooses which phones get more than 60 FPS, so it can stay at 60 on yours. See which phones work and what to try:"
+  },
+  "com.garena.ffvn": {
+   "name": "Free Fire",
+   "cap": 90,
+   "page": "free-fire",
+   "text": "Free Fire chooses which phones get more than 60 FPS, so it can stay at 60 on yours. See which phones work and what to try:"
+  },
+  "com.garena.game.kgth": {
+   "name": "RoV / Arena of Valor",
+   "cap": 120
+  },
+  "com.garena.game.kgtw": {
+   "name": "RoV / Arena of Valor",
+   "cap": 120
+  },
+  "com.netease.newspike": {
+   "name": "Blood Strike",
+   "cap": 120
+  },
+  "com.olzhas.carparking.multyplayer": {
+   "name": "Car Parking Multiplayer",
+   "cap": 120
+  },
+  "com.tencent.igfit": {
+   "name": "PUBGM FLASH",
+   "cap": 60
+  },
+  "com.epicgames.fortnite": {
+   "name": "Fortnite",
+   "cap": 120
+  },
+  "com.roblox.client": {
+   "name": "Roblox",
+   "cap": 60
+  },
+  "com.miHoYo.GenshinImpact": {
+   "name": "Genshin Impact",
+   "cap": 60
+  },
+  "com.HoYoverse.hkrpgoversea": {
+   "name": "Honkai: Star Rail",
+   "cap": 60
+  },
+  "com.HoYoverse.Nap": {
+   "name": "Zenless Zone Zero",
+   "cap": 60
+  },
+  "com.kurogame.wutheringwaves.global": {
+   "name": "Wuthering Waves",
+   "cap": 60
+  },
+  "jp.pokemon.pokemonunite": {
+   "name": "Pokémon UNITE",
+   "cap": 60
+  },
+  "org.ppsspp.ppsspp": {
+   "name": "PPSSPP (PSP games)",
+   "cap": 60
+  },
+  "org.ppsspp.ppssppgold": {
+   "name": "PPSSPP (PSP games)",
+   "cap": 60
+  },
+  "com.maleo.bussimulatorid": {
+   "name": "Bus Simulator Indonesia",
+   "cap": 60
+  },
+  "com.WandaSoftware.TruckersofEurope3": {
+   "name": "Truckers of Europe 3",
+   "cap": 60
+  },
+  "jp.konami.pesam": {
+   "name": "eFootball",
+   "cap": 60
+  },
+  "com.nianticlabs.monsterhunter": {
+   "name": "Monster Hunter Now",
+   "cap": 60
+  },
+  "com.xq.archeroii": {
+   "name": "Archero 2",
+   "cap": 60
+  }
+ }
+}
