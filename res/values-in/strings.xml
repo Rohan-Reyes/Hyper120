@@ -561,6 +561,11 @@
     <string name="log_check">Tes %1$d Hz: layar %2$d Hz, terukur %3$.1f FPS</string>
     <string name="hz_value">%d Hz</string>
     <string name="plus_title">Support Hyper120</string>
+    <string name="cl_532_title">5.3.2 · Perbaikan dari pemeriksaan menyeluruh</string>
+    <string name="cl_532_1">Shizuku berfungsi setelah HP dinyalakan ulang, tanpa membuka Hyper120 dulu</string>
+    <string name="cl_532_2">vivo dan iQOO: refresh rate kini benar-benar diterapkan. Diuji di tablet iQOO</string>
+    <string name="cl_532_3">Merek lain: tes tidak lagi lolos jika HP mengabaikan permintaan, dan tes tidak pernah meninggalkan refresh rate-nya</string>
+    <string name="cl_532_4">Debloater membaca HP lagi sebelum menonaktifkan apa pun</string>
     <string name="cl_531_title">5.3.1 · Bahasa Jepang dan perbaikan untuk merek lain</string>
     <string name="cl_531_1">Terjemahan bahasa Jepang</string>
     <string name="cl_531_2">Merek lain: permintaan yang gagal dikirim ulang, dan laporan menyebutkan alasannya</string>

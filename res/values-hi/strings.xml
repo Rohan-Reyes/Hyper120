@@ -555,6 +555,11 @@
     <string name="log_started">ऐप शुरू हुआ</string>
     <string name="log_games_updated">गेम सूची अपडेट हुई (v%d)</string>
     <string name="log_check">%1$d Hz जाँच: स्क्रीन %2$d Hz, मापा गया %3$.1f FPS</string>
+    <string name="cl_532_title">5.3.2 · पूरी जाँच के बाद सुधार</string>
+    <string name="cl_532_1">रीस्टार्ट के बाद Shizuku काम करता है, पहले Hyper120 खोलना ज़रूरी नहीं</string>
+    <string name="cl_532_2">vivo और iQOO: रेट अब सच में लागू होता है। iQOO टैबलेट पर जाँचा गया</string>
+    <string name="cl_532_3">दूसरे ब्रांड: फ़ोन अनुरोध को अनदेखा करे तो जाँच पास नहीं होती, और टेस्ट अपना रेट चालू नहीं छोड़ता</string>
+    <string name="cl_532_4">कुछ भी बंद करने से पहले डीब्लोटर फ़ोन को दोबारा पढ़ता है</string>
     <string name="cl_531_title">5.3.1 · जापानी, और दूसरे ब्रांड के लिए सुधार</string>
     <string name="cl_531_1">जापानी अनुवाद</string>
     <string name="cl_531_2">दूसरे ब्रांड: नाकाम अनुरोध फिर से भेजा जाता है, और रिपोर्ट में वजह बताई जाती है</string>

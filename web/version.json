@@ -1,46 +1,46 @@
 {
-  "version": "5.3.1",
+  "version": "5.3.2",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "A Free Fire button on Home, with what you can do about 60 FPS",
-      "Other brands: a request that fails is sent again, and reports say why",
-      "Your debloater is safer since 5.3: apps in use are locked, and only apps that can be restored are removed"
+      "Shizuku works after a restart, without opening Hyper120 first",
+      "vivo and iQOO: the rate is now really applied. Tested on an iQOO tablet",
+      "Other brands: a check no longer passes when the phone ignored the request, and a test never leaves its rate on"
     ],
     "es": [
-      "Un botón de Free Fire en Inicio, con lo que puedes hacer si sigue a 60 FPS",
-      "Otras marcas: si una solicitud falla, se envía de nuevo, y los informes dicen por qué",
-      "El debloater es más seguro desde la 5.3: bloquea las apps en uso y solo quita las que se pueden restaurar"
+      "Shizuku funciona tras reiniciar, sin abrir antes Hyper120",
+      "vivo e iQOO: ahora la tasa se aplica de verdad. Probado en una tablet iQOO",
+      "Otras marcas: una prueba ya no pasa si el móvil ignoró la solicitud, y nunca deja su tasa activada"
     ],
     "in": [
-      "Tombol Free Fire di Beranda, berisi hal yang bisa dilakukan soal 60 FPS",
-      "Merek lain: permintaan yang gagal dikirim ulang, dan laporan menyebutkan alasannya",
-      "Debloater lebih aman sejak 5.3: aplikasi yang sedang dipakai dikunci, dan hanya aplikasi yang bisa dipulihkan yang dihapus"
+      "Shizuku berfungsi setelah HP dinyalakan ulang, tanpa membuka Hyper120 dulu",
+      "vivo dan iQOO: refresh rate kini benar-benar diterapkan. Diuji di tablet iQOO",
+      "Merek lain: tes tidak lagi lolos jika HP mengabaikan permintaan, dan tes tidak pernah meninggalkan refresh rate-nya"
     ],
     "ja": [
-      "日本語に対応",
-      "ホームにFree Fireボタンを追加（60 FPSのときの対処法）",
-      "他ブランド：失敗した要求を再送し、レポートに理由を表示"
+      "再起動後、Hyper120を開かなくてもShizukuが動作",
+      "vivo / iQOO：レートが実際に適用されるように修正（iQOOタブレットで確認）",
+      "他ブランド：端末が要求を無視した場合は合格にせず、テスト後にレートを残しません"
     ],
     "pt": [
-      "Um botão do Free Fire no Início, com o que você pode fazer sobre os 60 FPS",
-      "Outras marcas: um pedido que falha é enviado de novo, e os relatórios dizem o motivo",
-      "O debloater está mais seguro desde a 5.3: apps em uso ficam bloqueados e só são removidos apps que podem ser restaurados"
+      "O Shizuku funciona depois de reiniciar, sem abrir o Hyper120 antes",
+      "vivo e iQOO: a taxa agora é aplicada de verdade. Testado em um tablet iQOO",
+      "Outras marcas: um teste não passa mais se o celular ignorou o pedido, e nunca deixa a taxa ligada"
     ],
     "hi": [
-      "होम पर Free Fire बटन: 60 FPS के लिए आप क्या कर सकते हैं",
-      "दूसरे ब्रांड: नाकाम अनुरोध फिर से भेजा जाता है, और रिपोर्ट में वजह बताई जाती है",
-      "5.3 से डीब्लोटर ज़्यादा सुरक्षित है: इस्तेमाल हो रहे ऐप लॉक रहते हैं और सिर्फ़ वापस लाए जा सकने वाले ऐप हटते हैं"
+      "रीस्टार्ट के बाद Shizuku काम करता है, पहले Hyper120 खोलना ज़रूरी नहीं",
+      "vivo और iQOO: रेट अब सच में लागू होता है। iQOO टैबलेट पर जाँचा गया",
+      "दूसरे ब्रांड: फ़ोन अनुरोध को अनदेखा करे तो जाँच पास नहीं होती, और टेस्ट अपना रेट चालू नहीं छोड़ता"
     ],
     "vi": [
-      "Nút Free Fire ở Trang chủ, cho biết bạn có thể làm gì khi bị kẹt 60 FPS",
-      "Hãng khác: yêu cầu thất bại sẽ được gửi lại, và báo cáo cho biết lý do",
-      "Công cụ gỡ bloatware an toàn hơn từ 5.3: khóa ứng dụng đang dùng và chỉ gỡ ứng dụng có thể khôi phục"
+      "Shizuku hoạt động sau khi khởi động lại mà không cần mở Hyper120 trước",
+      "vivo và iQOO: tần số quét nay được áp dụng thật. Đã thử trên máy tính bảng iQOO",
+      "Hãng khác: bài kiểm tra không còn đạt khi máy bỏ qua yêu cầu, và không để lại tần số quét sau khi thử"
     ],
     "tl": [
-      "Free Fire button sa Home, kasama ang puwede mong gawin sa 60 FPS",
-      "Ibang brand: ipinapadala ulit ang request na pumalya, at sinasabi ng report kung bakit",
-      "Mas ligtas ang debloater mula 5.3: naka-lock ang mga app na ginagamit, at mga app lang na puwedeng ibalik ang inaalis"
+      "Gumagana ang Shizuku pagkatapos mag-restart, kahit hindi muna buksan ang Hyper120",
+      "vivo at iQOO: talagang nailalapat na ang rate. Sinubukan sa isang iQOO tablet",
+      "Ibang brand: hindi na pumapasa ang check kapag hindi pinansin ng phone ang request, at hindi naiiwan ang rate ng test"
     ]
   }
 }

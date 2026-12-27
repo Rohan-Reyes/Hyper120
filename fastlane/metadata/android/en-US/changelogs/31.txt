@@ -1,0 +1,4 @@
+- Shizuku works after a restart, without opening Hyper120 first
+- vivo and iQOO: the rate is now really applied. Tested on an iQOO tablet
+- Other brands: a check no longer passes when the phone ignored the request, and a test never leaves its rate on
+- The debloater reads your phone again before it switches anything off

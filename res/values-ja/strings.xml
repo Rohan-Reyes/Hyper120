@@ -294,6 +294,11 @@
     <string name="about_ping_body">初期設定の完了後、最大12時間ごとに、ランダムなインストールIDとアプリのバージョンをhyper120.aten-systems.site/api/pingへ送信します。名前、アカウント、位置情報、アプリ一覧は送信しません。アクティブユーザー数の集計にのみ使います。</string>
     <string name="plus_honest">120Hz化の基本機能はずっと無料です。Hyper120が解除するのはHyperOSの60Hz制限で、ゲーム内部のFPS上限は回避できません。</string>
     <string name="log_empty">まだ記録はありません。適用や選択などの操作がここに表示されます。</string>
+    <string name="cl_532_title">5.3.2 · 全体レビューによる修正</string>
+    <string name="cl_532_1">再起動後、Hyper120を開かなくてもShizukuが動作</string>
+    <string name="cl_532_2">vivo / iQOO：レートが実際に適用されるように修正（iQOOタブレットで確認）</string>
+    <string name="cl_532_3">他ブランド：端末が要求を無視した場合は合格にせず、テスト後にレートを残しません</string>
+    <string name="cl_532_4">デブロートツールは、無効化の直前に端末の状態を読み直します</string>
     <string name="cl_531_title">5.3.1 · 日本語と他ブランド向けの修正</string>
     <string name="cl_531_1">日本語に対応</string>
     <string name="cl_531_2">他ブランド：失敗した要求を再送し、レポートに理由を表示</string>

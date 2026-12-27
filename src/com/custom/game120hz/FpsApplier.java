@@ -542,10 +542,12 @@ public final class FpsApplier {
         return result;
     }
 
-    /** Ends a self test started with {@link #applyTargetFps}; PowerKeeper phones need nothing. */
+    /** Ends a self test started with {@link #applyTargetFps}. */
     static void endTest(Context ctx) {
         // all of them: Shizuku may have started or stopped during the test, and with it the method changes
         for (Backend b : new Backend[]{Backend.ANDROID, Backend.OVERLAY, Backend.SAMSUNG, Backend.VIVO, Backend.OPLUS}) b.endTest(ctx);
+        // PowerKeeper keeps the last rate it was sent, so a 90 Hz test would stay on Hyper120's own screens
+        if (Backend.other(ctx) == null) applyTargetFps(ctx, java.util.Collections.singleton(ctx.getPackageName()), getEffectiveTargetFps(ctx));
     }
 
     /** Brands without PowerKeeper. Their requests run in the background; a refusal shows up in {@link #sendRefusal}. */

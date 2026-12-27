@@ -447,6 +447,11 @@ public class BackendTest {
         assertTrue("no shell command", cmds.isEmpty());
         assertFalse("no overlay", Backend.OVERLAY.shown());
         assertFalse(FpsApplier.deviceReport(app).contains("Method:"));
+        FpsApplier.applyTargetFps(app, Collections.singleton(app.getPackageName()), 90);
+        FpsApplier.endTest(app);
+        i = Shadows.shadowOf(app).getBroadcastIntents().get(Shadows.shadowOf(app).getBroadcastIntents().size() - 1);
+        assertEquals("a test must not leave its rate on our own screens", app.getPackageName(), i.getStringExtra("override_pkg_name"));
+        assertEquals(FpsApplier.getEffectiveTargetFps(app), i.getIntExtra("override_freshrate", 0));
     }
 
     @Test public void oplusRateNumbers() {

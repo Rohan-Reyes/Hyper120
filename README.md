@@ -33,8 +33,9 @@ Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it *
 
 ## New in 5.3
 
+- **5.3.2:** about 60 fixes from a full review. Shizuku works after a restart without opening the app, vivo and iQOO rates are really applied, a check no longer passes when the phone ignored the request, and the debloater reads the phone again before it switches anything off
 - **5.3.1:** Japanese, a Free Fire button on Home for its players, a retry when another brand's phone turns a request down, Android's own 60 FPS limit on games lifted even when the screen settings can't be read, and reports that never include the name you gave your phone
-- **First steps beyond Xiaomi:** experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. None of these has been confirmed on a real phone yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
+- **First steps beyond Xiaomi:** experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. A OnePlus 13 owner [reports it working](https://github.com/Rohan-Reyes/Hyper120/issues/1399) and the vivo method was tested on an iQOO tablet. The other brands have no confirmed result yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
 - **New debloater page:** search, filters, and several apps at once
 - **Safer debloater:** apps your phone is using are locked, and only built-in apps that can be restored are removed. [How it stays safe](#debloater)
 - **Honest check:** a request your phone refused never counts as a pass
@@ -118,7 +119,7 @@ You need a **Xiaomi, Redmi or POCO** phone with HyperOS or MIUI, a screen **abov
 | ✅ **Verified** | Xiaomi 14 (`houji`), HyperOS / Android 16 and 17, China ROM. Tested by me at 60, 90 and 120 Hz |
 | ✅ **Reported working** | Xiaomi 17 (`pudding`, [#1](https://github.com/Rohan-Reyes/Hyper120/issues/1)), Xiaomi 15T Pro, Xiaomi 12T · POCO X8 Pro (`klee`, [#2](https://github.com/Rohan-Reyes/Hyper120/issues/2)), POCO X7 Pro, POCO F7, POCO F6 Pro, POCO X6 Pro 5G, POCO X4 GT · Redmi Note 17 / 17 Pro 5G, Note 15, Note 14 / 14 Pro 5G, Note 10 Pro, Redmi 15 5G, 15C, 14C, 13C, 13x, 10 |
 | ✅ **Expected to work** | Any Xiaomi, Redmi or POCO phone with HyperOS or MIUI and a 90Hz+ screen, including the Xiaomi 15 / 14 / 13 / 12 series (incl. T and Ultra), Redmi K80 / K70 / K60 / K50 and Note 14 / 13 / 12 Pro & Turbo, POCO F / X / M series, and Xiaomi Pad 6 / 7 |
-| 🧪 **Experimental** | Samsung, OnePlus, Oppo, Realme, vivo, iQOO, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix. Not confirmed on a real phone yet. See [Other brands](#other-brands-experimental) |
+| 🧪 **Experimental** | Samsung, OnePlus, Oppo, Realme, vivo, iQOO, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix. One good report from a OnePlus 13, and tested on an iQOO tablet. See [Other brands](#other-brands-experimental) |
 
 <details>
 <summary><b>Community-reported working games & devices</b> (349 reports across 59 games via GitHub Issues)</summary>

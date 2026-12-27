@@ -555,6 +555,11 @@
     <string name="log_started">App iniciado</string>
     <string name="log_games_updated">Lista de jogos atualizada (v%d)</string>
     <string name="log_check">Teste a %1$d Hz: tela %2$d Hz, medido %3$.1f FPS</string>
+    <string name="cl_532_title">5.3.2 · Correções de uma revisão completa</string>
+    <string name="cl_532_1">O Shizuku funciona depois de reiniciar, sem abrir o Hyper120 antes</string>
+    <string name="cl_532_2">vivo e iQOO: a taxa agora é aplicada de verdade. Testado em um tablet iQOO</string>
+    <string name="cl_532_3">Outras marcas: um teste não passa mais se o celular ignorou o pedido, e nunca deixa a taxa ligada</string>
+    <string name="cl_532_4">O debloater lê o celular de novo antes de desativar qualquer coisa</string>
     <string name="cl_531_title">5.3.1 · Japonês e correções para outras marcas</string>
     <string name="cl_531_1">Tradução para o japonês</string>
     <string name="cl_531_2">Outras marcas: um pedido que falha é enviado de novo, e os relatórios dizem o motivo</string>

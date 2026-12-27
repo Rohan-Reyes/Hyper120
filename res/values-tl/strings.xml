@@ -555,6 +555,11 @@
     <string name="log_started">Nabuksan ang app</string>
     <string name="log_games_updated">Na-update ang listahan ng laro (v%d)</string>
     <string name="log_check">%1$d Hz check: screen %2$d Hz, nasukat %3$.1f FPS</string>
+    <string name="cl_532_title">5.3.2 · Mga ayos mula sa buong review</string>
+    <string name="cl_532_1">Gumagana ang Shizuku pagkatapos mag-restart, kahit hindi muna buksan ang Hyper120</string>
+    <string name="cl_532_2">vivo at iQOO: talagang nailalapat na ang rate. Sinubukan sa isang iQOO tablet</string>
+    <string name="cl_532_3">Ibang brand: hindi na pumapasa ang check kapag hindi pinansin ng phone ang request, at hindi naiiwan ang rate ng test</string>
+    <string name="cl_532_4">Binabasa ulit ng debloater ang phone bago mag-off ng kahit ano</string>
     <string name="cl_531_title">5.3.1 · Japanese, at mga ayos para sa ibang brand</string>
     <string name="cl_531_1">Salin sa Japanese</string>
     <string name="cl_531_2">Ibang brand: ipinapadala ulit ang request na pumalya, at sinasabi ng report kung bakit</string>

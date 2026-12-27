@@ -554,6 +554,11 @@
     <string name="log_started">Đã mở ứng dụng</string>
     <string name="log_games_updated">Đã cập nhật danh sách game (v%d)</string>
     <string name="log_check">Kiểm tra %1$d Hz: màn hình %2$d Hz, đo được %3$.1f FPS</string>
+    <string name="cl_532_title">5.3.2 · Sửa lỗi sau đợt rà soát toàn bộ</string>
+    <string name="cl_532_1">Shizuku hoạt động sau khi khởi động lại mà không cần mở Hyper120 trước</string>
+    <string name="cl_532_2">vivo và iQOO: tần số quét nay được áp dụng thật. Đã thử trên máy tính bảng iQOO</string>
+    <string name="cl_532_3">Hãng khác: bài kiểm tra không còn đạt khi máy bỏ qua yêu cầu, và không để lại tần số quét sau khi thử</string>
+    <string name="cl_532_4">Công cụ gỡ bloatware đọc lại máy trước khi tắt bất cứ thứ gì</string>
     <string name="cl_531_title">5.3.1 · Tiếng Nhật và sửa lỗi cho các hãng khác</string>
     <string name="cl_531_1">Bản dịch tiếng Nhật</string>
     <string name="cl_531_2">Hãng khác: yêu cầu thất bại sẽ được gửi lại, và báo cáo cho biết lý do</string>

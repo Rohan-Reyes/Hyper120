@@ -562,6 +562,11 @@
     <string name="log_check">Prueba a %1$d Hz: pantalla %2$d Hz, medido %3$.1f FPS</string>
     <string name="hz_value">%d Hz</string>
     <string name="plus_title">Support Hyper120</string>
+    <string name="cl_532_title">5.3.2 · Correcciones de una revisión completa</string>
+    <string name="cl_532_1">Shizuku funciona tras reiniciar, sin abrir antes Hyper120</string>
+    <string name="cl_532_2">vivo e iQOO: ahora la tasa se aplica de verdad. Probado en una tablet iQOO</string>
+    <string name="cl_532_3">Otras marcas: una prueba ya no pasa si el móvil ignoró la solicitud, y nunca deja su tasa activada</string>
+    <string name="cl_532_4">El debloater vuelve a leer tu móvil antes de desactivar nada</string>
     <string name="cl_531_title">5.3.1 · Japonés y correcciones para otras marcas</string>
     <string name="cl_531_1">Traducción al japonés</string>
     <string name="cl_531_2">Otras marcas: si una solicitud falla, se envía de nuevo, y los informes dicen por qué</string>

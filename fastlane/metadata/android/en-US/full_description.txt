@@ -20,7 +20,7 @@ Features:
 - Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, 日本語, Tiếng Việt, Filipino.
 
 Notes:
-- Made for Xiaomi, Redmi and POCO devices with HyperOS or MIUI (PowerKeeper). Experimental on Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO, not confirmed on a real phone yet.
+- Made for Xiaomi, Redmi and POCO devices with HyperOS or MIUI (PowerKeeper). Experimental on Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO, with few confirmed results so far.
 - Cannot bypass a game's own internal 60 FPS cap (e.g. Roblox, Genshin Impact, Honkai: Star Rail).
 - On HyperOS, enable Autostart and set Battery saver -> No restrictions for Hyper120.
 

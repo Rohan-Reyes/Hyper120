@@ -299,6 +299,11 @@
     <string name="about_ping_body">At most every 12 h after setup, the app calls hyper120.aten-systems.site/api/ping with a random install ID and the app version. No name, account, location or app list. It only counts active users.</string>
     <string name="plus_honest">Core 120Hz override stays free forever. Hyper120 lifts HyperOS\'s 60Hz cap and cannot bypass a game\'s own internal FPS limit.</string>
     <string name="log_empty">Nothing yet. Actions like Apply and selections show up here.</string>
+    <string name="cl_532_title">5.3.2 · Fixes from a full review</string>
+    <string name="cl_532_1">Shizuku works after a restart, without opening Hyper120 first</string>
+    <string name="cl_532_2">vivo and iQOO: the rate is now really applied. Tested on an iQOO tablet</string>
+    <string name="cl_532_3">Other brands: a check no longer passes when the phone ignored the request, and a test never leaves its rate on</string>
+    <string name="cl_532_4">The debloater reads your phone again before it switches anything off</string>
     <string name="cl_531_title">5.3.1 · Japanese, and fixes for other brands</string>
     <string name="cl_531_1">Japanese translation</string>
     <string name="cl_531_2">Other brands: a request that fails is sent again, and reports say why</string>
