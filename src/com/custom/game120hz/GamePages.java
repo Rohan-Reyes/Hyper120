@@ -4,6 +4,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Settings;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -73,10 +75,8 @@ final class GamePages {
                 return true;
             }));
         Plus.profileRows(h, card);
-        boolean usage = Foreground.usageAccess(h), shell = Shell.ready(h);
         card.addView(UiHelper.divider(h, 58));
-        card.addView(UiHelper.row(h, R.drawable.ui_eye, usage || shell ? UiHelper.COL_TEAL : UiHelper.COL_WARN, h.getString(R.string.auto_access),
-            h.getString(usage ? R.string.auto_access_on : shell ? R.string.auto_access_shizuku : R.string.auto_access_off), null, v -> askUsage(h)));
+        card.addView(accessRow(h));
         c.addView(card);
         if (!FpsApplier.isAutoEnabled(h)) note(h, c, R.string.auto_needs_bg, UiHelper.COL_WARN);
         note(h, c, R.string.auto_how, UiHelper.COL_DIM);
@@ -84,6 +84,26 @@ final class GamePages {
         ((LinearLayout.LayoutParams) go.getLayoutParams()).topMargin = UiHelper.dp(h, 14);
         c.addView(go);
         Subpages.open(h, c);
+    }
+
+    private static final String ACCESS = "access_row";
+
+    private static LinearLayout accessRow(HomeActivity h) {
+        boolean usage = Foreground.usageAccess(h), shell = Shell.ready(h);
+        LinearLayout r = UiHelper.row(h, R.drawable.ui_eye, usage || shell ? UiHelper.COL_TEAL : UiHelper.COL_WARN, h.getString(R.string.auto_access),
+            h.getString(usage ? R.string.auto_access_on : shell ? R.string.auto_access_shizuku : R.string.auto_access_off), null, v -> askUsage(h));
+        r.setTag(ACCESS);
+        return r;
+    }
+
+    /** Back from the system screen: show whether usage access was allowed. */
+    static void refreshAccess(HomeActivity h) {
+        View old = h.getWindow().getDecorView().findViewWithTag(ACCESS);
+        if (old == null) return;
+        ViewGroup card = (ViewGroup) old.getParent();
+        int at = card.indexOfChild(old);
+        card.removeViewAt(at);
+        card.addView(accessRow(h), at, old.getLayoutParams());
     }
 
     static boolean needsForeground(HomeActivity h) {

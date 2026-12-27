@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "updated": "2026-12-23",
   "games": [
     {
@@ -9,7 +9,8 @@
         "com.mobile.legends"
       ],
       "short": "HyperOS 4 working report on Redmi K90 Pro Max",
-      "tip": "Use Super (90) or Ultra (120) if Mobile Legends offers it. A Redmi K90 Pro Max user on HyperOS 4 reported it working. A Xiaomi 12 Global user reported 60 FPS, with the available game options unconfirmed."
+      "tip": "Use Super (90) or Ultra (120) if Mobile Legends offers it. A Redmi K90 Pro Max user on HyperOS 4 reported it working. A Xiaomi 12 Global user reported 60 FPS, with the available game options unconfirmed.",
+      "tip_ja": "Mobile Legendsに表示される場合は、Super（90）かUltra（120）を選びます。HyperOS 4のRedmi K90 Pro Maxで動作したという報告があります。Xiaomi 12 Globalでは60 FPSという報告があり、ゲーム内に表示された選択肢は未確認です。"
     },
     {
       "name": "Call of Duty: Mobile",
@@ -19,7 +20,8 @@
         "com.activision.callofduty.shooter"
       ],
       "short": "FPS varies by device, regional build and game mode",
-      "tip": "Use the highest frame-rate option the game offers. A Redmi K90 Pro Max user reported it working on HyperOS 4. A Redmi Turbo 4 Pro user reported 90 FPS max. The available settings and FPS can vary by phone, build and mode."
+      "tip": "Use the highest frame-rate option the game offers. A Redmi K90 Pro Max user reported it working on HyperOS 4. A Redmi Turbo 4 Pro user reported 90 FPS max. The available settings and FPS can vary by phone, build and mode.",
+      "tip_ja": "ゲーム内で選べる一番高いフレームレートを使います。HyperOS 4のRedmi K90 Pro Maxで動作したという報告と、Redmi Turbo 4 Proで最大90 FPSという報告があります。選べる設定とFPSは、機種、バージョン、モードによって異なります。"
     },
     {
       "name": "PUBG Mobile / BGMI",
@@ -32,7 +34,8 @@
         "com.rekoo.pubgm"
       ],
       "short": "Graphics: Smooth → Frame Rate: Ultra Extreme",
-      "tip": "Set Graphics to Smooth, then Frame Rate to Ultra Extreme (120). Approved phones only."
+      "tip": "Set Graphics to Smooth, then Frame Rate to Ultra Extreme (120). Approved phones only.",
+      "tip_ja": "グラフィックを「スムーズ」にしてから、フレーム設定を「ウルトラ極限」（120）にします。承認された機種のみです。"
     },
     {
       "name": "Honor of Kings",
@@ -41,7 +44,8 @@
         "com.levelinfinite.sgameGlobal"
       ],
       "short": "Settings → Graphics → 120 FPS",
-      "tip": "Settings, Graphics, 120 FPS. Only on supported phones."
+      "tip": "Settings, Graphics, 120 FPS. Only on supported phones.",
+      "tip_ja": "設定のグラフィックで120 FPSを選びます。対応機種のみです。"
     },
     {
       "name": "League of Legends: Wild Rift",
@@ -50,7 +54,8 @@
         "com.riotgames.league.wildrift"
       ],
       "short": "Graphics → 90 / 120 on supported phones",
-      "tip": "In Graphics, pick 90 or 120 frame rate. Only shown on supported phones."
+      "tip": "In Graphics, pick 90 or 120 frame rate. Only shown on supported phones.",
+      "tip_ja": "グラフィックで90または120のフレームレートを選びます。対応機種でのみ表示されます。"
     },
     {
       "name": "Delta Force",
@@ -60,7 +65,8 @@
         "com.garena.game.df"
       ],
       "short": "Up to 90 / 120 on supported phones",
-      "tip": "Up to 90 or 120 FPS on supported phones, set in Graphics."
+      "tip": "Up to 90 or 120 FPS on supported phones, set in Graphics.",
+      "tip_ja": "対応機種では最大90または120 FPSです。グラフィックで設定します。"
     },
     {
       "name": "Standoff 2",
@@ -69,7 +75,8 @@
         "com.axlebolt.standoff2"
       ],
       "short": "Settings → Video → Target frame rate 120",
-      "tip": "Settings, Video, set Target frame rate to 120."
+      "tip": "Settings, Video, set Target frame rate to 120.",
+      "tip_ja": "設定の映像で、目標フレームレートを120にします。"
     },
     {
       "name": "Brawl Stars",
@@ -78,7 +85,8 @@
         "com.supercell.brawlstars"
       ],
       "short": "Up to 120 on supported devices; POCO F5 Pro EEA report stayed at 60",
-      "tip": "Check FPS during a match. A POCO F5 Pro EEA user on OS3.0.2.0.VMNEUXM reported 60 FPS. The exact cause is unconfirmed."
+      "tip": "Check FPS during a match. A POCO F5 Pro EEA user on OS3.0.2.0.VMNEUXM reported 60 FPS. The exact cause is unconfirmed.",
+      "tip_ja": "試合中のFPSを確認してください。OS3.0.2.0.VMNEUXMのPOCO F5 Pro（EEA版）で60 FPSという報告があります。原因は未確認です。"
     },
     {
       "name": "Clash of Clans",
@@ -87,7 +95,8 @@
         "com.supercell.clashofclans"
       ],
       "short": "Above 60 reported on POCO F6 India; mixed across devices",
-      "tip": "A POCO F6 India user on OS3.0.303.0.WNPINXM reported above 60 FPS, and a POCO F5 user on HyperOS 3.0.4.0 reported it working with variable FPS. A Redmi Note 15 Pro Global user reported being stuck at 60."
+      "tip": "A POCO F6 India user on OS3.0.303.0.WNPINXM reported above 60 FPS, and a POCO F5 user on HyperOS 3.0.4.0 reported it working with variable FPS. A Redmi Note 15 Pro Global user reported being stuck at 60.",
+      "tip_ja": "OS3.0.303.0.WNPINXMのPOCO F6（インド版）で60 FPS超、HyperOS 3.0.4.0のPOCO F5でFPSは変動するものの動作したという報告があります。Redmi Note 15 Pro Globalでは60のままという報告があります。"
     },
     {
       "name": "Clash Royale",
@@ -96,7 +105,8 @@
         "com.supercell.clashroyale"
       ],
       "short": "120 FPS reported by a POCO X7 Pro player",
-      "tip": "A POCO X7 Pro player on Reddit reported 120 FPS. Their exact HyperOS build and measurement tool were unreported."
+      "tip": "A POCO X7 Pro player on Reddit reported 120 FPS. Their exact HyperOS build and measurement tool were unreported.",
+      "tip_ja": "Redditに、POCO X7 Proで120 FPSという報告があります。HyperOSの詳しいバージョンと計測方法は不明です。"
     },
     {
       "name": "Minecraft",
@@ -105,7 +115,8 @@
         "com.mojang.minecraftpe"
       ],
       "short": "Xiaomi 14: 60 → 119 FPS in Game Turbo",
-      "tip": "The developer measured 60 → 119 FPS in Game Turbo on a Xiaomi 14. A POCO X7 Pro tester reported 80–120 FPS with Vibrant Visuals off and 30–60 FPS with it on. Check the game’s Video settings and Max Framerate."
+      "tip": "The developer measured 60 → 119 FPS in Game Turbo on a Xiaomi 14. A POCO X7 Pro tester reported 80–120 FPS with Vibrant Visuals off and 30–60 FPS with it on. Check the game’s Video settings and Max Framerate.",
+      "tip_ja": "開発者がXiaomi 14のゲームターボで60 → 119 FPSを計測しました。POCO X7 Proでは、Vibrant Visualsがオフで80〜120 FPS、オンで30〜60 FPSという報告があります。ゲームのビデオ設定と最大フレームレートを確認してください。"
     },
     {
       "name": "Asphalt Legends",
@@ -114,7 +125,8 @@
         "com.gameloft.android.ANMP.GloftA9HM"
       ],
       "short": "High FPS varies by device; POCO F6 report stayed at 60",
-      "tip": "Use the highest frame-rate option shown in Graphics. A POCO F6 tester reported a 90 FPS option and measured 60 FPS during play. The ROM build was not provided."
+      "tip": "Use the highest frame-rate option shown in Graphics. A POCO F6 tester reported a 90 FPS option and measured 60 FPS during play. The ROM build was not provided.",
+      "tip_ja": "グラフィックに表示される一番高いフレームレートを使います。POCO F6では90 FPSの選択肢があり、プレイ中の計測は60 FPSだったという報告があります。ROMのバージョンは不明です。"
     },
     {
       "name": "CSR 2",
@@ -123,7 +135,8 @@
         "com.naturalmotion.customstreetracer2"
       ],
       "short": "Up to 120",
-      "tip": "Supports up to 120."
+      "tip": "Supports up to 120.",
+      "tip_ja": "最大120に対応しています。"
     },
     {
       "name": "Top Drives",
@@ -132,7 +145,8 @@
         "com.hutchgames.cccg"
       ],
       "short": "Settings → High FPS (120 if supported)",
-      "tip": "Settings (gear icon), tick High FPS. Runs at 120 if your phone supports it."
+      "tip": "Settings (gear icon), tick High FPS. Runs at 120 if your phone supports it.",
+      "tip_ja": "設定（歯車アイコン）で「High FPS」にチェックを入れます。端末が対応していれば120で動きます。"
     },
     {
       "name": "Pokémon GO",
@@ -141,7 +155,8 @@
         "com.nianticlabs.pokemongo"
       ],
       "short": "Settings → Advanced → Native refresh rate",
-      "tip": "Settings, Advanced settings, turn on Native refresh rate."
+      "tip": "Settings, Advanced settings, turn on Native refresh rate.",
+      "tip_ja": "設定の詳細設定で「ネイティブリフレッシュレート」をオンにします。"
     },
     {
       "name": "EA SPORTS FC Mobile",
@@ -150,7 +165,8 @@
         "com.ea.gp.fifamobile"
       ],
       "short": "90 / 120 only on some phones",
-      "tip": "90/120 options only appear on some phones; many stay at 60."
+      "tip": "90/120 options only appear on some phones; many stay at 60.",
+      "tip_ja": "90/120の選択肢は一部の機種にしか表示されません。多くの機種では60のままです。"
     },
     {
       "name": "World of Tanks Blitz",
@@ -159,7 +175,8 @@
         "net.wargaming.wot.blitz"
       ],
       "short": "120 FPS reported on POCO F8 Ultra with HyperOS 4",
-      "tip": "A POCO F8 Ultra user on HyperOS 4 reported 120 FPS with Hyper120. Use the highest frame-rate option available in the game’s graphics settings."
+      "tip": "A POCO F8 Ultra user on HyperOS 4 reported 120 FPS with Hyper120. Use the highest frame-rate option available in the game’s graphics settings.",
+      "tip_ja": "HyperOS 4のPOCO F8 Ultraで、Hyper120を使って120 FPSという報告があります。ゲームのグラフィック設定で、選べる一番高いフレームレートを使います。"
     },
     {
       "name": "Block Blast!",
@@ -168,7 +185,8 @@
         "com.block.juggle"
       ],
       "short": "Measured: 120 FPS on a Xiaomi 14 with Hyper120",
-      "tip": "Measured at 120 FPS on a Xiaomi 14 with Hyper120. No setting needed."
+      "tip": "Measured at 120 FPS on a Xiaomi 14 with Hyper120. No setting needed.",
+      "tip_ja": "Xiaomi 14でHyper120を使い、120 FPSを計測しました。設定は不要です。"
     },
     {
       "name": "Spaceflight Simulator",
@@ -177,7 +195,8 @@
         "com.StefMorojna.SpaceflightSimulator"
       ],
       "short": "Measured: 120 FPS on a Xiaomi 14 with Hyper120",
-      "tip": "Measured at 120 FPS on a Xiaomi 14 with Hyper120. No setting needed."
+      "tip": "Measured at 120 FPS on a Xiaomi 14 with Hyper120. No setting needed.",
+      "tip_ja": "Xiaomi 14でHyper120を使い、120 FPSを計測しました。設定は不要です。"
     },
     {
       "name": "8 Ball Pool",
@@ -186,7 +205,8 @@
         "com.miniclip.eightballpool"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Subway Surfers",
@@ -195,7 +215,8 @@
         "com.kiloo.subwaysurf"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Shadow Fight 2",
@@ -204,7 +225,8 @@
         "com.nekki.shadowfight"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Shadow Fight 3",
@@ -213,7 +235,8 @@
         "com.nekki.shadowfight3"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Shadowgun Legends",
@@ -222,7 +245,8 @@
         "com.madfingergames.legends"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Dead Trigger 2",
@@ -231,7 +255,8 @@
         "com.madfingergames.deadtrigger2"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Pixel Gun 3D",
@@ -240,7 +265,8 @@
         "com.pixel.gun3d"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Plants vs Zombies 2",
@@ -249,7 +275,8 @@
         "com.ea.game.pvz2_row"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Soul Knight",
@@ -258,7 +285,8 @@
         "com.ChillyRoom.DungeonShooter"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Hill Climb Racing 2",
@@ -267,7 +295,8 @@
         "com.fingersoft.hcr2"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Temple Run 2",
@@ -276,7 +305,8 @@
         "com.imangi.templerun2"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Sonic Dash",
@@ -285,7 +315,8 @@
         "com.sega.sonicdash"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Marvel Contest of Champions",
@@ -294,7 +325,8 @@
         "com.kabam.marvelbattle"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Mortal Kombat",
@@ -303,7 +335,8 @@
         "com.wb.goog.mkx"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Injustice 2",
@@ -312,7 +345,8 @@
         "com.wb.goog.injustice.brawler2017"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Summoners War",
@@ -321,7 +355,8 @@
         "com.com2us.smon.normal.freefull.google.kr.android.common"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Toon Blast",
@@ -330,7 +365,8 @@
         "net.peakgames.toonblast"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Tank Stars",
@@ -339,7 +375,8 @@
         "com.playgendary.tanks"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Stick War: Legacy",
@@ -348,7 +385,8 @@
         "com.maxgames.stickwarlegacy"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Traffic Rider",
@@ -357,7 +395,8 @@
         "com.skgames.trafficrider"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Bullet Force",
@@ -366,7 +405,8 @@
         "com.blayzegames.iosfps"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Mini Metro",
@@ -375,7 +415,8 @@
         "nz.co.codepoint.minimetro"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Alto's Odyssey",
@@ -384,7 +425,8 @@
         "com.noodlecake.altosodyssey"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Grimvalor",
@@ -393,7 +435,8 @@
         "com.direlight.grimvalor"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Super Mario Run",
@@ -402,7 +445,8 @@
         "com.nintendo.zara"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Dragon Ball Legends",
@@ -411,7 +455,8 @@
         "com.bandainamcoent.dblegends_ww"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Old School RuneScape",
@@ -420,7 +465,8 @@
         "com.jagex.oldscape.android"
       ],
       "short": "120 FPS in 2020 high-refresh game lists (untested)",
-      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!"
+      "tip": "Listed as supporting 120 FPS in 2020 high-refresh game lists. Not tested with Hyper120 yet; long-press and Report how it runs!",
+      "tip_ja": "2020年の高リフレッシュレート対応ゲーム一覧に、120 FPS対応として掲載されています。Hyper120ではまだ試していません。長押しして「動作状況を報告」から結果をお知らせください。"
     },
     {
       "name": "Free Fire / Free Fire MAX / India / VN",
@@ -433,6 +479,7 @@
       ],
       "short": "Free Fire decides which phones go above 60 FPS",
       "tip": "In Free Fire, open Settings > Display and choose the highest High FPS option. On a Xiaomi 14 (game 1.135.1) the highest was High, and matches stayed at 60 FPS with the screen at 120 Hz.",
+      "tip_ja": "Free Fireの設定の「ディスプレイ」で、「高FPS」の一番高い項目を選びます。Xiaomi 14（ゲーム1.135.1）では「高」が最高で、画面が120 Hzでも試合は60 FPSのままでした。",
       "limited": true
     },
     {
@@ -443,7 +490,8 @@
         "com.garena.game.kgtw"
       ],
       "short": "22+ community working reports above 60 FPS",
-      "tip": "Turn on High Frame Rate in the game's graphics settings and use Game Turbo Performance mode."
+      "tip": "Turn on High Frame Rate in the game's graphics settings and use Game Turbo Performance mode.",
+      "tip_ja": "ゲームのグラフィック設定で高フレームレートをオンにし、ゲームターボをパフォーマンスモードにします。"
     },
     {
       "name": "Blood Strike",
@@ -452,7 +500,8 @@
         "com.netease.newspike"
       ],
       "short": "10+ community working reports above 60 FPS",
-      "tip": "Select the highest frame-rate option in Blood Strike's graphics settings and keep Game Turbo on Performance mode."
+      "tip": "Select the highest frame-rate option in Blood Strike's graphics settings and keep Game Turbo on Performance mode.",
+      "tip_ja": "Blood Strikeのグラフィック設定で一番高いフレームレートを選び、ゲームターボはパフォーマンスモードのままにします。"
     },
     {
       "name": "Car Parking Multiplayer",
@@ -461,7 +510,8 @@
         "com.olzhas.carparking.multyplayer"
       ],
       "short": "5+ community working reports above 60 FPS",
-      "tip": "Pick the highest FPS option in the game's settings."
+      "tip": "Pick the highest FPS option in the game's settings.",
+      "tip_ja": "ゲームの設定で一番高いFPSを選びます。"
     },
     {
       "name": "PUBGM FLASH",
@@ -470,7 +520,8 @@
         "com.tencent.igfit"
       ],
       "short": "Self-capped at ~50–60 FPS",
-      "tip": "PUBGM FLASH enforces its own ~50–60 FPS cap on Android, so Hyper120 cannot raise it above 60."
+      "tip": "PUBGM FLASH enforces its own ~50–60 FPS cap on Android, so Hyper120 cannot raise it above 60.",
+      "tip_ja": "PUBGM FLASHはAndroidで約50〜60 FPSの独自の上限があるため、Hyper120でも60を超えられません。"
     },
     {
       "name": "Fortnite",
@@ -479,7 +530,8 @@
         "com.epicgames.fortnite"
       ],
       "short": "Xiaomi Pad 8 Pro: 120 FPS initially; 60 FPS after warming up",
-      "tip": "Use the highest FPS option Fortnite offers on your device. A Xiaomi Pad 8 Pro user reported 120 FPS at first, then 60 FPS after thermal throttling."
+      "tip": "Use the highest FPS option Fortnite offers on your device. A Xiaomi Pad 8 Pro user reported 120 FPS at first, then 60 FPS after thermal throttling.",
+      "tip_ja": "お使いの機種でFortniteに表示される一番高いFPSを使います。Xiaomi Pad 8 Proでは、最初は120 FPS、発熱による制限のあとは60 FPSという報告があります。"
     },
     {
       "name": "Roblox",
@@ -488,7 +540,8 @@
         "com.roblox.client"
       ],
       "short": "Capped at 60. Measured: 60 FPS while the screen ran at 120Hz",
-      "tip": "Roblox caps its mobile app at 60 FPS on every phone."
+      "tip": "Roblox caps its mobile app at 60 FPS on every phone.",
+      "tip_ja": "Robloxのモバイル版は、どの機種でも60 FPSが上限です。"
     },
     {
       "name": "Genshin Impact",
@@ -497,7 +550,8 @@
         "com.miHoYo.GenshinImpact"
       ],
       "short": "120 is iPhone / iPad only",
-      "tip": "60 FPS on Android. The 120 option is iPhone/iPad only."
+      "tip": "60 FPS on Android. The 120 option is iPhone/iPad only.",
+      "tip_ja": "Androidでは60 FPSです。120の選択肢はiPhone/iPadのみです。"
     },
     {
       "name": "Honkai: Star Rail",
@@ -506,7 +560,8 @@
         "com.HoYoverse.hkrpgoversea"
       ],
       "short": "120 is iPhone / iPad only",
-      "tip": "60 FPS on Android. The 120 option is iPhone/iPad only."
+      "tip": "60 FPS on Android. The 120 option is iPhone/iPad only.",
+      "tip_ja": "Androidでは60 FPSです。120の選択肢はiPhone/iPadのみです。"
     },
     {
       "name": "Zenless Zone Zero",
@@ -515,7 +570,8 @@
         "com.HoYoverse.Nap"
       ],
       "short": "Locked to 60 on phones",
-      "tip": "Locked to 60 FPS on phones."
+      "tip": "Locked to 60 FPS on phones.",
+      "tip_ja": "スマートフォンでは60 FPSに固定されています。"
     },
     {
       "name": "Wuthering Waves",
@@ -524,7 +580,8 @@
         "com.kurogame.wutheringwaves.global"
       ],
       "short": "The 120 option was removed",
-      "tip": "The 120 FPS option was removed; phones run at 60."
+      "tip": "The 120 FPS option was removed; phones run at 60.",
+      "tip_ja": "120 FPSの選択肢は削除されました。スマートフォンでは60で動きます。"
     },
     {
       "name": "Pokémon UNITE",
@@ -533,7 +590,8 @@
         "jp.pokemon.pokemonunite"
       ],
       "short": "High frame rate mode = 60",
-      "tip": "High frame rate mode is 60 FPS."
+      "tip": "High frame rate mode is 60 FPS.",
+      "tip_ja": "高フレームレートモードは60 FPSです。"
     },
     {
       "name": "PPSSPP (PSP games)",
@@ -543,7 +601,8 @@
         "org.ppsspp.ppssppgold"
       ],
       "short": "PSP games run at their original 60 / 30",
-      "tip": "PSP games run at their original 60 (or 30) FPS. A faster screen can't add frames."
+      "tip": "PSP games run at their original 60 (or 30) FPS. A faster screen can't add frames.",
+      "tip_ja": "PSPのゲームは、本来の60（または30）FPSで動きます。画面が速くなってもフレームは増えません。"
     },
     {
       "name": "Bus Simulator Indonesia",
@@ -552,7 +611,8 @@
         "com.maleo.bussimulatorid"
       ],
       "short": "In-game frame-rate setting tops out at 60",
-      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings."
+      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings.",
+      "tip_ja": "ゲーム内のフレームレート設定は60が上限です。グラフィック設定で60を選んでください。"
     },
     {
       "name": "Truckers of Europe 3",
@@ -561,7 +621,8 @@
         "com.WandaSoftware.TruckersofEurope3"
       ],
       "short": "In-game frame-rate setting tops out at 60",
-      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings."
+      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings.",
+      "tip_ja": "ゲーム内のフレームレート設定は60が上限です。グラフィック設定で60を選んでください。"
     },
     {
       "name": "eFootball",
@@ -570,7 +631,8 @@
         "jp.konami.pesam"
       ],
       "short": "Graphics → Frame Rate tops out at 60",
-      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings."
+      "tip": "The game's own frame-rate setting goes up to 60. Pick 60 in its graphics settings.",
+      "tip_ja": "ゲーム内のフレームレート設定は60が上限です。グラフィック設定で60を選んでください。"
     },
     {
       "name": "Monster Hunter Now",
@@ -579,7 +641,8 @@
         "com.nianticlabs.monsterhunter"
       ],
       "short": "30 on the map, 60 in hunts",
-      "tip": "30 FPS on the map and 60 FPS in hunts."
+      "tip": "30 FPS on the map and 60 FPS in hunts.",
+      "tip_ja": "マップは30 FPS、狩猟中は60 FPSです。"
     },
     {
       "name": "Archero 2",
@@ -588,7 +651,8 @@
         "com.xq.archeroii"
       ],
       "short": "Measured: 60 FPS in the lobby on a Xiaomi 14",
-      "tip": "Measured 60 FPS in the lobby with Hyper120 on (default settings). If its settings have a frame-rate option, pick the highest and report how it runs."
+      "tip": "Measured 60 FPS in the lobby with Hyper120 on (default settings). If its settings have a frame-rate option, pick the highest and report how it runs.",
+      "tip_ja": "Hyper120がオンの状態で、ロビーで60 FPSを計測しました（初期設定）。設定にフレームレートの項目があれば、一番高いものを選んで結果を報告してください。"
     }
   ]
 }

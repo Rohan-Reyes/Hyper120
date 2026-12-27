@@ -45,7 +45,7 @@ def result(title, body):
     said = re.search(r'^### Result\s*\n(.+)$', body, re.M)
     said = said[1] if said else title
     if re.search(r'not working|stuck|clamped|stayed below', said, re.I):
-        return False
+        return None if games.invalid_stuck(body) else False   # never asked for more than 60: the game list skips it too
     if re.search(r'\bworks (above|at upto)|\bworks \((?:6[5-9]|[7-9]\d|1\d\d) FPS\)', said, re.I):
         return True
     return False if m and int(m[1]) > 60 and float(m[2]) > 0 else None
@@ -54,6 +54,7 @@ def result(title, body):
 def reports(issues, base):
     """-> ({code: {person: worked}}, {code: {name: people}})"""
     by_name = {p['name'].lower(): p['code'] for p in base}
+    known = {c for p in base for c in [p['code'], *p.get('codes', [])]}
     votes, names = collections.defaultdict(dict), collections.defaultdict(lambda: collections.defaultdict(set))
     for i in issues:
         title, body, who = i['title'], (i.get('body') or '').replace('\r\n', '\n'), i['author']['login']
@@ -72,7 +73,7 @@ def reports(issues, base):
             inside = re.search(r'\(([a-z0-9_]+)\)\s*$', typed)
             name = re.sub(r'\s*\(.*$', '', typed)
             code = inside[1] if inside else by_name.get(name)
-            if code not in by_name.values():
+            if code not in known:
                 continue
             ok = True if 'requested rate or higher' in st[1] else False if 'below' in st[1] else None
         if not code or not CODE.fullmatch(code):

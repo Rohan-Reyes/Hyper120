@@ -179,7 +179,7 @@
     var mres = $('mini-res'), mall = $('mini-all'), mg = [];
     var mdraw = function () {
       var t = mq.value.trim().toLowerCase();
-      var list = (t ? mg.filter(function (g) { return g.name.toLowerCase().includes(t) || g.packages.some(function (p) { return p.includes(t); }); }) : mg.filter(function (g) { return g.cap === 120; })).slice(0, 4);
+      var list = (t ? mg.filter(function (g) { return g.name.toLowerCase().includes(t) || g.packages.some(function (p) { return p.toLowerCase().includes(t); }); }) : mg.filter(function (g) { return g.cap === 120; })).slice(0, 4);
       mres.innerHTML = list.length ? list.map(function (g) { return '<li><b>' + esc(g.name) + '</b><span class="pill ' + label[g.cap][0] + '"><i></i>' + label[g.cap][1] + '</span></li>'; }).join('')
         : '<li class="none">Not in the list yet. <a class="lnk" href="supported.html#games">See all games</a></li>';
       mall.href = 'supported.html' + (t ? '?q=' + encodeURIComponent(t) : '') + '#games';

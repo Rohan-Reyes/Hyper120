@@ -21,6 +21,26 @@
       "日本語に対応",
       "ホームにFree Fireボタンを追加（60 FPSのときの対処法）",
       "他ブランド：失敗した要求を再送し、レポートに理由を表示"
+    ],
+    "pt": [
+      "Um botão do Free Fire no Início, com o que você pode fazer sobre os 60 FPS",
+      "Outras marcas: um pedido que falha é enviado de novo, e os relatórios dizem o motivo",
+      "O debloater está mais seguro desde a 5.3: apps em uso ficam bloqueados e só são removidos apps que podem ser restaurados"
+    ],
+    "hi": [
+      "होम पर Free Fire बटन: 60 FPS के लिए आप क्या कर सकते हैं",
+      "दूसरे ब्रांड: नाकाम अनुरोध फिर से भेजा जाता है, और रिपोर्ट में वजह बताई जाती है",
+      "5.3 से डीब्लोटर ज़्यादा सुरक्षित है: इस्तेमाल हो रहे ऐप लॉक रहते हैं और सिर्फ़ वापस लाए जा सकने वाले ऐप हटते हैं"
+    ],
+    "vi": [
+      "Nút Free Fire ở Trang chủ, cho biết bạn có thể làm gì khi bị kẹt 60 FPS",
+      "Hãng khác: yêu cầu thất bại sẽ được gửi lại, và báo cáo cho biết lý do",
+      "Công cụ gỡ bloatware an toàn hơn từ 5.3: khóa ứng dụng đang dùng và chỉ gỡ ứng dụng có thể khôi phục"
+    ],
+    "tl": [
+      "Free Fire button sa Home, kasama ang puwede mong gawin sa 60 FPS",
+      "Ibang brand: ipinapadala ulit ang request na pumalya, at sinasabi ng report kung bakit",
+      "Mas ligtas ang debloater mula 5.3: naka-lock ang mga app na ginagamit, at mga app lang na puwedeng ibalik ang inaalis"
     ]
   }
 }

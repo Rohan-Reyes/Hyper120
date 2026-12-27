@@ -14,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -46,7 +45,7 @@ final class FaqData {
 
     private static volatile List<Item> items = Collections.emptyList();
     private static volatile int version = 0;
-    private static boolean loaded = false;
+    private static String loaded;   // the language it was read in
 
     private FaqData() {}
 
@@ -55,8 +54,9 @@ final class FaqData {
     }
 
     static synchronized void init(Context ctx) {
-        if (loaded) return;
-        loaded = true;
+        if (Catalog.lang().equals(loaded)) return;
+        loaded = Catalog.lang();
+        version = 0;   // the phone's language changed: read the same texts again
         try (InputStream in = ctx.getResources().openRawResource(R.raw.faq)) {
             parseAndUse(readAll(in));
         } catch (Exception ignored) {
@@ -110,8 +110,7 @@ final class FaqData {
         JSONObject root = new JSONObject(json);
         int v = root.optInt("version", 0);
         if (v < version) return false;
-        String lang = Locale.getDefault().getLanguage();
-        if ("id".equals(lang)) lang = "in";
+        String lang = Catalog.lang();
         JSONArray arr = root.getJSONArray("items");
         List<Item> out = new ArrayList<>();
         for (int i = 0; i < arr.length(); i++) {

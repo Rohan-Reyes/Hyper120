@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.os.Build;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
-import java.util.Set;
 
 /** Quick Settings tile to toggle Hyper120 background override and show target FPS. */
 public class Hyper120TileService extends TileService {
@@ -46,11 +45,10 @@ public class Hyper120TileService extends TileService {
         if (tile == null) return;
         boolean active = FpsApplier.isAutoEnabled(this);
         int fps = FpsApplier.getTargetFps(this);
-        Set<String> pkgs = FpsApplier.loadPackages(this);
         tile.setState(active ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         tile.setLabel(getString(R.string.app_name));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.setSubtitle(active ? getString(R.string.tile_sub, fps, pkgs.size()) : getString(R.string.tile_off));
+            tile.setSubtitle(active ? getString(R.string.tile_sub, fps, FpsApplier.installedCount(this)) : getString(R.string.tile_off));
         }
         tile.updateTile();
     }

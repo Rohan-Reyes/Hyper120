@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "_format": "Answers: one line per paragraph. Lines starting with '1. ' are numbered steps, '- ' are bullets, **text** is bold. q/a keys: en (required), es, in, ja. Edit, run tools/sync_games.py, deploy web/faq.json — apps pick it up within a day.",
   "items": [
     {
@@ -11,10 +11,10 @@
         "ja": "ゲームが60のままなのはなぜですか？"
       },
       "a": {
-        "en": "1. In Display settings, choose the highest refresh rate your phone offers.\n2. Tap **Apply**. The requested rate, observed display mode and Hyper120 test FPS describe the display test.\n3. Tap **Check this game** on the result or open the game’s gear in Hyper120. Confirm the game is selected and see when Hyper120 last sent a request.\n4. In the game, choose the highest FPS option offered for your graphics preset and mode. Check FPS during a match and report the counter, settings and when any drop starts.",
-        "es": "1. Elige la frecuencia más alta disponible en Ajustes de pantalla.\n2. Pulsa **Aplicar** para ver la frecuencia solicitada, el modo de pantalla observado y los FPS de la prueba.\n3. Pulsa **Comprobar este juego** en el resultado o abre el engranaje del juego. Comprueba la selección y la última solicitud enviada.\n4. En el juego, elige los FPS más altos para tu calidad gráfica y modo. Mide los FPS en una partida e indica el contador, los ajustes y cuándo empieza la caída.",
-        "in": "1. Pilih refresh rate tertinggi yang tersedia di Setelan Tampilan.\n2. Ketuk **Terapkan** untuk melihat refresh rate yang diminta, mode layar teramati, dan FPS tes Hyper120.\n3. Ketuk **Periksa game ini** pada hasil atau buka ikon roda gigi game. Periksa pilihan game dan permintaan terakhir yang dikirim.\n4. Pilih FPS tertinggi yang tersedia untuk preset grafis dan mode game. Ukur FPS saat bermain dan laporkan alat ukur, setelan, dan kapan FPS turun.",
-        "ja": "1. ディスプレイ設定で、選べる中で一番高いリフレッシュレートを選びます。\n2. **適用**をタップします。画面テストの結果として、要求したレート、実際の表示モード、Hyper120テストのFPSが表示されます。\n3. 結果の**このゲームを確認**をタップするか、Hyper120でゲームの歯車を開きます。ゲームが選択されているか、Hyper120が最後に要求を送ったのはいつかを確認してください。\n4. ゲーム内で、使っている画質とモードで選べる一番高いFPSを選びます。試合中のFPSを確認し、使ったFPS表示、設定、FPSが下がり始めるタイミングを報告してください。"
+        "en": "1. In Display settings, choose the highest refresh rate your phone offers.\n2. Tap **Apply**. The requested rate, observed display mode and Hyper120 test FPS describe the display test.\n3. Tap **Check this game** on the result or tap the slider icon next to the game in Hyper120. Confirm the game is selected and see when Hyper120 last sent a request.\n4. In the game, choose the highest FPS option offered for your graphics preset and mode. Check FPS during a match and report the counter, settings and when any drop starts.",
+        "es": "1. Elige la frecuencia más alta disponible en Ajustes de pantalla.\n2. Pulsa **Aplicar** para ver la frecuencia solicitada, el modo de pantalla observado y los FPS de la prueba.\n3. Pulsa **Comprobar este juego** en el resultado o toca el icono de controles deslizantes junto al juego. Comprueba la selección y la última solicitud enviada.\n4. En el juego, elige los FPS más altos para tu calidad gráfica y modo. Mide los FPS en una partida e indica el contador, los ajustes y cuándo empieza la caída.",
+        "in": "1. Pilih refresh rate tertinggi yang tersedia di Setelan Tampilan.\n2. Ketuk **Terapkan** untuk melihat refresh rate yang diminta, mode layar teramati, dan FPS tes Hyper120.\n3. Ketuk **Periksa game ini** pada hasil atau ketuk ikon penggeser di sebelah game. Periksa pilihan game dan permintaan terakhir yang dikirim.\n4. Pilih FPS tertinggi yang tersedia untuk preset grafis dan mode game. Ukur FPS saat bermain dan laporkan alat ukur, setelan, dan kapan FPS turun.",
+        "ja": "1. ディスプレイ設定で、選べる中で一番高いリフレッシュレートを選びます。\n2. **適用**をタップします。画面テストの結果として、要求したレート、実際の表示モード、Hyper120テストのFPSが表示されます。\n3. 結果の**このゲームを確認**をタップするか、Hyper120でゲームの横にあるスライダーのアイコンをタップします。ゲームが選択されているか、Hyper120が最後に要求を送ったのはいつかを確認してください。\n4. ゲーム内で、使っている画質とモードで選べる一番高いFPSを選びます。試合中のFPSを確認し、使ったFPS表示、設定、FPSが下がり始めるタイミングを報告してください。"
       }
     },
     {
@@ -26,10 +26,10 @@
         "ja": "安全ですか？"
       },
       "a": {
-        "en": "Yes. Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does.\n- **Open source core:** the GitHub version's code is public.\n- **No root,** and no system files are changed.\n- **No ads, no account.** The app sends a random install ID and app version at most every 12 hours for the active-user count. This is always on.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
-        "es": "Sí. Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo.\n- **Núcleo de código abierto:** el código de la versión de GitHub es público.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** La app envía un ID aleatorio y la versión cada 12 horas como máximo para contar usuarios activos. Siempre está activo.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
-        "in": "Ya. Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo.\n- **Inti open source:** kode versi GitHub bersifat publik.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Aplikasi mengirim ID instalasi acak dan versi aplikasi maksimal tiap 12 jam untuk menghitung pengguna aktif. Fitur ini selalu aktif.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site.",
-        "ja": "はい。Hyper120は、ゲームターボと同じ方法で、HyperOS自身のPowerKeeperサービスに高いリフレッシュレートを要求するだけです。\n- **コアはオープンソース：** GitHub版のコードは公開されています。\n- **root不要。** システムファイルも変更しません。\n- **広告なし、アカウント不要。** アクティブユーザー数の集計のため、ランダムなインストールIDとアプリのバージョンを最大12時間ごとに送信します。これは常にオンです。\n- **署名付きAPK：** ダウンロードは必ずGitHubかhyper120.aten-systems.siteから行ってください。"
+        "en": "Yes. On Xiaomi, Redmi and POCO, Hyper120 only asks HyperOS's own PowerKeeper service for a higher refresh rate, the same way Game Turbo does. On other brands (experimental) it uses the phone's own refresh-rate service, Android's refresh-rate settings or a one-pixel window, and gives the rate back when you leave the game.\n- **Open source core:** the GitHub version's code is public.\n- **No root,** and no system files are changed.\n- **No ads, no account.** The app sends a random install ID and app version at most every 12 hours for the active-user count. This is always on.\n- **Signed APK:** download it only from GitHub or hyper120.aten-systems.site.",
+        "es": "Sí. En Xiaomi, Redmi y POCO, Hyper120 solo pide una tasa de refresco más alta al servicio PowerKeeper de HyperOS, igual que Game Turbo. En otras marcas (experimental) usa el servicio de refresco del propio móvil, los ajustes de refresco de Android o una ventana de un píxel, y devuelve la tasa al salir del juego.\n- **Núcleo de código abierto:** el código de la versión de GitHub es público.\n- **Sin root,** y no cambia archivos del sistema.\n- **Sin anuncios ni cuenta.** La app envía un ID aleatorio y la versión cada 12 horas como máximo para contar usuarios activos. Siempre está activo.\n- **APK firmado:** descárgalo solo desde GitHub o hyper120.aten-systems.site.",
+        "in": "Ya. Di Xiaomi, Redmi, dan POCO, Hyper120 hanya meminta refresh rate lebih tinggi ke layanan PowerKeeper milik HyperOS, sama seperti Game Turbo. Di merek lain (eksperimental), Hyper120 memakai layanan refresh rate bawaan HP, setelan refresh rate Android, atau jendela satu piksel, lalu mengembalikannya saat kamu keluar dari game.\n- **Inti open source:** kode versi GitHub bersifat publik.\n- **Tanpa root,** dan tidak mengubah file sistem.\n- **Tanpa iklan, tanpa akun.** Aplikasi mengirim ID instalasi acak dan versi aplikasi maksimal tiap 12 jam untuk menghitung pengguna aktif. Fitur ini selalu aktif.\n- **APK bertanda tangan:** unduh hanya dari GitHub atau hyper120.aten-systems.site.",
+        "ja": "はい。Xiaomi、Redmi、POCOでは、ゲームターボと同じ方法で、HyperOS自身のPowerKeeperサービスに高いリフレッシュレートを要求するだけです。ほかのメーカー（試験的な対応）では、端末独自のリフレッシュレート機能、Android標準の設定、1ピクセルのウィンドウのいずれかを使い、ゲームを離れると元のレートに戻します。\n- **コアはオープンソース：** GitHub版のコードは公開されています。\n- **root不要。** システムファイルも変更しません。\n- **広告なし、アカウント不要。** アクティブユーザー数の集計のため、ランダムなインストールIDとアプリのバージョンを最大12時間ごとに送信します。これは常にオンです。\n- **署名付きAPK：** ダウンロードは必ずGitHubかhyper120.aten-systems.siteから行ってください。"
       }
     },
     {
@@ -87,7 +87,7 @@
       },
       "a": {
         "en": "With **Background override** on, Hyper120 resends requests while the screen is on. If it stops working after you leave the app, open **App info**, allow **Autostart**, and set **Battery saver** to **No restrictions**. Tap Apply to check again.",
-        "es": "Con la **anulación en segundo plano** activa, Hyper120 reenvía las solicitudes mientras la pantalla está encendida. Si deja de funcionar al salir, en **Info de la app** permite el **inicio automático** y selecciona **Sin restricciones** en Ahorro de batería. Pulsa Aplicar para repetir la prueba.",
+        "es": "Con **Forzar en segundo plano** activo, Hyper120 reenvía las solicitudes mientras la pantalla está encendida. Si deja de funcionar al salir, en **Info de la app** permite el **inicio automático** y selecciona **Sin restricciones** en Ahorro de batería. Pulsa Aplicar para repetir la prueba.",
         "in": "Saat **Override latar belakang** aktif, Hyper120 mengirim ulang permintaan selagi layar menyala. Jika berhenti setelah keluar, buka **Info aplikasi**, aktifkan **Mulai otomatis**, dan pilih **Tanpa batasan** di Penghemat baterai. Ketuk Terapkan untuk menguji lagi.",
         "ja": "**バックグラウンド維持**がオンなら、画面がオンの間、Hyper120が要求を再送信します。アプリを離れると効かなくなる場合は、**アプリ情報**を開いて**自動起動**を許可し、**バッテリーセーバー**を**制限なし**に設定してください。その後「適用」をタップすると、もう一度確認できます。"
       }
@@ -117,7 +117,7 @@
       },
       "a": {
         "en": "1. Switch off **Background override**, or unselect the game.\n2. Restart the game (or the phone) to go back to normal.",
-        "es": "1. Apaga la **anulación en segundo plano** o quita el juego de la lista.\n2. Reinicia el juego (o el móvil) para volver a lo normal.",
+        "es": "1. Apaga **Forzar en segundo plano** o quita el juego de la lista.\n2. Reinicia el juego (o el móvil) para volver a lo normal.",
         "in": "1. Matikan **Override latar belakang**, atau hapus centang game.\n2. Mulai ulang game (atau HP) untuk kembali normal.",
         "ja": "1. **バックグラウンド維持**をオフにするか、ゲームの選択を外します。\n2. ゲーム（または端末）を再起動すると、通常の状態に戻ります。"
       }
@@ -131,10 +131,10 @@
         "ja": "自分の機種やHyperOSのバージョンで動きますか？"
       },
       "a": {
-        "en": "Hyper120 is for Xiaomi, Redmi and POCO devices with MIUI or HyperOS and a display that supports at least 90 Hz. Results depend on the phone and ROM. Run **Check override** at 90 or 120 Hz to test your device.",
-        "es": "Hyper120 es para dispositivos Xiaomi, Redmi y POCO con MIUI o HyperOS y pantalla de al menos 90 Hz. El resultado depende del móvil y la ROM. Usa **Comprobar** a 90 o 120 Hz.",
-        "in": "Hyper120 ditujukan untuk Xiaomi, Redmi, dan POCO dengan MIUI atau HyperOS dan layar minimal 90 Hz. Hasilnya bergantung pada HP dan ROM. Buka **Periksa override** pada 90 atau 120 Hz.",
-        "ja": "Hyper120は、MIUIまたはHyperOSを搭載し、90 Hz以上のディスプレイを備えたXiaomi、Redmi、POCOの機種向けです。結果は機種とROMによって異なります。90 Hzまたは120 Hzで**適用結果を確認**を実行して、お使いの機種を試してください。"
+        "en": "Hyper120 is made for Xiaomi, Redmi and POCO devices with MIUI or HyperOS. Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO are supported experimentally. The display has to support at least 90 Hz. Results depend on the phone and ROM. Run **Check override** at 90 or 120 Hz to test your device.",
+        "es": "Hyper120 está hecho para dispositivos Xiaomi, Redmi y POCO con MIUI o HyperOS. Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo e iQOO tienen compatibilidad experimental. La pantalla debe admitir al menos 90 Hz. El resultado depende del móvil y la ROM. Usa **Comprobar** a 90 o 120 Hz.",
+        "in": "Hyper120 dibuat untuk Xiaomi, Redmi, dan POCO dengan MIUI atau HyperOS. Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo, dan iQOO didukung secara eksperimental. Layar harus mendukung minimal 90 Hz. Hasilnya bergantung pada HP dan ROM. Buka **Periksa override** pada 90 atau 120 Hz.",
+        "ja": "Hyper120は、MIUIまたはHyperOSを搭載したXiaomi、Redmi、POCOの機種向けです。Samsung、OnePlus、Oppo、Realme、Pixel、Nothing、Motorola、Honor、Huawei、Tecno、Infinix、vivo、iQOOにも試験的に対応しています。90 Hz以上のディスプレイが必要です。結果は機種とROMによって異なります。90 Hzまたは120 Hzで**適用結果を確認**を実行して、お使いの機種を試してください。"
       }
     },
     {

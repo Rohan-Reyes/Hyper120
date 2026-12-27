@@ -167,7 +167,7 @@ public final class UiHelper {
 
     /** Small all-caps section label. */
     public static TextView overline(Activity act, String s, int color) {
-        TextView tv = text(act, s.toUpperCase(), 11, color, TF_BOLD);
+        TextView tv = text(act, s.toUpperCase(java.util.Locale.ROOT), 11, color, TF_BOLD);
         tv.setLetterSpacing(0.12f);
         return tv;
     }

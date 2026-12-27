@@ -14,6 +14,7 @@ public class BootReceiver extends BroadcastReceiver {
             if (FpsApplier.isAutoEnabled(context)) {
                 Auto120Service.start(context);
             }
+            OverlayService.sync(context);
             if (boot) Plus.booted(context);
         }
     }

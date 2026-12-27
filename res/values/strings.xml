@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Hyper120</string>
+    <string name="app_name" translatable="false">Hyper120</string>
 
     <!-- Home -->
     <string name="main_device_line">%1$s · Android %2$s · up to %3$dHz</string>
@@ -91,7 +91,7 @@
     <string name="v_not_supported">Not supported</string>
     <string name="v_not_supported_body">PowerKeeper isn\'t installed, so this ROM can\'t receive the override.</string>
     <string name="v_testing60">Testing 60 Hz</string>
-    <string name="v_testing60_body">Pick a higher rate below to test whether the cap is lifted.</string>
+    <string name="v_testing60_body">Pick a higher rate above to test whether the cap is lifted.</string>
     <string name="v_works">%d Hz works</string>
     <string name="v_clamped">Clamped at %d</string>
     <string name="copied">Copied</string>
@@ -165,10 +165,6 @@
     <string name="wn_title">Updated to v%s</string>
     <string name="wn_kept">Your games and settings are kept. Nothing was reset.</string>
     <string name="wn_new">What’s new</string>
-    <string name="wn_tester">Clearer Apply results</string>
-    <string name="wn_faq">Common questions in setup</string>
-    <string name="wn_rates">Better handling for 144 Hz and higher</string>
-    <string name="wn_check">Settings button on each game</string>
     <string name="wn_next">Next, check your display and in-game settings.</string>
     <string name="check_running">Checking %dHz…</string>
     <string name="check_fail_title_unknown">Couldn’t confirm %d Hz</string>
@@ -290,7 +286,6 @@
     <string name="overlay_snap_sub">Glides to the nearest side</string>
     <string name="overlay_auto">Only over selected games</string>
     <string name="overlay_auto_sub">Hidden unless a ticked game is open</string>
-    <string name="overlay_auto_sub_noadb">Needs Shizuku</string>
     <string name="overlay_prefer_live">Use Live mode when available</string>
     <string name="overlay_prefer_live_sub">Real game FPS through Shizuku</string>
     <string name="theme_light">Light theme</string>
@@ -414,6 +409,7 @@
     <string name="debloat_state_removed">Removed</string>
     <string name="debloat_none_here">Nothing from this list is on your phone.</string>
     <string name="debloat_none_removed">Nothing removed or disabled yet.</string>
+    <string name="debloat_unknown_removed">Shizuku not connected, so Hyper120 can\'t see which apps are removed. Pick any to get the command that restores it.</string>
     <string name="debloat_reversible">Reversible: Restore puts it back with its data.</string>
     <string name="debloat_danger_title">Protected system package</string>
     <string name="debloat_danger_body">%1$s is part of HyperOS itself. %2$s.\n\nIf the phone misbehaves after this, restore it from the Removed tab or with: adb shell pm enable &lt;package&gt;. Hyper120 will only disable it, never remove it.</string>
@@ -594,4 +590,7 @@
     <string name="cl_531_4">A Free Fire button on Home, with what you can do about 60 FPS</string>
     <string name="brand_tip_title">Games may stay at 60</string>
     <string name="brand_tip_body">Android 15 and later hold many games at 60 FPS. Hyper120 can only lift that with Shizuku.</string>
+    <string name="log_started">App started</string>
+    <string name="log_games_updated">Game list updated (v%d)</string>
+    <string name="log_check">%1$d Hz check: display %2$d Hz, measured %3$.1f FPS</string>
 </resources>

@@ -77,13 +77,16 @@ jobs:
               return `**Does not work - ${name}**\n\n${text}\n${page.url}\n\n[![${page.alt}](${page.shot})](${page.url})`;
             };
 
+            // The answer picked in the compatibility form, or "" for reports the app wrote.
+            const picked = (text) => ((text || "").replace(/\r/g, "").match(/^### What happened in the Hyper120 test\?\s*\n+(.+)$/m) || ["", ""])[1].trim();
+
             // Same person, same report again: close it quietly, the first one already got the reply.
             if (/^\[(App|Game|Compatibility)\]\s*\S/i.test(title) && !/<Device Model>/i.test(title)) {   // an untouched form title says nothing
               const same = (t) => (t || "").trim().replace(/\s+/g, " ").toLowerCase();
               const { data } = await github.rest.issues.listForRepo({
                 owner, repo, creator: issue.user.login, state: "all", sort: "created", direction: "desc", per_page: 100,
               });
-              if (data.some((i) => !i.pull_request && i.number < issue_number && same(i.title) === same(title))) {
+              if (data.some((i) => !i.pull_request && i.number < issue_number && same(i.title) === same(title) && picked(i.body) === picked(issue.body))) {
                 await addLabels(["duplicate"]);
                 await closeIssue("not_planned");
                 return;
@@ -138,7 +141,11 @@ jobs:
 
             if (/^\[Compatibility\]/i.test(title)) {
               const labels = ["compatibility"];
-              if (/\b(Works|Working)\b/i.test(title) && !/Not Working|Apply check/i.test(title)) {
+              // The form's own answer decides; a title only counts in the exact words the app writes.
+              const works = picked(issue.body)
+                ? /^The test reached/i.test(picked(issue.body)) && !/\b(not|never|only|stuck|clamped)\b|n['’]t\b/i.test(title)
+                : / - Works \(\d+ FPS\)$/i.test(title);
+              if (works) {
                 labels.push("works");
                 await addLabels(labels);
                 await closeIssue(

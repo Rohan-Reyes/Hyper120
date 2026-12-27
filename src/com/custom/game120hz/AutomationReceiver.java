@@ -42,7 +42,10 @@ public class AutomationReceiver extends BroadcastReceiver {
             Boolean bg = bool(b.get("background"));
             if (bg != null) FpsApplier.setAutoEnabled(c, bg);
             Boolean overlay = bool(b.get("overlay"));
-            if (overlay != null) OverlayService.setOn(c, overlay);
+            if (overlay != null) {
+                GameWatcher.overlayChosen(c, overlay);
+                OverlayService.setOn(c, overlay);
+            }
             Plus.automation(c, b);
             FpsApplier.apply120Hz(c, FpsApplier.loadPackages(c));
             Intent svc = new Intent(c, Auto120Service.class);

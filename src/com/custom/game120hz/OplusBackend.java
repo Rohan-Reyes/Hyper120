@@ -28,6 +28,7 @@ final class OplusBackend extends Backend {
 
     private Map<String, Integer> wanted = new LinkedHashMap<>();
     private volatile boolean fallbackOk;
+    private boolean testing;
 
     OplusBackend() { super("oplus", "ColorOS"); }
 
@@ -47,12 +48,15 @@ final class OplusBackend extends Backend {
     @Override void apply(Context c, Map<String, Integer> rates, boolean selfTest) {
         Context app = c.getApplicationContext();
         Map<String, Integer> now = new LinkedHashMap<>(rates);
-        if (!selfTest) wanted = now;
+        if (selfTest) testing = true;
+        else wanted = now;
+        Set<String> keep = new HashSet<>(now.keySet());
+        if (testing) keep.add(c.getPackageName());   // the background beat must not end a test; endTest does
         String front = front(c);
         Integer hz = now.remove(front);
         if (hz != null) now.put(front, hz);   // the last request wins, so the game on screen goes last
         io.execute(() -> {
-            if (!selfTest) dropOthers(app, now.keySet());
+            if (!selfTest) dropOthers(app, keep);
             String err = null;
             for (Map.Entry<String, Integer> e : now.entrySet()) {
                 if (!selfTest) addGame(app, e.getKey());
@@ -61,6 +65,14 @@ final class OplusBackend extends Backend {
             }
             FpsApplier.setSendRefusal(app, err);
         });
+    }
+
+    @Override void endTest(Context c) {
+        if (!testing) return;
+        testing = false;
+        Context app = c.getApplicationContext();
+        String self = app.getPackageName();
+        io.execute(() -> { if (saved(app, K_ARMED).contains(self) && vote(app, self, 0) == null) remember(app, K_ARMED, self, false); });
     }
 
     /** Games can set their own rate after they open, so the one in front is asked for again. */
@@ -73,6 +85,7 @@ final class OplusBackend extends Backend {
     }
 
     @Override void release(Context c) {
+        testing = false;
         wanted = new LinkedHashMap<>();
         Context app = c.getApplicationContext();
         io.execute(() -> dropOthers(app, new HashSet<>()));

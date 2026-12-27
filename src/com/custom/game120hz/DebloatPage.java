@@ -34,7 +34,9 @@ final class DebloatPage {
     private final Set<String> picked = new LinkedHashSet<>();
     private final Map<String, Drawable> icons = new HashMap<>();
     private List<Debloat.Pkg> pkgs;
-    private boolean known, removedTab;
+    private boolean known, removedTab, loading;
+    private Subpages.Handle page;
+    private final Runnable onShell = this::shellChanged;
     private String filter = "", query = "";
     private LinearLayout list, seg, chips;
     private TextView info, fab;
@@ -48,11 +50,15 @@ final class DebloatPage {
     private String s(int id, Object... f) { return a.getString(id, f); }
     private int dp(float v) { return UiHelper.dp(a, v); }
 
+    private void shellChanged() { if (known != Shell.ready(a)) load(ok -> fill()); }
+
     void open() {
-        load(r -> {
-            if (list == null) show();
-            else fill();
-        });
+        if (list == null) {   // the page first: an answer that comes later must not open over another tab
+            set(Debloat.catalog(a), false);
+            loading = Shell.ready(a);
+            show();
+        }
+        load(ok -> { fill(); addBackupRow(); });
     }
 
     /** Reads what the phone has; without Shizuku, or on a broken answer, everything stays "unknown". */
@@ -65,6 +71,7 @@ final class DebloatPage {
         }
         Shell.exec(a, Debloat.STATUS_CMD, r -> {
             if (a.isFinishing() || a.isDestroyed()) return;
+            loading = false;
             set(fresh, r.ok() && Debloat.applyStatus(fresh, r.out));
             then.run(known);
         });
@@ -76,6 +83,17 @@ final class DebloatPage {
         pkgs = list;
         this.known = known;
         tools.lastDebloat = known ? list : null;
+        for (Debloat.Pkg p : list) if (p.lock != 0 && !gone(p) && !removedTab) picked.remove(p.pkg);
+    }
+
+    private LinearLayout content;
+    private boolean backupAdded;
+
+    private void addBackupRow() {
+        if (!known || backupAdded || content == null) return;
+        backupAdded = true;
+        View backup = Plus.debloatRow(a, new Subpages.Handle[]{page});
+        if (backup != null) content.addView(backup);
     }
 
     void show() {
@@ -99,17 +117,16 @@ final class DebloatPage {
         c.addView(list, UiHelper.matchWrap(a, 4));
 
         c.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
-            @Override public void onViewAttachedToWindow(View v) { addFab(); }
-            @Override public void onViewDetachedFromWindow(View v) { removeFab(); }
+            @Override public void onViewAttachedToWindow(View v) { addFab(); Shell.addListener(onShell); }
+            @Override public void onViewDetachedFromWindow(View v) { removeFab(); Shell.removeListener(onShell); }
         });
+        content = c;
         fill();
-        final Subpages.Handle[] page = new Subpages.Handle[1];
-        if (known) {
-            View backup = Plus.debloatRow(a, page);
-            if (backup != null) c.addView(backup);
-        }
         c.setPadding(0, 0, 0, dp(72));   // the last row can scroll clear of the floating button
-        page[0] = Subpages.open(a, c);
+        page = Subpages.page(a, c);
+        page.onStack = this::updateFab;   // the button floats over everything, so a page above this one hides it
+        page.show();
+        addBackupRow();
         loadIcons();
     }
 
@@ -147,13 +164,17 @@ final class DebloatPage {
 
     private boolean listed(Debloat.Pkg p) {
         if (known ? p.state == Debloat.ABSENT : !Debloat.madeFor(a)) return false;   // never guess what another brand has
-        return gone(p) == removedTab;
+        return !known || gone(p) == removedTab;   // unknown: either could be true, so both tabs offer it
     }
+
+    /** Restoring is always allowed; locks only guard against switching an app off. */
+    private boolean locked(Debloat.Pkg p) { return p.lock != 0 && !removedTab; }
 
     private void fill() {
         boolean own = Debloat.madeFor(a);
-        info.setText(!own ? s(R.string.debloat_other_phone) : s(known ? R.string.debloat_body : R.string.debloat_body_noadb));
-        info.setTextColor(own && known ? UiHelper.COL_MUTED : UiHelper.COL_WARN);
+        info.setText(loading ? s(R.string.loading_apps) : !own ? s(R.string.debloat_other_phone)
+            : s(known ? R.string.debloat_body : removedTab ? R.string.debloat_unknown_removed : R.string.debloat_body_noadb));
+        info.setTextColor(loading || own && known ? UiHelper.COL_MUTED : UiHelper.COL_WARN);
 
         seg.removeAllViews();
         for (boolean removed : new boolean[]{false, true}) {
@@ -174,6 +195,7 @@ final class DebloatPage {
         }
 
         list.removeAllViews();
+        if (loading) { updateFab(); return; }
         int shown = 0;
         for (Debloat.Pkg p : pkgs) {
             if (!listed(p) || !filter.isEmpty() && !p.tier.equals(filter)) continue;
@@ -200,7 +222,7 @@ final class DebloatPage {
     }
 
     private View row(Debloat.Pkg p) {
-        boolean on = picked.contains(p.pkg), locked = p.lock != 0 && !gone(p);
+        boolean on = picked.contains(p.pkg), locked = locked(p);
         LinearLayout r = new LinearLayout(a);
         r.setGravity(Gravity.CENTER_VERTICAL);
         r.setPadding(dp(12), dp(12), dp(12), dp(12));
@@ -258,10 +280,12 @@ final class DebloatPage {
     }
 
     private void tap(Debloat.Pkg p) {
-        if (!gone(p) && p.lock != 0) {
+        if (locked(p)) {
             Toast.makeText(a, s(p.lock), Toast.LENGTH_SHORT).show();
-        } else if (!gone(p) && Debloat.isProtected(p)) {
-            tools.confirmProtected(p, this::open);   // one at a time, with its own warning
+        } else if (!removedTab && Debloat.isProtected(p)) {
+            recheck(() -> {   // one at a time, with its own warning
+                for (Debloat.Pkg now : pkgs) if (now.pkg.equals(p.pkg) && Debloat.canDisable(now)) tools.confirmProtected(now, this::open);
+            });
         } else {
             if (!picked.remove(p.pkg)) picked.add(p.pkg);
             fill();
@@ -313,7 +337,7 @@ final class DebloatPage {
         fab.setPadding(dp(22), 0, dp(24), 0);
         fab.setCompoundDrawablePadding(dp(8));
         fab.setElevation(dp(8));
-        fab.setOnClickListener(v -> confirm());
+        fab.setOnClickListener(v -> recheck(this::confirm));
         Motion.pressable(fab);
         fabHolder = new FrameLayout(a);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(54), Gravity.BOTTOM | Gravity.END);
@@ -338,7 +362,7 @@ final class DebloatPage {
 
     private void updateFab() {
         if (fab == null) return;
-        fab.setVisibility(picked.isEmpty() ? View.GONE : View.VISIBLE);
+        fab.setVisibility(picked.isEmpty() || page != null && !page.isTop() ? View.GONE : View.VISIBLE);
         fab.setText(s(removedTab ? R.string.debloat_restore : known ? R.string.debloat_remove : R.string.debloat_disable) + " (" + picked.size() + ")");
         fab.setBackground(UiHelper.ripple(a, removedTab ? UiHelper.gradientBg(a, 20, 0xFF0F766E, 0xFF0D9488) : UiHelper.gradientBg(a, 20, 0xFFB91C1C, 0xFFDC2626), 20));
         Drawable d = a.getDrawable(removedTab ? R.drawable.ui_refresh : R.drawable.ui_trash).mutate();
@@ -349,8 +373,17 @@ final class DebloatPage {
 
     private List<Debloat.Pkg> selection() {
         List<Debloat.Pkg> out = new ArrayList<>();
-        for (Debloat.Pkg p : pkgs) if (picked.contains(p.pkg) && (gone(p) || Debloat.canDisable(p) && !Debloat.isProtected(p))) out.add(p);
+        for (Debloat.Pkg p : pkgs) if (picked.contains(p.pkg) && (removedTab || Debloat.canDisable(p) && !Debloat.isProtected(p))) out.add(p);
         return out;
+    }
+
+    /** What is in use can change while the page is open, so the phone is read again before anything is switched off. */
+    private void recheck(Runnable then) {
+        load(ok -> {
+            fill();
+            if (ok || !Shell.ready(a)) then.run();
+            else Toast.makeText(a, s(R.string.adb_failed, "pm list packages"), Toast.LENGTH_LONG).show();   // locks unknown: don't guess
+        });
     }
 
     /** One command for everything ticked. Apps that couldn't be brought back are only ever disabled. */
@@ -361,6 +394,12 @@ final class DebloatPage {
             sb.append(gone(p) ? Debloat.restoreCmd(p.pkg) : remove && Debloat.canUninstall(p) ? Debloat.uninstallCmd(p.pkg) : Debloat.disableCmd(p.pkg));
         }
         return sb.toString();
+    }
+
+    static String restoreCommand(List<Debloat.Pkg> sel) {
+        List<String> out = new ArrayList<>();
+        for (Debloat.Pkg p : sel) out.add(Debloat.restoreCmd(p.pkg));
+        return TextUtils.join("; ", out);
     }
 
     private void confirm() {
@@ -416,7 +455,8 @@ final class DebloatPage {
     /** Runs it, reads the phone again, and names whatever didn't change: the exit code only covers the last app. */
     private void run(List<Debloat.Pkg> sel, boolean remove, String title) {
         boolean live = Shell.ready(a), restoring = removedTab;
-        tools.runOrCopy(title + " (" + sel.size() + ")", command(sel, remove), false, r -> {
+        if (live && !known) { recheck(this::confirm); return; }   // Shizuku connected while the question was open
+        tools.runOrCopy(title + " (" + sel.size() + ")", restoring ? restoreCommand(sel) : command(sel, remove), false, r -> {
             picked.clear();
             load(ok -> {
                 fill();

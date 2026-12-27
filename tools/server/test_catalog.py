@@ -31,6 +31,19 @@ class T(unittest.TestCase):
         self.assertIsNone(u.result('[Game] X - Not sure - P', ''))
         self.assertIs(u.result('[Compatibility] X - Works (120 FPS)', ''), True)
 
+    def test_twin_codename_in_the_form_counts(self):
+        body = '### What happened in the Hyper120 test?\n\nThe test reached the requested rate or higher\n\n### Device Model & Codename\n\nRedmi Note 13 (sapphiren)'
+        self.assertEqual(get([{'number': 1, 'title': '[Compatibility]', 'author': {'login': 'a'}, 'body': body}], 'sapphire'), (1, 1))
+
+    def test_stuck_without_a_request_is_not_a_failure(self):
+        for line in ('Unselected • No new requests will be sent', 'Selected • Configured request: 60 Hz'):
+            self.assertIsNone(u.result('[Game] X - Stuck at 60 - P', line))
+        self.assertIs(u.result('[Game] X - Stuck at 60 - P', 'Selected • Configured request: 120 Hz'), False)
+
+    def test_185_hz_results_are_kept(self):
+        block = '```hyper120-result\n{"pkg":"a.b.c","codename":"x","device":"Redmi K90","result":"works","fps":184}\n```'
+        self.assertEqual(u.games.parse({'title': '', 'body': block})[4], 184)
+
     def test_unknown_phones_need_two_people(self):
         one = issue(1, 'a', '[Game] X - Works above 60', 'Redmi 99 (A, foo)')
         self.assertIsNone(get([one], 'foo'))

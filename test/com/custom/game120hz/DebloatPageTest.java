@@ -91,6 +91,31 @@ public class DebloatPageTest {
         shoot("debloat-removed");
     }
 
+    /** Without Shizuku nobody knows what was removed, so "nothing removed yet" would be a guess. */
+    @Test public void unknownStateOffersEveryRestoreCommand() {
+        open("Xiaomi", false);
+        tap(app.getString(R.string.debloat_removed));
+        assertNull(find(app.getString(R.string.debloat_none_removed)));
+        assertNotNull(find(app.getString(R.string.debloat_unknown_removed)));
+        tap("Analytics");
+        tap(app.getString(R.string.debloat_restore) + " (1)");
+        View sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().getWindow().getDecorView();
+        assertNotNull(ScreensTest.find(sheet, "install-existing --user 0 com.miui.analytics"));
+    }
+
+    @Test public void theButtonHidesUnderAnotherPage() {
+        open("Xiaomi", true);
+        tap("Analytics");
+        String one = app.getString(R.string.debloat_remove) + " (1)";
+        assertNotNull(find(one));
+        ToolsTab.showShizukuSetup(c.get());
+        settle();
+        assertNull(find(one));
+        c.get().subpageHost().back();
+        settle();
+        assertNotNull(find(one));
+    }
+
     @Test public void onlyBuiltInAppsAreRemoved() {
         open("Xiaomi", true);
         List<Debloat.Pkg> sel = new java.util.ArrayList<>();

@@ -62,6 +62,14 @@ final class Subpages {
 
         void setOnDismissListener(Consumer<Object> l) { onDismiss = l; }
 
+        /** The page the user sees, not one with another page over it. */
+        boolean isTop() {
+            Host h = host(a);
+            return h == null || !h.stack.isEmpty() && h.stack.get(h.stack.size() - 1) == this;
+        }
+        /** Runs whenever a page was opened or closed over this one. */
+        Runnable onStack;
+
         void fireDismiss() {
             if (gone) return;
             gone = true;
@@ -99,7 +107,10 @@ final class Subpages {
         Host(Activity a, FrameLayout container, Runnable onChange) {
             this.a = a;
             this.container = container;
-            this.onChange = onChange;
+            this.onChange = () -> {
+                for (Handle h : stack) if (h.onStack != null) h.onStack.run();
+                onChange.run();
+            };
         }
 
         boolean isEmpty() { return stack.isEmpty(); }

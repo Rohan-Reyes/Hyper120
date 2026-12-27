@@ -15,6 +15,7 @@ public class PackageReceiver extends BroadcastReceiver {
                 && !intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
             Set<String> pkgs = FpsApplier.syncInstalledGames(context);
             FpsApplier.apply120Hz(context, pkgs);
+            Hyper120Widget.updateAll(context);   // also counts a ticked game that was missing until now
         }
     }
 }

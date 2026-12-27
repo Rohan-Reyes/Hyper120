@@ -556,19 +556,30 @@ final class ToolsTab {
             .show();
     }
 
+    /** The page opens at once: an answer that comes later must not open over another tab. */
     private void showFlags() {
+        LinearLayout c = new LinearLayout(a);
+        c.setOrientation(LinearLayout.VERTICAL);
+        Subpages.Handle h = Subpages.page(a, c);
+        loadFlags(c, h);
+        h.show();
+    }
+
+    private void loadFlags(LinearLayout c, Subpages.Handle h) {
         List<Catalog.Flag> flags = Catalog.flags(a);
-        if (!Shell.ready(a)) { renderFlags(flags, false); return; }
+        if (!Shell.ready(a)) { renderFlags(c, h, flags, false); return; }
+        if (c.getChildCount() == 0) {
+            c.addView(UiHelper.text(a, s(R.string.flags_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+            c.addView(UiHelper.text(a, s(R.string.adb_running), 12.5f, UiHelper.COL_MUTED, UiHelper.TF_REGULAR), UiHelper.matchWrap(a, 6));
+        }
         Shell.exec(a, Catalog.flagsReadCmd(flags), r -> {
             Catalog.applyFlagValues(flags, r.out);
-            renderFlags(flags, true);
+            renderFlags(c, h, flags, true);
         });
     }
 
-    private void renderFlags(List<Catalog.Flag> flags, boolean live) {
-        final Subpages.Handle[] h = new Subpages.Handle[1];
-        LinearLayout c = new LinearLayout(a);
-        c.setOrientation(LinearLayout.VERTICAL);
+    private void renderFlags(LinearLayout c, Subpages.Handle h, List<Catalog.Flag> flags, boolean live) {
+        c.removeAllViews();
         c.addView(UiHelper.text(a, s(R.string.flags_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
         TextView b = UiHelper.text(a, s(live ? R.string.flags_body : R.string.flags_body_noadb), 12.5f,
             live ? UiHelper.COL_MUTED : UiHelper.COL_WARN, UiHelper.TF_REGULAR);
@@ -597,8 +608,11 @@ final class ToolsTab {
             sw.setChecked(f.effective());
             sw.setOnCheckedChangeListener((x, on) -> {
                 if (!Shell.ready(a)) { x.setChecked(!on); showCopySheet(a, f.title, f.setCmd(on)); return; }
-                Shell.exec(a, f.setCmd(on), r -> Toast.makeText(a, r.ok() ? s(R.string.flags_set, f.flag, String.valueOf(on))
-                    : s(R.string.adb_failed, r.out.trim()), Toast.LENGTH_SHORT).show());
+                Shell.exec(a, f.setCmd(on), r -> {
+                    Toast.makeText(a, r.ok() ? s(R.string.flags_set, f.flag, String.valueOf(on))
+                        : s(R.string.adb_failed, r.out.trim()), Toast.LENGTH_SHORT).show();
+                    loadFlags(c, h);   // what the phone says now: the switch, "default" and Reset
+                });
             });
             top.addView(sw);
             box.addView(top);
@@ -608,7 +622,7 @@ final class ToolsTab {
             box.addView(d);
             if (f.current != null) {
                 TextView reset = Tabs.smallButton(a, s(R.string.tweak_reset), UiHelper.COL_MUTED, false,
-                    v -> runOrCopy(f.title, f.resetCmd(), false, r -> { h[0].dismiss(); showFlags(); }));
+                    v -> runOrCopy(f.title, f.resetCmd(), false, r -> loadFlags(c, h)));
                 ((LinearLayout.LayoutParams) reset.getLayoutParams()).topMargin = dp(8);
                 box.addView(reset);
             }
@@ -619,11 +633,9 @@ final class ToolsTab {
         note.setPadding(dp(4), dp(10), dp(4), 0);
         note.setLineSpacing(dp(2), 1f);
         c.addView(note);
-        TextView close = UiHelper.button(a, s(R.string.dlg_close), 0, false, v -> h[0].dismiss());
+        TextView close = UiHelper.button(a, s(R.string.dlg_close), 0, false, v -> h.dismiss());
         ((LinearLayout.LayoutParams) close.getLayoutParams()).topMargin = dp(14);
         c.addView(close);
-        h[0] = Subpages.page(a, c);
-        h[0].show();
     }
 
     // ---------------------------------------------------------------- device check
@@ -661,6 +673,7 @@ final class ToolsTab {
 
     private void runDeviceCheck(LinearLayout slot, View again) {
         cancelCheck();   // one run at a time
+        a.cancelApplyCheck();
         again.setVisibility(View.GONE);
         CheckRun run = new CheckRun(slot, again);
         List<Item> results = run.results;
@@ -722,7 +735,23 @@ final class ToolsTab {
 
     private void restoreRate() {
         setWindowRate(0);
+        FpsApplier.endTest(a);
         FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));   // put the user's real selection back
+    }
+
+    private CheckRun paused;
+
+    /** Nothing can be measured while the app is not visible: stop, and start over in {@link #onResume}. */
+    void onPause() {
+        paused = checkRun;
+        cancelCheck();
+    }
+
+    void onResume() {
+        bindShellCard();   // installing Shizuku sends no signal
+        CheckRun run = paused;
+        paused = null;
+        if (run != null && run.slot.isAttachedToWindow()) runDeviceCheck(run.slot, run.again);
     }
 
     private void setWindowRate(int target) {
@@ -842,7 +871,7 @@ final class ToolsTab {
                 java.util.Arrays.sort(sorted);
                 measured = 1e9f / sorted[n / 2];
             }
-            boolean ok = !Backend.refused(a) && hz >= fps - 1 && measured >= fps * 0.93f;
+            boolean ok = !Backend.refused(a) && !Backend.ignored(a, fps, hz) && hz >= fps - 1 && measured >= fps * 0.93f;
             results.add(new Item(G_SWEEP, ok, fps > 120, s(R.string.chk_sweep, fps),
                 String.format(Locale.US, "%d Hz · %.1f FPS", hz, measured)));
             sweepLog.append(String.format(Locale.US, "%dHz → display %dHz, measured %.1f FPS%n", fps, hz, measured));

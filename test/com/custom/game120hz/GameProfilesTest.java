@@ -105,6 +105,45 @@ public class GameProfilesTest {
         assertTrue(OverlayService.isOn(x));
     }
 
+    /** Starting the overlay and stopping it at once makes Android kill the app. */
+    @Test public void hiddenGameToHiddenGameNeverStartsTheOverlay() {
+        usageAccess();
+        FpsApplier.savePackages(x, new java.util.HashSet<>(java.util.Arrays.asList(GAME, OTHER)));
+        OverlayService.setOn(x, true);
+        GameWatcher.setGame(x, GAME, GameWatcher.OVERLAY_HIDE, false);
+        GameWatcher.setGame(x, OTHER, GameWatcher.OVERLAY_HIDE, false);   // not a known game: its profile is enough
+        GameWatcher.setProfilesOn(x, true);
+        front(GAME);
+        GameWatcher.start(x);
+        idle(7);
+        assertFalse(OverlayService.isOn(x));
+        Shadows.shadowOf((android.app.Application) x).clearStartedServices();
+        front(OTHER);
+        idle(15);
+        assertFalse(OverlayService.isOn(x));
+        for (Intent i; (i = Shadows.shadowOf((android.app.Application) x).getNextStartedService()) != null; ) {
+            assertNotEquals(OverlayService.class.getName(), i.getComponent().getClassName());
+        }
+        front("com.example.launcher");
+        idle(15);
+        assertTrue("back as it was before the first game", OverlayService.isOn(x));
+    }
+
+    @Test public void aSwitchMadeDuringTheGameStays() {
+        usageAccess();
+        OverlayService.setOn(x, true);
+        GameWatcher.setGame(x, GAME, OverlaySkin.COMPACT, false);
+        GameWatcher.setProfilesOn(x, true);
+        front(GAME);
+        GameWatcher.start(x);
+        idle(7);
+        OverlayService o = Robolectric.buildService(OverlayService.class).create().get();
+        o.onStartCommand(new Intent(x, OverlayService.class).setAction(OverlayService.ACTION_STOP), 0, 1);
+        front(OTHER);
+        idle(15);
+        assertFalse(OverlayService.isOn(x));
+    }
+
     @Test public void theSwitchAsksForDetectionFirst() {
         usageAccess(AppOpsManager.MODE_IGNORED);
         c = Robolectric.buildActivity(HomeActivity.class, new Intent()).setup();

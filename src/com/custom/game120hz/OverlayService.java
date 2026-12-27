@@ -28,7 +28,6 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 /**
  * Floating FPS & telemetry overlay.
@@ -87,7 +86,6 @@ public class OverlayService extends Service {
     private Look look = new Look();
     private boolean snap, autoGames;
     private int accent;
-    private Set<String> selected;
     private ValueAnimator snapAnim;
     private boolean refused;
 
@@ -169,6 +167,7 @@ public class OverlayService extends Service {
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
             sp(this).edit().putBoolean(K_ON, false).apply();
+            GameWatcher.overlayChosen(this, false);
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -224,7 +223,6 @@ public class OverlayService extends Service {
         scale = look.scale;
         snap = snap(this);
         autoGames = autoGames(this);
-        selected = FpsApplier.loadPackages(this);
         accent = Plus.accent(this)[0];
         int bgAlpha = Math.round(255 * look.opacity / 100f);
 
@@ -313,8 +311,8 @@ public class OverlayService extends Service {
     private void render(FpsMonitor.Sample s) {
         if (root == null) return;
         Plus.onSample(this, s);
-        if (autoGames && !s.pkg.isEmpty()) {   // only over ticked games
-            boolean show = selected.contains(s.pkg);
+        if (autoGames && !s.pkg.isEmpty()) {   // only over ticked games; read each time, ticks change while it runs
+            boolean show = FpsApplier.loadPackages(this).contains(s.pkg);
             root.setVisibility(show ? View.VISIBLE : View.GONE);
             if (!show) return;
         }

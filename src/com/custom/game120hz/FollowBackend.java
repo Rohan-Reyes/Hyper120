@@ -41,9 +41,15 @@ abstract class FollowBackend extends Backend {
             if (hz != null) send(c, c.getPackageName(), hz);
             return;
         }
-        testing = false;
         wanted = new HashMap<>(rates);
+        if (testing) return;   // the background beat must not end a test; endTest does
         pinnedFor = "";   // the ROM may have dropped it, so send again
+        tick(c);
+    }
+
+    @Override void endTest(Context c) {
+        if (!testing) return;
+        testing = false;
         tick(c);
     }
 

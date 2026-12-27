@@ -51,7 +51,19 @@ assert.doesNotMatch(await said("com.dts.freefireth", "Đã chọn \u2022 Yêu c�
 assert.match(await said("com.dts.freefireth", "Chưa chọn \u2022 Sẽ không gửi yêu cầu mới"), /isn't ticked/);
 const odd = (await said("constructor", "", "[Game] @octocat [x](http://evil.example) - Stuck at 60 - P")).split("\n")[0];
 assert.doesNotMatch(odd, /[@[\]()/]|evil\.example/, "a typed name can't add mentions or links");
-assert.equal((await run("[Compatibility] Redmi 14C - Working")).state, "closed");
+const form = (answer) => ({ text: `### What happened in the Hyper120 test?\n\n${answer}\n\n### Device Model & Codename\n\nRedmi 14C (lake)` });
+const reached = "The test reached the requested rate or higher", below = "The test stayed below the requested rate";
+assert.equal((await run("[Compatibility] Xiaomi 14 (houji) - Works (118 FPS)")).state, "closed", "the app's own title");
+assert.equal((await run("[Compatibility] Redmi 14C", form(reached))).state, "closed");
+assert.equal((await run("[Compatibility] vivo iPA2691 (DPD2605) - Not applied (165 FPS at 90 Hz)")).state, "open");
+for (const t of ["isn't working", "never works", "works only at 60", "- Working"]) {
+  assert.equal((await run("[Compatibility] Redmi 14C " + t)).state, "open", t);
+  assert.equal((await run("[Compatibility] Redmi 14C " + t, form(below))).state, "open", t + ", below");
+}
+assert.equal((await run("[Compatibility] Redmi 14C isn't working", form(reached))).state, "open", "a complaint is not a confirmation");
+const again = (now, then) => run("[Compatibility] Redmi 14C", { ...form(now), others: [{ number: 1, title: "[Compatibility] Redmi 14C", body: form(then).text }] });
+assert.deepEqual((await again(below, below)).labels, ["duplicate"]);
+assert.deepEqual((await again(below, reached)).labels, ["compatibility"], "another result is another report");
 assert.equal((await run("[Compatibility] Redmi 14C - Not Working")).state, "open");
 assert.equal((await run("[Compatibility] <Device Model> - Working / Not Working", { others: [{ number: 1, title: "[Compatibility] <Device Model> - Working / Not Working" }] })).state, "open");
 assert.equal((await run("[Compatibility] ", { others: [{ number: 1, title: "[Compatibility] " }] })).state, "open", "untouched form title is not a repeat");

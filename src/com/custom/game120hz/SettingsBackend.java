@@ -3,6 +3,7 @@ package com.custom.game120hz;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -15,7 +16,9 @@ final class SettingsBackend extends FollowBackend {
     static Runner shell = Shell::execSync;
     private static final Pattern VALUE = Pattern.compile("null|-?[0-9.]+(E[0-9]+)?|Infinity");
     private static final Pattern PKG = Pattern.compile("[A-Za-z0-9_.]+");
-    private static final String K_SAVED = "saved_", K_GAME = "game_mode_pkg", K_LIMIT = "game_limit";
+    private static final Pattern MODE = Pattern.compile("current mode: (standard|performance|battery|custom)\\b");
+    private static final Pattern CUSTOM_FPS = Pattern.compile("Game Mode:4,[^\\]]*Fps:(\\d+)");
+    private static final String K_SAVED = "saved_", K_GAME = "game_mode_pkg", K_LIMIT = "game_limit", K_GAME_WAS = "game_mode_was", K_GAME_FPS = "game_mode_fps";
     private final boolean samsung;
     private final String[][] keys;
 
@@ -48,8 +51,8 @@ final class SettingsBackend extends FollowBackend {
         endGameMode(c, pkg);
         if (samsung || Build.VERSION.SDK_INT < 35 || pkg.equals(c.getPackageName()) || !PKG.matcher(pkg).matches()
             || !FpsApplier.isGame(c, pkg)) return;
-        sp(c).edit().putString(K_GAME, pkg).commit();
-        Shell.Result r = shell.run(c, "cmd game set --fps " + hz + " " + pkg);
+        Shell.Result r = pkg.equals(sp(c).getString(K_GAME, "")) ? null : saveGameMode(c, pkg);   // later it is our own mode
+        if (r == null || r.code >= 0) r = shell.run(c, "cmd game set --fps " + hz + " " + pkg);
         String why = r.out.trim();
         sp(c).edit().putString(K_LIMIT, pkg + (r.ok() ? " raised to " + hz
             : " refused (" + r.code + "): " + (why.length() > 90 ? why.substring(0, 90) : why))).apply();
@@ -90,11 +93,24 @@ final class SettingsBackend extends FollowBackend {
         return e.commit();
     }
 
+    /** Stores the game mode and custom FPS the user had, unless the shell was gone and nothing could be asked. */
+    private Shell.Result saveGameMode(Context c, String pkg) {
+        Shell.Result r = shell.run(c, "cmd game list-modes " + pkg + "; cmd game list-configs " + pkg);
+        if (r.code < 0) return r;
+        Matcher mode = MODE.matcher(r.out), fps = CUSTOM_FPS.matcher(r.out);
+        sp(c).edit().putString(K_GAME, pkg).putString(K_GAME_WAS, mode.find() ? mode.group(1) : "standard")
+            .putString(K_GAME_FPS, fps.find() ? fps.group(1) : "0").commit();
+        return r;
+    }
+
     private void endGameMode(Context c, String except) {
-        String was = sp(c).getString(K_GAME, "");
+        SharedPreferences p = sp(c);
+        String was = p.getString(K_GAME, "");
         if (was.isEmpty() || was.equals(except)) return;
-        Shell.Result r = shell.run(c, "cmd game set --fps 0 " + was + "; cmd game mode standard " + was);
-        if (r.code >= 0) sp(c).edit().remove(K_GAME).commit();   // below 0 the shell never ran it, so try again later
+        Shell.Result r = shell.run(c, "cmd game set --fps " + p.getString(K_GAME_FPS, "0") + " " + was
+            + "; cmd game mode " + p.getString(K_GAME_WAS, "standard") + " " + was);
+        if (r.code < 0) return;   // the shell itself was gone: keep it for the next try
+        p.edit().remove(K_GAME).remove(K_GAME_WAS).remove(K_GAME_FPS).commit();
     }
 
     private boolean saved(Context c) { return sp(c).contains(K_SAVED + "peak_refresh_rate"); }

@@ -69,11 +69,15 @@ final class Catalog {
         }).start();
     }
 
+    /** The key our data files use for a phone language: Indonesian and Filipino have two codes each. */
+    static String key(String lang) { return "id".equals(lang) ? "in" : "fil".equals(lang) ? "tl" : lang; }
+
+    static String lang() { return key(java.util.Locale.getDefault().getLanguage()); }
+
     /** Picks en / es / in / ja from a {"en":..,"es":..,"in":..,"ja":..} object for the app's current language. */
     static String tr(Context c, JSONObject o) {
         if (o == null) return "";
-        String lang = c.getResources().getConfiguration().getLocales().get(0).getLanguage();
-        if ("id".equals(lang)) lang = "in";
+        String lang = key(c.getResources().getConfiguration().getLocales().get(0).getLanguage());
         String v = o.optString(lang, "");
         return v.isEmpty() ? o.optString("en", "") : v;
     }
@@ -212,7 +216,8 @@ final class Catalog {
         boolean def;
         Boolean current;   // null = not overridden / unknown
         String setCmd(boolean v) {
-            return "settings put global " + flag + " " + v + (!v && extraFalse != null ? "; " + extraFalse : "");
+            String extra = v ? extraReset : extraFalse;
+            return "settings put global " + flag + " " + v + (extra != null ? "; " + extra : "");
         }
         String resetCmd() {
             return "settings delete global " + flag + (extraReset != null ? "; " + extraReset : "");

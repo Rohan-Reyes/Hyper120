@@ -27,11 +27,11 @@
     <tr><td>Random install ID</td><td><code>3f2c…-…-…</code> (UUID)</td><td>Counts each install once. It is generated on your phone, is not tied to your Google account, phone number, IMEI or advertising ID, and is replaced if you reinstall.</td></tr>
     <tr><td>App version</td><td><code>5.0</code></td><td>Shows how many people have updated.</td></tr>
   </table>
-  <p>Like any web request, your IP address and the app's user agent reach our server and appear in its standard access logs. We use them only to keep the service running and to filter out abuse, never to identify you, and we don't sell or share them. The ping is shown on the setup screen before it is sent, and described in <em>About → Anonymous usage</em>. Since version 4.6 it cannot be switched off; uninstalling the app stops it.</p>
+  <p>Like any web request, your IP address and the app's user agent reach our server and appear in its standard access logs. We use them only to keep the service running and to filter out abuse, never to identify you, and we don't sell or share them. The ping is shown on the setup screen before it is sent, and described in <em>About → Privacy</em>. Since version 4.6 it cannot be switched off; uninstalling the app stops it.</p>
 
   <h2>2. Other network requests</h2>
   <ul>
-    <li><strong>Game list and FAQ:</strong> the app downloads <code>games.json</code> and <code>faq.json</code> from this website about once a day. Nothing about you is sent.</li>
+    <li><strong>Game list, community results, phone catalog and FAQ:</strong> the app downloads <code>games.json</code>, <code>community.json</code>, <code>phones.json</code> and <code>faq.json</code> from this website about once a day. Nothing about you is sent.</li>
     <li><strong>Update check (GitHub build only):</strong> the GitHub build asks this website and the GitHub API whether a newer version exists. The Google Play build doesn't; Google Play updates it.</li>
     <li><strong>Links you tap</strong> (GitHub issues, Buy Me a Coffee, Google Play) open in your browser or the Play Store under their own privacy policies. Issue reports are pre-filled with device details (model, Android/HyperOS version, refresh rates) <em>only</em> so you can review them before you post anything.</li>
   </ul>
@@ -69,7 +69,7 @@
 
   <h2>7. Permissions</h2>
   <table>
-    <tr><td>Internet</td><td>The ping, game list, community results, FAQ and (GitHub build) update check.</td></tr>
+    <tr><td>Internet</td><td>The ping, game list, community results, phone catalog, FAQ and (GitHub build) update check.</td></tr>
     <tr><td>Foreground service, notifications, run at startup</td><td>Keeps the 120 Hz override and the optional overlay running.</td></tr>
     <tr><td>Display over other apps (optional)</td><td>Only for the performance overlay, when you turn it on.</td></tr>
     <tr><td>Usage access (optional)</td><td>Only for automatic game profiles and recording, when you grant it.</td></tr>

@@ -11,7 +11,7 @@ import org.json.JSONObject;
 
 /**
  * Results other players reported on GitHub. tools/merge_results.py turns the reports into
- * data/community.json; the app bundles a copy and fetches newer ones from the website daily.
+ * web/community.json; the app bundles a copy and fetches newer ones from the website daily.
  */
 final class Community {
     private static final String REMOTE_URL = "https://hyper120.aten-systems.site/community.json";

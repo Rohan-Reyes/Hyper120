@@ -14,7 +14,8 @@ final class VivoBackend extends FollowBackend {
     private static final int TX_RELEASE = 24, TX_ACQUIRE = 31;
     /** The system numbers its own votes from 1; vivo HiHz uses 900001 and 900002. */
     static final long HANDLE = 912001;
-    private static final int PRIORITY = -1, FLAGS = 14;
+    /** -100 to 100. An iQOO Pad Ultra on OriginOS 7 ignores every rate asked for with -1; vivo's own adb path sends 100. */
+    private static final int PRIORITY = 100, FLAGS = 14;
     private static final String K_HANDLE = "vivo_handle";
 
     VivoBackend() { super("vivo", "OriginOS"); }

@@ -88,7 +88,7 @@
     <string name="v_not_supported">非対応</string>
     <string name="v_not_supported_body">PowerKeeperがインストールされていないため、このROMではリフレッシュレートを変更できません。</string>
     <string name="v_testing60">60 Hzをテスト中</string>
-    <string name="v_testing60_body">上限が解除されたか確認するには、下でより高いレートを選んでください。</string>
+    <string name="v_testing60_body">上限が解除されたか確認するには、上でより高いレートを選んでください。</string>
     <string name="v_works">%d Hzで動作しています</string>
     <string name="v_clamped">%dに制限されています</string>
     <string name="copied">コピーしました</string>
@@ -162,10 +162,6 @@
     <string name="wn_title">v%sにアップデートしました</string>
     <string name="wn_kept">ゲームの選択と設定はそのまま引き継がれています。</string>
     <string name="wn_new">新機能</string>
-    <string name="wn_tester">適用結果をよりわかりやすく表示</string>
-    <string name="wn_faq">初期設定によくある質問を追加</string>
-    <string name="wn_rates">144 Hz以上への対応を改善</string>
-    <string name="wn_check">ゲームごとの設定ボタン</string>
     <string name="wn_next">続いて、ディスプレイとゲーム内の設定を確認しましょう。</string>
     <string name="check_running">%dHzを確認中…</string>
     <string name="check_fail_title_unknown">%d Hzを確認できませんでした</string>
@@ -285,7 +281,6 @@
     <string name="overlay_snap_sub">近いほうの端に移動します</string>
     <string name="overlay_auto">選択したゲームでのみ表示</string>
     <string name="overlay_auto_sub">チェックを入れたゲームを開いている間だけ表示します</string>
-    <string name="overlay_auto_sub_noadb">Shizukuが必要です</string>
     <string name="overlay_prefer_live">可能ならライブモードを使用</string>
     <string name="overlay_prefer_live_sub">Shizuku経由でゲームの実FPSを取得</string>
     <string name="theme_light">ライトテーマ</string>
@@ -409,6 +404,7 @@
     <string name="debloat_state_removed">削除済み</string>
     <string name="debloat_none_here">この一覧にあるアプリは、お使いの端末にはありません。</string>
     <string name="debloat_none_removed">削除または無効化したアプリはまだありません。</string>
+    <string name="debloat_unknown_removed">Shizukuに接続していないため、削除済みのアプリを確認できません。選ぶと復元用のコマンドを表示します。</string>
     <string name="debloat_reversible">元に戻せます：「復元」でデータごと戻ります。</string>
     <string name="debloat_danger_title">保護されたシステムパッケージ</string>
     <string name="debloat_danger_body">%1$sはHyperOS本体の一部です。%2$s。\n\n実行後に端末の動作がおかしくなった場合は、「削除済み」タブから復元するか、次を実行してください：adb shell pm enable &lt;package&gt;。Hyper120は無効化するだけで、削除はしません。</string>
@@ -589,4 +585,7 @@
     <string name="cl_531_4">ホームにFree Fireボタンを追加（60 FPSのときの対処法）</string>
     <string name="brand_tip_title">ゲームが60のままの場合があります</string>
     <string name="brand_tip_body">Android 15以降は多くのゲームを60 FPSに制限します。Hyper120でこの制限を外すにはShizukuが必要です。</string>
+    <string name="log_started">アプリを起動</string>
+    <string name="log_games_updated">ゲーム一覧を更新（v%d）</string>
+    <string name="log_check">%1$d Hzの確認: 画面 %2$d Hz、計測 %3$.1f FPS</string>
 </resources>

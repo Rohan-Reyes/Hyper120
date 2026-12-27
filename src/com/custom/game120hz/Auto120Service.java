@@ -79,7 +79,7 @@ public class Auto120Service extends Service {
             return;
         }
         FpsApplier.setServiceBlocked(this, false);
-
+        GameCaps.init(this);   // game profiles need the list, also when no screen was opened since the reboot
         screenReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {

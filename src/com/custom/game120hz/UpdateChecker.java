@@ -8,7 +8,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -28,6 +27,7 @@ final class UpdateChecker {
     private static final String K_LATEST = "upd_latest";
     private static final String K_URL = "upd_url";
     private static final String K_NOTES = "upd_notes";
+    private static final String K_LANG = "upd_lang";   // of the notes
     private static final String K_PROMPTED = "upd_prompted";
     private static final String K_SNOOZE = "upd_snooze_until";
     private static final long INTERVAL_MS = 6L * 60L * 60L * 1000L;
@@ -76,13 +76,14 @@ final class UpdateChecker {
     static void checkAsync(Context ctx, Runnable done) {
         Context app = ctx.getApplicationContext();
         Handler main = new Handler(Looper.getMainLooper());
-        if (System.currentTimeMillis() - sp(app).getLong(K_LAST, 0L) < INTERVAL_MS) {
+        String lang = Catalog.lang();
+        if (System.currentTimeMillis() - sp(app).getLong(K_LAST, 0L) < INTERVAL_MS && lang.equals(sp(app).getString(K_LANG, lang))) {
             main.post(done);
             return;
         }
         new Thread(() -> {
             boolean ok = fetchSite(app) || fetchGithub(app);
-            if (ok) sp(app).edit().putLong(K_LAST, System.currentTimeMillis()).apply();
+            if (ok) sp(app).edit().putLong(K_LAST, System.currentTimeMillis()).putString(K_LANG, lang).apply();
             main.post(done);
         }).start();
     }
@@ -91,8 +92,7 @@ final class UpdateChecker {
         try {
             JSONObject j = new JSONObject(get(SITE_URL, c));
             String v = j.getString("version").replaceFirst("^v", "");
-            String lang = Locale.getDefault().getLanguage();
-            if ("id".equals(lang)) lang = "in";
+            String lang = Catalog.lang();
             JSONObject notes = j.optJSONObject("notes");
             JSONArray arr = notes == null ? null : notes.optJSONArray(lang);
             if (arr == null && notes != null) arr = notes.optJSONArray("en");

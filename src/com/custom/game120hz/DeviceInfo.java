@@ -63,6 +63,20 @@ final class DeviceInfo {
         return m.find() ? m.group(1) : "";
     }
 
+    /** The same in the phone's language, for the screen; reports stay in English. */
+    static String regionLabel(Context c) {
+        String code = regionCode();
+        java.util.Locale here = c.getResources().getConfiguration().getLocales().get(0);
+        for (String[] r : REGIONS) {
+            if (!r[0].equals(code)) continue;
+            String iso = code.substring(0, 2);   // the ROM's two letters are the country's, except for these three
+            return "MI".equals(iso) || "EU".equals(iso) || "LM".equals(iso) ? regionLabel()
+                : new java.util.Locale("", iso).getDisplayCountry(here) + " (" + code + ")";
+        }
+        String guess = regionLabel();
+        return "Unknown".equals(guess) ? c.getString(R.string.dev_unknown) : guess;
+    }
+
     /** "Global (MIXM)", "China (CNXM)", else the property-based guess. */
     static String regionLabel() {
         String code = regionCode();

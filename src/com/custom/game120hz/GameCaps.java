@@ -12,7 +12,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -55,7 +54,7 @@ final class GameCaps {
 
     private static volatile Map<String, Info> db = new HashMap<>();
     private static volatile int version = 0;
-    private static boolean loaded = false;
+    private static String loaded;   // the language it was read in
 
     private GameCaps() {}
 
@@ -69,8 +68,9 @@ final class GameCaps {
 
     /** Loads the bundled list, then the cached download if it is newer. Cheap; call from onCreate. */
     static synchronized void init(Context ctx) {
-        if (loaded) return;
-        loaded = true;
+        if (Catalog.lang().equals(loaded)) return;
+        loaded = Catalog.lang();
+        version = 0;   // the phone's language changed: read the same list again
         try (InputStream in = ctx.getResources().openRawResource(R.raw.games)) {
             parseAndUse(readAll(in));
         } catch (Exception ignored) {
@@ -124,8 +124,7 @@ final class GameCaps {
         JSONObject root = new JSONObject(json);
         int v = root.optInt("version", 0);
         if (v < version) return false;
-        String lang = Locale.getDefault().getLanguage();
-        if ("id".equals(lang)) lang = "in";
+        String lang = Catalog.lang();
         JSONArray games = root.getJSONArray("games");
         Map<String, Info> next = new HashMap<>();
         for (int i = 0; i < games.length(); i++) {

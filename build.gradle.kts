@@ -48,7 +48,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     lint {
-        disable += setOf("MissingTranslation", "ExtraTranslation")
+        disable += "ExtraTranslation"
         checkReleaseBuilds = false
     }
     testOptions {

@@ -8,7 +8,8 @@ BT="$SDK/build-tools/36.0.0"
 EXE=""; [[ -f "$BT/zipalign.exe" ]] && EXE=".exe"
 SIGN="$BT/apksigner"; [[ -f "$BT/apksigner.bat" ]] && SIGN="$BT/apksigner.bat"
 
-python tools/sync_games.py   # data/*.json -> res/raw, web, README
+PY=python; "$PY" -c "" 2>/dev/null || PY=python3   # Linux often has only python3; on Windows that name can be a Store link
+"$PY" tools/sync_games.py   # data/*.json -> res/raw, web, README
 ./gradlew assembleGithubRelease --console=plain -q
 mkdir -p build
 "$BT/zipalign$EXE" -f 4 "$(ls build/gradle/outputs/apk/github/release/*.apk | head -1)" build/aligned.apk

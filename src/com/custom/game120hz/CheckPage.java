@@ -48,6 +48,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     private CheckPage(Activity a) { this.a = a; }
 
     static void open(Activity a) {
+        if (a instanceof HomeActivity) ((HomeActivity) a).cancelApplyCheck();   // its end would clear this page's rate
         CheckPage p = new CheckPage(a);
         Subpages.Handle h = Subpages.page(a, p.build());
         h.setOnDismissListener(x -> p.close());
@@ -57,8 +58,15 @@ final class CheckPage implements Choreographer.FrameCallback {
     }
 
     /** HomeActivity forwards pause/resume so the frame clock only runs while the page is visible. */
-    static void onActivityPause() { CheckPage p = current == null ? null : current.get(); if (p != null) p.pause(); }
-    static void onActivityResume() { CheckPage p = current == null ? null : current.get(); if (p != null && p.gauge != null) p.resume(); }
+    static void onActivityPause(Activity a) { CheckPage p = of(a); if (p != null) p.pause(); }
+    static void onActivityResume(Activity a) { CheckPage p = of(a); if (p != null && p.gauge != null) p.resume(); }
+    /** A rotation drops the page without dismissing it. */
+    static void onActivityDestroy(Activity a) { CheckPage p = of(a); if (p != null) p.close(); }
+
+    private static CheckPage of(Activity a) {
+        CheckPage p = current == null ? null : current.get();
+        return p != null && p.a == a ? p : null;
+    }
 
     private int dp(float v) { return UiHelper.dp(a, v); }
     private String s(int id, Object... args) { return args.length == 0 ? a.getString(id) : a.getString(id, args); }
@@ -116,7 +124,7 @@ final class CheckPage implements Choreographer.FrameCallback {
             s(pk ? R.string.found : R.string.missing), null);
         root.addView(Tabs.grid(a, 2, tDisplay, tTesting, tPanel, tPk));
 
-        TextView re = UiHelper.button(a, s(R.string.tester_reapply, FpsApplier.getTargetFps(a)), R.drawable.ui_refresh, true, v -> {
+        TextView re = UiHelper.button(a, s(R.string.tester_reapply, FpsApplier.getEffectiveTargetFps(a)), R.drawable.ui_refresh, true, v -> {
             FpsApplier.ApplyResult res = FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));
             startTest(testFps);
             Toast.makeText(a, res.refused ? s(R.string.health_refused_title) : s(R.string.btn_sent, res.fps, res.count),
@@ -151,6 +159,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     private void pause() {
         running = false;
         Choreographer.getInstance().removeFrameCallback(this);
+        FpsApplier.endTest(a);   // other apps must not keep the test rate
     }
 
     private void close() {
@@ -158,7 +167,7 @@ final class CheckPage implements Choreographer.FrameCallback {
         setWindowRate(0);
         FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));   // undo the self-test override
         gauge = null;
-        current = null;
+        if (current != null && current.get() == this) current = null;
     }
 
     private void setWindowRate(int target) {
@@ -248,10 +257,15 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (collectedNs < 1_500_000_000L) return;
         setReportReady(reportReady(collectedNs, measuredFps));
         Tabs.valueOf(tDisplay).setText(s(R.string.hz_value, Math.round(displayHz)));
-        boolean high = !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
+        boolean ignored = Backend.ignored(a, expected, displayHz);
+        boolean high = !ignored && !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
         if (!FpsApplier.isSupported(a)) {
             UiHelper.setChip(a, chip, s(R.string.v_not_supported), UiHelper.COL_WARN);
             verdict.setText(s(R.string.v_not_supported_body));
+        } else if (ignored) {
+            if (collectedNs < 3_000_000_000L) return;   // the switch may still be on its way
+            UiHelper.setChip(a, chip, s(R.string.check_fail_title_unknown, expected), UiHelper.COL_ERROR);
+            verdict.setText(s(R.string.brand_refused_body));
         } else if (expected <= 60) {
             UiHelper.setChip(a, chip, s(R.string.v_testing60), UiHelper.COL_PRIMARY);
             verdict.setText(s(R.string.v_testing60_body));
@@ -298,7 +312,9 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (!reportReady(collectedNs, measuredFps)) return;
         try {
             int expected = Math.min(testFps, maxHz);
-            String v = issueVerdict(expected, displayHz, measuredFps, testFps);
+            String v = Backend.refused(a) || Backend.ignored(a, expected, displayHz)
+                ? "Not applied (" + Math.round(measuredFps) + " FPS at " + testFps + " Hz)"
+                : issueVerdict(expected, displayHz, measuredFps, testFps);
             String title = "[Compatibility] " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") - " + v;
             String body = "### Device & Tester Output\n```\n" + report() + "\n```\n\n### Games Tested & Notes\n- Games tested:\n";
             UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + URLEncoder.encode(title, "UTF-8")

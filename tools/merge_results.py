@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns game reports filed on GitHub into data/community.json ("What players report" in the app).
+"""Turns game reports filed on GitHub into web/community.json ("What players report" in the app).
 
   python tools/merge_results.py            # needs the gh CLI, read-only
   python tools/merge_results.py issues.json # from a saved `gh issue list --json number,title,author,body`
@@ -14,7 +14,7 @@ FPS is only taken from the hyper120-result block, which the app fills in when Li
 import collections, datetime, json, os, re, subprocess, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-OUT = os.path.join(ROOT, 'data', 'community.json')
+OUT = os.path.join(ROOT, 'web', 'community.json')   # update_catalog.py keeps the same file up to date
 REPO = 'Rohan-Reyes/Hyper120'
 MODEL = re.compile(r'^(?:Xiaomi|Redmi|REDMI|POCO|Mi)\b[ A-Za-z0-9+]{1,28}$')
 BLOCK = re.compile(r'```hyper120-result\s*\n(.*?)\n```', re.S)
@@ -51,7 +51,7 @@ def parse(issue):
             return None
     if 'PowerKeeper: missing' in body or not re.fullmatch(r'[A-Za-z0-9_.]{3,100}', pkg):
         return None
-    return pkg, code, model if MODEL.match(model) else None, works, fps if 20 <= fps <= 165 else 0
+    return pkg, code, model if MODEL.match(model) else None, works, fps if 20 <= fps <= 200 else 0
 
 
 def merge(issues):
@@ -101,7 +101,7 @@ def main():
         return print('no change')
     data = {'version': old.get('version', 0) + 1, 'updated': datetime.date.today().isoformat(), 'games': games}
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
     print(f'{len(issues)} issues -> {len(games)} games, {sum(g["works"] + g["stuck"] for g in games.values())} reports')
 

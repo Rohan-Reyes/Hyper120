@@ -580,10 +580,13 @@ final class Glass {
         }
 
         /** The light, the page or the backdrop moved: redraw only if this pane is on screen and looks different now. */
+        private int drawnQuality = -1;
+
         private void check() {
             if (dense) return;
             android.view.View v = host();
             if (v == null || !v.isShown()) return;   // checked again when its page is shown
+            if (drawnQuality != quality) { invalidateSelf(); return; }
             if (!lensed) {
                 if (Math.abs(Light.I.x - lastLx) + Math.abs(Light.I.y - lastLy) >= 0.004f || lensSupported()) invalidateSelf();
                 return;
@@ -645,6 +648,7 @@ final class Glass {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             if (b.isEmpty() || (X & 16) != 0) return;
+            drawnQuality = quality;
             float rr = Math.min(radius, Math.min(b.width(), b.height()) / 2f);
             r.set(b);
             boolean pill = own != 0 || ownEdge != 0;

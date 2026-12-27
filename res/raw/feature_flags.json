@@ -1,7 +1,7 @@
 [
  {
   "flag": "settings_enable_monitor_phantom_procs",
-  "default": false,
+  "default": true,
   "title": {
    "en": "Phantom process killer",
    "es": "Cierre de procesos fantasma",
@@ -19,7 +19,7 @@
  },
  {
   "flag": "settings_bluetooth_hearing_aid",
-  "default": true,
+  "default": false,
   "title": {
    "en": "Bluetooth hearing aid support",
    "es": "Soporte de audífonos Bluetooth",
@@ -37,7 +37,7 @@
  },
  {
   "flag": "settings_app_locale_opt_in_enabled",
-  "default": false,
+  "default": true,
   "title": {
    "en": "Per-app language for every app",
    "es": "Idioma por app para todas",
@@ -55,7 +55,7 @@
  },
  {
   "flag": "settings_volume_panel_in_systemui",
-  "default": true,
+  "default": false,
   "title": {
    "en": "Volume panel in System UI",
    "es": "Panel de volumen en System UI",
@@ -73,18 +73,18 @@
  },
  {
   "flag": "settings_need_connected_ble_device_for_broadcast",
-  "default": false,
+  "default": true,
   "title": {
-   "en": "Auracast without a connected device",
-   "es": "Auracast sin dispositivo conectado",
-   "in": "Auracast tanpa perangkat terhubung",
-   "ja": "接続機器なしでAuracastを使用"
+   "en": "Auracast needs a connected device",
+   "es": "Auracast exige un dispositivo conectado",
+   "in": "Auracast perlu perangkat terhubung",
+   "ja": "Auracastに接続機器を必須にする"
   },
   "desc": {
-   "en": "Lets LE Audio broadcast settings open without earbuds connected",
-   "es": "Abre ajustes de LE Audio sin auriculares",
-   "in": "Buka pengaturan LE Audio tanpa earbud",
-   "ja": "イヤホンを接続しなくてもLE Audioブロードキャストの設定を開けるようにします"
+   "en": "Off opens the LE Audio broadcast settings without earbuds connected",
+   "es": "Desactivado abre los ajustes de LE Audio sin auriculares",
+   "in": "Mati membuka pengaturan LE Audio tanpa earbud",
+   "ja": "オフにすると、イヤホンを接続しなくてもLE Audioブロードキャストの設定を開けます"
   },
   "extraFalse": null,
   "extraReset": null
@@ -165,10 +165,10 @@
   "flag": "settings_hide_second_layer_page_navigate_up_button_in_two_pane",
   "default": true,
   "title": {
-   "en": "Two-pane settings back button",
-   "es": "Botón atrás en ajustes de dos paneles",
-   "in": "Tombol kembali pengaturan dua panel",
-   "ja": "2ペイン設定の戻るボタン"
+   "en": "Hide the back button in two-pane settings",
+   "es": "Ocultar el botón atrás en ajustes de dos paneles",
+   "in": "Sembunyikan tombol kembali di pengaturan dua panel",
+   "ja": "2ペイン設定で戻るボタンを隠す"
   },
   "desc": {
    "en": "Tablets and foldables only",

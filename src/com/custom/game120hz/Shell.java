@@ -57,8 +57,8 @@ final class Shell {
 
     private Shell() {}
 
-    /** Registers Shizuku listeners once; safe to call from every screen. */
-    static void init(Context c) {
+    /** Registers Shizuku listeners once; safe to call from every screen and thread. */
+    static synchronized void init(Context c) {
         if (hooked) return;
         hooked = true;
         Context app = c.getApplicationContext();
@@ -115,6 +115,7 @@ final class Shell {
 
     /** Runs on a background thread; binds the shell service when needed (up to 4 s). */
     static Result execSync(Context c, String cmd) {
+        init(c);   // after a reboot the service runs without any screen having done it
         if (!ready(c)) return new Result(-2, "Shizuku not ready");
         IShellService s = service;
         if (s == null) {

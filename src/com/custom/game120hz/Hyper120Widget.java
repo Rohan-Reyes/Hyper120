@@ -95,7 +95,7 @@ public class Hyper120Widget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), layout);
         boolean on = FpsApplier.isAutoEnabled(ctx);
         int fps = FpsApplier.getTargetFps(ctx);
-        int apps = FpsApplier.loadPackages(ctx).size();
+        int apps = FpsApplier.installedCount(ctx);
 
         v.setTextViewText(R.id.widget_hz, String.valueOf(fps));
         v.setTextViewText(R.id.widget_status, "● " + ctx.getString(on ? R.string.widget_status_on : R.string.widget_status_off));

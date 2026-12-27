@@ -258,7 +258,7 @@ Tried it? [Tell me your phone model, the game and what Check said](https://githu
 | **Debloater** | Remove or disable ads, telemetry and extras, several at once. [How it stays safe](#debloater) |
 | **HyperOS tools** | Hidden settings, activity explorer, ADB tweaks with reset, and feature flags. Without Shizuku you get the `adb` command to copy |
 | **Player reports** | See what others measured on the same game, by phone model |
-| **Tasker and MacroDroid** | Turn on **About → Automation**, then broadcast `com.custom.game120hz.SET` with `rate`, `game`, `background` or `overlay` |
+| **Tasker and MacroDroid** | Turn on **About → Automation**, then send a broadcast to package `com.custom.game120hz`, class `com.custom.game120hz.AutomationReceiver`, with action `com.custom.game120hz.SET` and the extras `rate`, `game`, `background` or `overlay`. Android drops it without the package and class. Example: `adb shell am broadcast -n com.custom.game120hz/.AutomationReceiver -a com.custom.game120hz.SET --ei rate 120` |
 
 Languages: English, Español, Português (Brasil), Bahasa Indonesia, हिन्दी, 日本語, Tiếng Việt, Filipino.
 
@@ -356,7 +356,7 @@ fpsconfig mPrivGames={com.mobile.legends=120, com.garena.game.codm=120, com.moja
 
 ## Build from source
 
-Built with Gradle (JDK 17+, build-tools 36.0.0, `platforms;android-36.1`). Without a release key the APK is signed with a local debug key.
+Built with Gradle (JDK 17+, Python 3, build-tools 36.0.0, `platforms;android-36.1`). Without a release key the APK is signed with a local debug key.
 
 ```bash
 git clone https://github.com/Rohan-Reyes/Hyper120.git

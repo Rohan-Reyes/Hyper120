@@ -101,6 +101,13 @@ abstract class Backend {
     /** The last request never reached the phone, so a high rate on screen is not ours and must not count as a pass. */
     static boolean refused(Context c) { return other(c) != null && (blocked(c) || FpsApplier.sendRefusal(c) != null); }
 
+    /**
+     * The screen runs faster than a check asked for: the phone did that by itself and our request changed nothing.
+     * Not with PowerKeeper, where Hyper120's own window asks for the rate too.
+     * shortcut: a phone that already runs at exactly the asked rate still passes; only testing a second rate could tell.
+     */
+    static boolean ignored(Context c, int asked, float displayHz) { return other(c) != null && displayHz > asked + 1; }
+
     /** What the user still has to turn on before a request can work. */
     int need(Context c) { return NEED_NONE; }
 
@@ -112,6 +119,9 @@ abstract class Backend {
 
     /** Main thread, about every 1.5 s while the screen is on and the background service runs. */
     abstract void tick(Context c);
+
+    /** Main thread. A self test is over: its rate must not stay on the screen. */
+    void endTest(Context c) {}
 
     /** Takes every request back and puts the phone's own settings back. */
     abstract void release(Context c);

@@ -77,11 +77,9 @@ def sync_faq():
 
 
 def sync_community():
-    """data/community.json (tools/merge_results.py) -> bundled copy + the one the app fetches daily."""
-    with open(os.path.join(ROOT, 'data', 'community.json'), encoding='utf-8') as f:
-        compact = json.dumps(json.load(f), ensure_ascii=False, separators=(',', ':')) + '\n'
-    write('res/raw/community.json', compact)
-    write('web/community.json', compact)
+    """web/community.json (tools/merge_results.py or tools/update_catalog.py) -> bundled copy."""
+    with open(os.path.join(ROOT, 'web', 'community.json'), encoding='utf-8') as f:
+        write('res/raw/community.json', f.read())
 
 
 def sync_phones():

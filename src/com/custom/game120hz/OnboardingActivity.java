@@ -100,7 +100,17 @@ public class OnboardingActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         UiHelper.setupDarkBars(this);
-        updater = FpsApplier.isUpdateFromOlder(this);
+        updater = FpsApplier.isUpdateFromOlder(this) && !FpsApplier.isOnboarded(this);   // replayed from About: the normal guide
+        if (savedInstanceState != null) {
+            page = savedInstanceState.getInt("page");
+            understood = savedInstanceState.getBoolean("understood");
+            supportSecondsLeft = savedInstanceState.getInt("support", supportSecondsLeft);
+            supportUnlocked = supportSecondsLeft == 0;
+        }
+        // Android 16 never calls onBackPressed for apps that target it
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
+        }
         FaqData.init(this);
         // Live supporter wall: redraw the support page if new names arrive while it is open.
         Plus.refreshWall(this, () -> { if (!isFinishing() && page >= 3) render(); });
@@ -174,12 +184,24 @@ public class OnboardingActivity extends Activity {
         if (page == 2) render();  // refresh checklist ticks after returning from Settings
     }
 
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("page", page);
+        out.putBoolean("understood", understood);
+        out.putInt("support", supportSecondsLeft);
+    }
+
     @android.annotation.SuppressLint("GestureBackNavigation")
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { goBack(); }
+
+    private void goBack() {
         if (page > 0) {
             page--;
             render();
+        } else if (FpsApplier.isOnboarded(this)) {
+            finish();
         } else {
             moveTaskToBack(true);
         }
@@ -193,7 +215,7 @@ public class OnboardingActivity extends Activity {
     }
 
     private void finishGuide() {
-        if (!updater || FpsApplier.isOnboarded(this)) Tour.request(this);   // new installs, and when the guide is replayed; not after an update
+        if (!updater) Tour.request(this);   // new installs, and when the guide is replayed; not after an update
         FpsApplier.setOnboarded(this);
         FpsApplier.setUsageSharingEnabled(this, true);
         // With the dialog up, close only once it is answered
@@ -324,10 +346,10 @@ public class OnboardingActivity extends Activity {
         LinearLayout list = UiHelper.card(this);
         list.setPadding(dp(12), dp(2), dp(12), dp(2));
         int[][] items = {
-            {R.drawable.ui_gauge, R.string.wn_tester},
-            {R.drawable.ui_info, R.string.wn_faq},
-            {R.drawable.ui_zap, R.string.wn_rates},
-            {R.drawable.ui_settings, R.string.wn_check},
+            {R.drawable.ui_phone, R.string.cl_53_1},
+            {R.drawable.ui_trash, R.string.cl_53_2},
+            {R.drawable.ui_lock, R.string.cl_53_3},
+            {R.drawable.ui_gauge, R.string.cl_53_4},
         };
         for (int i = 0; i < items.length; i++) {
             if (i > 0) list.addView(UiHelper.divider(this, 56));

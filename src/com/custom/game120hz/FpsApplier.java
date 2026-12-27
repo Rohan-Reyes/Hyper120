@@ -347,7 +347,35 @@ public final class FpsApplier {
         synchronized (SYNC_LOCK) {
             Set<String> fresh = loadPackages(ctx);
             found.removeAll(loadIgnoredPackages(ctx));   // unticked while the scan ran
-            if (fresh.addAll(found)) savePackages(ctx, fresh);
+            if (fresh.addAll(found)) {
+                savePackages(ctx, fresh);
+                Hyper120Widget.updateAll(ctx);
+            }
+            return fresh;
+        }
+    }
+
+    /** Ticked apps that are really on this phone, as the app list counts them. */
+    static int installedCount(Context ctx) {
+        int n = 0;
+        for (String p : loadPackages(ctx)) {
+            try {
+                ctx.getPackageManager().getApplicationInfo(p, 0);
+                n++;
+            } catch (PackageManager.NameNotFoundException notInstalled) {
+                // e.g. from the default list
+            }
+        }
+        return n;
+    }
+
+    /** Ticks or unticks one app on top of the saved list, which the background may have added games to meanwhile. */
+    static Set<String> setSelected(Context ctx, String pkg, boolean on) {
+        synchronized (SYNC_LOCK) {
+            Set<String> fresh = loadPackages(ctx);
+            if (on) fresh.add(pkg);
+            else fresh.remove(pkg);
+            savePackages(ctx, fresh);
             return fresh;
         }
     }
@@ -512,6 +540,12 @@ public final class FpsApplier {
         ApplyResult result = new ApplyResult(sent.size(), fps, pkFound, sent);
         result.refused = refusal != null;
         return result;
+    }
+
+    /** Ends a self test started with {@link #applyTargetFps}; PowerKeeper phones need nothing. */
+    static void endTest(Context ctx) {
+        // all of them: Shizuku may have started or stopped during the test, and with it the method changes
+        for (Backend b : new Backend[]{Backend.ANDROID, Backend.OVERLAY, Backend.SAMSUNG, Backend.VIVO, Backend.OPLUS}) b.endTest(ctx);
     }
 
     /** Brands without PowerKeeper. Their requests run in the background; a refusal shows up in {@link #sendRefusal}. */
