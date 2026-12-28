@@ -157,6 +157,11 @@
                 android:resource="@xml/hyper120_widget_info" />
         </receiver>
 
+        <!-- The widgets' buttons: only Hyper120's own PendingIntents reach it. -->
+        <receiver
+            android:name=".WidgetActionReceiver"
+            android:exported="false" />
+
         <!-- Tasker / MacroDroid control. Does nothing until the user turns it on in About. -->
         <receiver
             android:name=".AutomationReceiver"

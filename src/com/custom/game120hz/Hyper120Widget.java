@@ -10,9 +10,6 @@ import android.widget.RemoteViews;
 
 /** Home-screen widget: target rate, on/off and a one-tap switch to the next rate. */
 public class Hyper120Widget extends AppWidgetProvider {
-    private static final String ACTION_TOGGLE = "com.custom.game120hz.widget.TOGGLE";
-    private static final String ACTION_NEXT_RATE = "com.custom.game120hz.widget.NEXT_RATE";
-
     /** Redraws every placed widget. Safe to call from anywhere state changes. */
     public static void updateAll(Context ctx) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
@@ -58,36 +55,13 @@ public class Hyper120Widget extends AppWidgetProvider {
         mgr.updateAppWidget(ids, build(ctx));
     }
 
-    @Override
-    public void onReceive(Context ctx, Intent intent) {
-        super.onReceive(ctx, intent);
-        String action = intent.getAction();
-        if (ACTION_TOGGLE.equals(action)) {
-            boolean next = !FpsApplier.isAutoEnabled(ctx);
-            FpsApplier.setAutoEnabled(ctx, next);
-            Intent svc = new Intent(ctx, Auto120Service.class);
-            if (next) {
-                Auto120Service.start(ctx);
-                FpsApplier.apply120Hz(ctx, FpsApplier.syncInstalledGames(ctx));
-            } else {
-                ctx.stopService(svc);
-            }
-        } else if (ACTION_NEXT_RATE.equals(action)) {
-            FpsApplier.setTargetFps(ctx, nextRate(ctx));
-            FpsApplier.apply120Hz(ctx, FpsApplier.loadPackages(ctx));
-            if (FpsApplier.isAutoEnabled(ctx)) Auto120Service.start(ctx);
-        } else {
-            return;
-        }
-        Hyper120TileService.requestTileSync(ctx);
-        updateAll(ctx);
+    static int nextRate(int[] rates, int current) {
+        for (int r : rates) if (r > current) return r;
+        return rates.length > 0 ? rates[0] : current;
     }
 
-    private static int nextRate(Context ctx) {
-        int[] rates = FpsApplier.detectSupportedFps(ctx);
-        int cur = FpsApplier.getTargetFps(ctx);
-        for (int r : rates) if (r > cur) return r;
-        return rates[0];
+    static int nextRate(Context ctx) {
+        return nextRate(FpsApplier.selectableRates(ctx), FpsApplier.getTargetFps(ctx));
     }
 
     private static RemoteViews build(Context ctx) {
@@ -108,15 +82,15 @@ public class Hyper120Widget extends AppWidgetProvider {
         }
         v.setTextViewText(R.id.widget_rate, "→ " + nextRate(ctx) + "Hz");
 
-        v.setOnClickPendingIntent(R.id.widget_toggle, broadcast(ctx, ACTION_TOGGLE, 1));
-        v.setOnClickPendingIntent(R.id.widget_rate, broadcast(ctx, ACTION_NEXT_RATE, 2));
+        v.setOnClickPendingIntent(R.id.widget_toggle, broadcast(ctx, WidgetActionReceiver.ACTION_TOGGLE, 1));
+        v.setOnClickPendingIntent(R.id.widget_rate, broadcast(ctx, WidgetActionReceiver.ACTION_NEXT_RATE, 2));
         v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(ctx, 3,
             new Intent(ctx, HomeActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         return v;
     }
 
     private static PendingIntent broadcast(Context ctx, String action, int code) {
-        Intent i = new Intent(ctx, Hyper120Widget.class).setAction(action);
+        Intent i = new Intent(ctx, WidgetActionReceiver.class).setAction(action);
         return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 }

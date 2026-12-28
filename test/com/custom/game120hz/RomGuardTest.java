@@ -161,7 +161,7 @@ public class RomGuardTest {
         FpsApplier.setAutoEnabled(app, true);
         new BootReceiver().onReceive(refusingContext(), new Intent(Intent.ACTION_BOOT_COMPLETED));
         assertTrue(FpsApplier.isServiceBlocked(app));
-        new Hyper120Widget().onReceive(refusingContext(), new Intent("com.custom.game120hz.widget.NEXT_RATE"));
+        new WidgetActionReceiver().onReceive(refusingContext(), new Intent("com.custom.game120hz.widget.NEXT_RATE"));
         assertFalse(Auto120Service.start(refusingContext()));
     }
 

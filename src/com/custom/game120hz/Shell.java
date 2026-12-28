@@ -21,7 +21,8 @@ import rikka.shizuku.Shizuku;
 final class Shell {
     static final int NOT_INSTALLED = 0, NOT_RUNNING = 1, NO_PERMISSION = 2, READY = 3;
     static final String SHIZUKU_PKG = "moe.shizuku.privileged.api";
-    static final String SHIZUKU_URL = "https://shizuku.rikka.app/download/";
+    static final String SHIZUKU_URL = Plus.STORE
+        ? "https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api" : "https://shizuku.rikka.app/download/";
     static final String SHIZUKU_GUIDE_URL = "https://shizuku.rikka.app/guide/setup/";
     private static final int REQ = 120;
 
@@ -113,7 +114,7 @@ final class Shell {
         }
     }
 
-    /** Runs on a background thread; binds the shell service when needed (up to 4 s). */
+    /** Runs on a background thread; binds the shell service when needed (up to 10 s: phones with little memory start it slowly). */
     static Result execSync(Context c, String cmd) {
         init(c);   // after a reboot the service runs without any screen having done it
         if (!ready(c)) return new Result(-2, "Shizuku not ready");
@@ -124,7 +125,7 @@ final class Shell {
             MAIN.post(() -> {
                 try { Shizuku.bindUserService(args, CONN); } catch (Throwable t) { l.countDown(); }
             });
-            try { l.await(4, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
+            try { l.await(10, TimeUnit.SECONDS); } catch (InterruptedException ignored) {}
             s = service;
             if (s == null) return new Result(-3, "Could not start the Shizuku shell service");
         }

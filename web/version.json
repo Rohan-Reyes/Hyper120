@@ -1,46 +1,46 @@
 {
-  "version": "5.3.2",
+  "version": "5.3.3",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Shizuku works after a restart, without opening Hyper120 first",
-      "vivo and iQOO: the rate is now really applied. Tested on an iQOO tablet",
-      "Other brands: a check no longer passes when the phone ignored the request, and a test never leaves its rate on"
+      "New Material style: About > Appearance > Style. Liquid glass stays the default",
+      "A check no longer passes when your phone refused the request, and a 60 Hz result can't be reported as 90 or 120 working",
+      "The overlay no longer crashes the app if Android refuses to start it"
     ],
     "es": [
-      "Shizuku funciona tras reiniciar, sin abrir antes Hyper120",
-      "vivo e iQOO: ahora la tasa se aplica de verdad. Probado en una tablet iQOO",
-      "Otras marcas: una prueba ya no pasa si el móvil ignoró la solicitud, y nunca deja su tasa activada"
+      "Nuevo estilo Material: Acerca de > Apariencia > Estilo. Liquid glass sigue siendo el predeterminado",
+      "Una prueba ya no pasa si el móvil rechazó la solicitud, y un resultado de 60 Hz no se puede informar como que 90 o 120 funciona",
+      "El overlay ya no cierra la app si Android se niega a iniciarlo"
     ],
     "in": [
-      "Shizuku berfungsi setelah HP dinyalakan ulang, tanpa membuka Hyper120 dulu",
-      "vivo dan iQOO: refresh rate kini benar-benar diterapkan. Diuji di tablet iQOO",
-      "Merek lain: tes tidak lagi lolos jika HP mengabaikan permintaan, dan tes tidak pernah meninggalkan refresh rate-nya"
+      "Gaya Material baru: Tentang > Tampilan > Gaya. Liquid glass tetap jadi bawaan",
+      "Tes tidak lagi lolos jika HP menolak permintaan, dan hasil 60 Hz tidak bisa dilaporkan sebagai 90 atau 120 berhasil",
+      "Overlay tidak lagi membuat aplikasi crash jika Android menolak menjalankannya"
     ],
     "ja": [
-      "再起動後、Hyper120を開かなくてもShizukuが動作",
-      "vivo / iQOO：レートが実際に適用されるように修正（iQOOタブレットで確認）",
-      "他ブランド：端末が要求を無視した場合は合格にせず、テスト後にレートを残しません"
+      "新しいMaterialスタイル：情報 > 外観 > スタイル。初期設定はLiquid glassのままです",
+      "端末が要求を拒否した場合は合格にせず、60 Hzの結果を「90/120が動作」と報告できないようにしました",
+      "Androidがオーバーレイの起動を拒否しても、アプリがクラッシュしないように修正"
     ],
     "pt": [
-      "O Shizuku funciona depois de reiniciar, sem abrir o Hyper120 antes",
-      "vivo e iQOO: a taxa agora é aplicada de verdade. Testado em um tablet iQOO",
-      "Outras marcas: um teste não passa mais se o celular ignorou o pedido, e nunca deixa a taxa ligada"
+      "Novo estilo Material: Sobre > Aparência > Estilo. O liquid glass continua sendo o padrão",
+      "Um teste não passa mais se o celular recusou o pedido, e um resultado de 60 Hz não pode ser relatado como 90 ou 120 funcionando",
+      "A sobreposição não derruba mais o app se o Android se recusar a iniciá-la"
     ],
     "hi": [
-      "रीस्टार्ट के बाद Shizuku काम करता है, पहले Hyper120 खोलना ज़रूरी नहीं",
-      "vivo और iQOO: रेट अब सच में लागू होता है। iQOO टैबलेट पर जाँचा गया",
-      "दूसरे ब्रांड: फ़ोन अनुरोध को अनदेखा करे तो जाँच पास नहीं होती, और टेस्ट अपना रेट चालू नहीं छोड़ता"
+      "नया Material स्टाइल: जानकारी > दिखावट > स्टाइल। डिफ़ॉल्ट Liquid glass ही रहता है",
+      "फ़ोन अनुरोध ठुकरा दे तो जाँच पास नहीं होती, और 60 Hz के नतीजे को 90 या 120 चलने के रूप में रिपोर्ट नहीं किया जा सकता",
+      "Android ओवरले शुरू करने से मना करे तो अब ऐप क्रैश नहीं होता"
     ],
     "vi": [
-      "Shizuku hoạt động sau khi khởi động lại mà không cần mở Hyper120 trước",
-      "vivo và iQOO: tần số quét nay được áp dụng thật. Đã thử trên máy tính bảng iQOO",
-      "Hãng khác: bài kiểm tra không còn đạt khi máy bỏ qua yêu cầu, và không để lại tần số quét sau khi thử"
+      "Giao diện Material mới: Giới thiệu > Giao diện > Phong cách. Liquid glass vẫn là mặc định",
+      "Bài kiểm tra không còn đạt khi máy từ chối yêu cầu, và kết quả 60 Hz không thể được báo cáo là 90 hay 120 hoạt động",
+      "Lớp phủ không còn làm ứng dụng bị văng nếu Android từ chối khởi chạy nó"
     ],
     "tl": [
-      "Gumagana ang Shizuku pagkatapos mag-restart, kahit hindi muna buksan ang Hyper120",
-      "vivo at iQOO: talagang nailalapat na ang rate. Sinubukan sa isang iQOO tablet",
-      "Ibang brand: hindi na pumapasa ang check kapag hindi pinansin ng phone ang request, at hindi naiiwan ang rate ng test"
+      "Bagong Material style: About > Itsura > Estilo. Liquid glass pa rin ang default",
+      "Hindi na pumapasa ang check kapag tinanggihan ng phone ang request, at hindi na maire-report ang 60 Hz na resulta bilang gumaganang 90 o 120",
+      "Hindi na nagka-crash ang app dahil sa overlay kapag ayaw itong simulan ng Android"
     ]
   }
 }

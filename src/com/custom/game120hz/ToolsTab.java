@@ -92,7 +92,7 @@ final class ToolsTab {
         View[] personal = Plus.featureTiles(a, GROUP_PERSONALISE);
         if (personal.length > 0) {
             section(R.string.features_personalise);
-            root.addView(Tabs.grid(a, 3, personal));
+            root.addView(Tabs.grid(a, 2, personal));
         }
         return root;
     }
@@ -104,18 +104,20 @@ final class ToolsTab {
     }
 
     /** Compact glass tile with the icon beside the label. */
-    private View link(int icon, int color, int label, View.OnClickListener l) {
+    private View link(int icon, int color, int label, View.OnClickListener l) { return link(a, icon, color, s(label), l); }
+
+    static View link(android.app.Activity a, int icon, int color, CharSequence label, View.OnClickListener l) {
         LinearLayout t = new LinearLayout(a);
         t.setGravity(Gravity.CENTER_VERTICAL);
-        t.setMinimumHeight(dp(58));
-        t.setPadding(dp(12), dp(10), dp(10), dp(10));
+        t.setMinimumHeight(UiHelper.dp(a, 58));
+        t.setPadding(UiHelper.dp(a, 12), UiHelper.dp(a, 10), UiHelper.dp(a, 10), UiHelper.dp(a, 10));
         t.setBackground(UiHelper.ripple(a, UiHelper.glass(a, 20), 20));
         android.widget.FrameLayout badge = UiHelper.iconBadge(a, icon, color);
-        ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = dp(10);
-        ((LinearLayout.LayoutParams) badge.getLayoutParams()).width = dp(34);
-        ((LinearLayout.LayoutParams) badge.getLayoutParams()).height = dp(34);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).rightMargin = UiHelper.dp(a, 10);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).width = UiHelper.dp(a, 34);
+        ((LinearLayout.LayoutParams) badge.getLayoutParams()).height = UiHelper.dp(a, 34);
         t.addView(badge);
-        TextView tv = UiHelper.text(a, s(label), 13.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
+        TextView tv = UiHelper.text(a, label, 13.5f, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
         tv.setMaxLines(2);
         t.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         t.setOnClickListener(l);
@@ -225,10 +227,12 @@ final class ToolsTab {
                 new Intent(android.provider.Settings.ACTION_SETTINGS)));
         ((LinearLayout.LayoutParams) dev.getLayoutParams()).topMargin = UiHelper.dp(a, 8);
         c.addView(dev);
-        TextView guide = UiHelper.button(a, a.getString(R.string.adb_full_guide), 0, false,
-            v -> UiHelper.openUrl(a, Shell.SHIZUKU_GUIDE_URL));
-        ((LinearLayout.LayoutParams) guide.getLayoutParams()).topMargin = UiHelper.dp(a, 8);
-        c.addView(guide);
+        if (!Plus.STORE) {   // the guide offers Shizuku's APK: Play users only get the store listing
+            TextView guide = UiHelper.button(a, a.getString(R.string.adb_full_guide), 0, false,
+                v -> UiHelper.openUrl(a, Shell.SHIZUKU_GUIDE_URL));
+            ((LinearLayout.LayoutParams) guide.getLayoutParams()).topMargin = UiHelper.dp(a, 8);
+            c.addView(guide);
+        }
         h[0] = Subpages.page(a, c);
         h[0].show();
     }
@@ -367,9 +371,16 @@ final class ToolsTab {
                 p.setPadding(0, dp(3), 0, 0);
                 col.addView(p);
                 row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                ImageView pin = UiHelper.icon(a, R.drawable.ui_home, UiHelper.COL_DIM, 18);
+                pin.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+                pin.setPadding(dp(13), dp(13), dp(13), dp(13));
+                pin.setBackground(UiHelper.ripple(a, null, 99));
+                pin.setContentDescription(s(R.string.explorer_pin));
+                pin.setOnClickListener(v -> pinActivity(ai, name));
+                row.addView(pin);
                 ImageView star = UiHelper.icon(a, R.drawable.ui_star, fav ? UiHelper.COL_WARN : UiHelper.COL_DIM, 18);
-                star.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(42)));
-                star.setPadding(dp(12), dp(12), dp(12), dp(12));
+                star.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(44)));
+                star.setPadding(dp(13), dp(13), dp(13), dp(13));
                 star.setBackground(UiHelper.ripple(a, null, 99));
                 star.setContentDescription(s(R.string.explorer_fav));
                 star.setOnClickListener(v -> {
@@ -871,7 +882,7 @@ final class ToolsTab {
                 java.util.Arrays.sort(sorted);
                 measured = 1e9f / sorted[n / 2];
             }
-            boolean ok = !Backend.refused(a) && !Backend.ignored(a, fps, hz) && hz >= fps - 1 && measured >= fps * 0.93f;
+            boolean ok = !Backend.refused(a) && !Backend.sendFailed(a) && !Backend.ignored(a, fps, hz) && hz >= fps - 1 && measured >= fps * 0.93f;
             results.add(new Item(G_SWEEP, ok, fps > 120, s(R.string.chk_sweep, fps),
                 String.format(Locale.US, "%d Hz · %.1f FPS", hz, measured)));
             sweepLog.append(String.format(Locale.US, "%dHz → display %dHz, measured %.1f FPS%n", fps, hz, measured));
@@ -949,8 +960,7 @@ final class ToolsTab {
             }));
             act.addView(Tabs.smallButton(a, s(R.string.check_github), UiHelper.COL_PRIMARY, false, v -> {
                 String title = "[Device Check] " + DeviceInfo.marketName(a) + " · " + DeviceInfo.buildString();
-                UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + Uri.encode(title) + "&body=" + Uri.encode(
-                    "### Device Check\n```\n" + report() + "\n```\n\n### Notes\n- Games tested:\n- What you see:\n"));
+                Plus.report(a, title, "### Device Check\n```\n" + report() + "\n```\n\n### Notes\n- Games tested:\n- What you see:\n");
             }));
             slot.addView(act);
             again.setVisibility(View.VISIBLE);

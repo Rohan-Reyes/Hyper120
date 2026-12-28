@@ -33,6 +33,7 @@ Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it *
 
 ## New in 5.3
 
+- **5.3.3:** a new flat [Material style](#features) (About → Appearance → Style; liquid glass stays the default), an overlay crash fix, checks and reports that no longer say "works" when it didn't, and a longer wait for Shizuku on phones with little memory
 - **5.3.2:** about 60 fixes from a full review. Shizuku works after a restart without opening the app, vivo and iQOO rates are really applied, a check no longer passes when the phone ignored the request, and the debloater reads the phone again before it switches anything off
 - **5.3.1:** Japanese, a Free Fire button on Home for its players, a retry when another brand's phone turns a request down, Android's own 60 FPS limit on games lifted even when the screen settings can't be read, and reports that never include the name you gave your phone
 - **First steps beyond Xiaomi:** experimental support for Samsung, OnePlus, Oppo, Realme, Pixel, Nothing, Motorola, Honor, Huawei, Tecno, Infinix, vivo and iQOO. A OnePlus 13 owner [reports it working](https://github.com/Rohan-Reyes/Hyper120/issues/1399) and the vivo method was tested on an iQOO tablet. The other brands have no confirmed result yet, so [please report what happens on yours](https://github.com/Rohan-Reyes/Hyper120/issues/new/choose)
@@ -108,7 +109,7 @@ adb shell appops set com.custom.game120hz RUN_ANY_IN_BACKGROUND allow
 ```
 </details>
 
-> **Coming to Google Play.** [Sign up to test it first](https://hyper120.aten-systems.site/beta/). The GitHub version stays free with nothing locked. The Play version will add optional paid extras, such as photo themes and session history, and their code is not in this repo.
+> **Coming to Google Play.** Tester sign-up is open: [sign up to test it first](https://hyper120.aten-systems.site/beta/). The GitHub version stays free with nothing locked. The Play version will add optional paid extras, such as photo themes and session history, and their code is not in this repo.
 
 ## Will it work for you?
 
@@ -249,6 +250,7 @@ Tried it? [Tell me your phone model, the game and what Check said](https://githu
 | **Game profiles** | When a game opens, its rate is sent again and the overlay can show, hide or change style |
 | **Live FPS overlay** | Real game FPS, frame time and 1% low with [Shizuku](https://shizuku.rikka.app). Without it, the overlay shows the screen rate and says so |
 | **Widget and tile** | Switch rates from your home screen or Control Center |
+| **Material style** | A flat look instead of liquid glass, in **About → Appearance → Style**. On Android 12+ it uses your wallpaper's colours. Liquid glass stays the default |
 
 **For your phone**
 

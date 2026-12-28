@@ -31,6 +31,10 @@ final class Debloat {
     private static final Set<String> LAUNCHERS = new HashSet<>(java.util.Arrays.asList(
         "com.miui.home", "com.mi.android.globallauncher"));
 
+    /** Listed for their ads: Google Play bans an app that blocks other apps' ads or pushes people to disable them. */
+    private static final Set<String> AD_APPS = new HashSet<>(java.util.Arrays.asList(
+        "com.miui.msa.global", "com.miui.analytics", "com.xiaomi.glgm", "com.miui.player", "com.miui.videoplayer"));
+
     private Debloat() {}
 
     /** The list was written for HyperOS / MIUI. */
@@ -52,6 +56,7 @@ final class Debloat {
                 Pkg p = new Pkg();
                 p.tier = o.optString("tier");
                 p.pkg = o.optString("pkg");
+                if (Plus.STORE && AD_APPS.contains(p.pkg)) continue;
                 p.name = o.optString("name");
                 p.note = Catalog.tr(c, o.optJSONObject("note"));
                 if (NEVER.contains(p.pkg)) p.lock = R.string.debloat_lock_boot;
@@ -66,6 +71,10 @@ final class Debloat {
         + " echo @DIS; pm list packages -d --user 0; echo @SYS; pm list packages -s -u --user 0; echo @USE;"
         + " for r in HOME DIALER SMS BROWSER; do echo \"$r:$(cmd role get-role-holders android.app.role.$r 2>/dev/null)\"; done;"
         + " echo \"HOME:$(cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tail -n 1)\";"
+        // Android 8 and 9 have no "cmd role": the defaults are in settings, the browser is whatever opens a web link
+        + " echo \"SMS:$(settings get secure sms_default_application)\"; echo \"DIALER:$(settings get secure dialer_default_application)\";"
+        + " echo \"BROWSER:$(cmd package resolve-activity --brief -a android.intent.action.VIEW -c android.intent.category.BROWSABLE"
+        + " -d https://www.example.com 2>/dev/null | tail -n 1)\";"
         + " echo \"IME:$(settings get secure default_input_method)\"; echo \"A11Y:$(settings get secure enabled_accessibility_services)\"; echo @END";
 
     /** Fills each package's state from STATUS_CMD output. False (and nothing changed) when the output isn't complete. */

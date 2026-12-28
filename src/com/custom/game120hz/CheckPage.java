@@ -17,7 +17,6 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.lang.ref.WeakReference;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -163,6 +162,7 @@ final class CheckPage implements Choreographer.FrameCallback {
     }
 
     private void close() {
+        if (gauge == null) return;   // closed already: destroying the activity closes it twice
         pause();
         setWindowRate(0);
         FpsApplier.apply120Hz(a, FpsApplier.loadPackages(a));   // undo the self-test override
@@ -258,7 +258,7 @@ final class CheckPage implements Choreographer.FrameCallback {
         setReportReady(reportReady(collectedNs, measuredFps));
         Tabs.valueOf(tDisplay).setText(s(R.string.hz_value, Math.round(displayHz)));
         boolean ignored = Backend.ignored(a, expected, displayHz);
-        boolean high = !ignored && !Backend.refused(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
+        boolean high = !ignored && !Backend.refused(a) && !Backend.sendFailed(a) && displayHz >= expected - 1 && measuredFps >= expected * 0.95f;
         if (!FpsApplier.isSupported(a)) {
             UiHelper.setChip(a, chip, s(R.string.v_not_supported), UiHelper.COL_WARN);
             verdict.setText(s(R.string.v_not_supported_body));
@@ -312,15 +312,14 @@ final class CheckPage implements Choreographer.FrameCallback {
         if (!reportReady(collectedNs, measuredFps)) return;
         try {
             int expected = Math.min(testFps, maxHz);
-            String v = Backend.refused(a) || Backend.ignored(a, expected, displayHz)
+            String v = Backend.refused(a) || Backend.sendFailed(a) || Backend.ignored(a, expected, displayHz)
                 ? "Not applied (" + Math.round(measuredFps) + " FPS at " + testFps + " Hz)"
                 : issueVerdict(expected, displayHz, measuredFps, testFps);
             String title = "[Compatibility] " + Build.MANUFACTURER + " " + Build.MODEL + " (" + Build.DEVICE + ") - " + v;
             String body = "### Device & Tester Output\n```\n" + report() + "\n```\n\n### Games Tested & Notes\n- Games tested:\n";
-            UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new?title=" + URLEncoder.encode(title, "UTF-8")
-                + "&body=" + URLEncoder.encode(body, "UTF-8"));
+            Plus.report(a, title, body);
         } catch (Exception e) {
-            UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new/choose");
+            Plus.report(a, null, null);
         }
     }
 

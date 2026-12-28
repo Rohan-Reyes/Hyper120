@@ -65,6 +65,7 @@
     <string name="about_version">Version %s</string>
     <string name="about_update">Check for updates</string>
     <string name="about_update_sub">You\'re on v%s</string>
+    <string name="about_faq">FAQ &amp; game list</string>
     <string name="about_coffee">Buy me a coffee</string>
     <string name="about_coffee_sub">Hyper120 is free. Tips keep updates coming.</string>
     <string name="about_footer">Made by Rohan Reyes · Open source</string>
@@ -252,7 +253,7 @@
     <string name="about_section_plus">Your support</string>
     <string name="about_privacy">Privacy policy</string>
 
-    <string name="overlay_title">Performance overlay</string>
+    <string name="overlay_title">FPS overlay</string>
     <string name="overlay_show">Show overlay</string>
     <string name="overlay_show_sub">Needs \"Display over other apps\"</string>
     <string name="overlay_perm">Allow \"Display over other apps\" for Hyper120, then come back</string>
@@ -299,6 +300,12 @@
     <string name="about_ping_body">At most every 12 h after setup, the app calls hyper120.aten-systems.site/api/ping with a random install ID and the app version. No name, account, location or app list. It only counts active users.</string>
     <string name="plus_honest">Core 120Hz override stays free forever. Hyper120 lifts HyperOS\'s 60Hz cap and cannot bypass a game\'s own internal FPS limit.</string>
     <string name="log_empty">Nothing yet. Actions like Apply and selections show up here.</string>
+    <string name="cl_533_title">5.3.3 · Steadier and clearer</string>
+    <string name="cl_533_1">The overlay no longer crashes the app if Android refuses to start it</string>
+    <string name="cl_533_2">A check no longer says it works when the phone refused the request</string>
+    <string name="cl_533_3">The home screen widget only offers rates your screen has, and other apps can’t press its buttons</string>
+    <string name="cl_533_4">The debloater recognises the apps you use on Android 8 and 9 too</string>
+    <string name="cl_533_5">New Material style</string>
     <string name="cl_532_title">5.3.2 · Fixes from a full review</string>
     <string name="cl_532_1">Shizuku works after a restart, without opening Hyper120 first</string>
     <string name="cl_532_2">vivo and iQOO: the rate is now really applied. Tested on an iQOO tablet</string>
@@ -587,7 +594,8 @@
     <string name="glass_lite">Lite</string>
     <string name="glass_simple">Simple</string>
     <string name="glass_max">Max</string>
-    <string name="beta_title">Coming to Google Play</string>
+    <string name="beta_title">Google Play beta</string>
+    <string name="beta_open">Sign-up is open</string>
     <string name="beta_body">One-tap updates, photo themes and session history. Testers get it first.</string>
     <string name="beta_join">Sign up to test</string>
     <string name="freefire_title">Free Fire still at 60?</string>
@@ -598,4 +606,11 @@
     <string name="log_started">App started</string>
     <string name="log_games_updated">Game list updated (v%d)</string>
     <string name="log_check">%1$d Hz check: display %2$d Hz, measured %3$.1f FPS</string>
+    <string name="rate_default">Default</string>
+    <string name="help_tour">Replay the tour</string>
+    <string name="help_tile">Add Quick Settings tile</string>
+    <string name="help_tile_added">The tile is already added</string>
+    <string name="phones_hint">Phone list</string>
+    <string name="style_title">Style</string>
+    <string name="style_material" translatable="false">Material</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="tag_game">GAME</string>
     <string name="about_section_plus">Dukunganmu</string>
     <string name="about_privacy">Kebijakan privasi</string>
-    <string name="overlay_title">Overlay performa</string>
+    <string name="overlay_title">Overlay FPS</string>
     <string name="overlay_show">Tampilkan overlay</string>
     <string name="overlay_show_sub">Perlu \"Tampilkan di atas aplikasi lain\"</string>
     <string name="overlay_perm">Izinkan \"Tampilkan di atas aplikasi lain\" untuk Hyper120, lalu kembali</string>

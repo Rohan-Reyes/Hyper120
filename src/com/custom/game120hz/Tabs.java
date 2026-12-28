@@ -136,7 +136,7 @@ final class Tabs {
         LinearLayout top = new LinearLayout(a);
         top.setGravity(Gravity.CENTER_VERTICAL);
         android.widget.FrameLayout badge = new android.widget.FrameLayout(a);
-        badge.setBackground(UiHelper.pillBg(a, UiHelper.alpha(color, 0.16f), 0, 11));
+        badge.setBackground(UiHelper.pillBg(a, UiHelper.alpha(color, 0.16f), 0, UiHelper.MATERIAL ? 99 : 11));
         badge.addView(UiHelper.icon(a, icon, color, 17),
             new android.widget.FrameLayout.LayoutParams(UiHelper.dp(a, 17), UiHelper.dp(a, 17), Gravity.CENTER));
         top.addView(badge, new LinearLayout.LayoutParams(UiHelper.dp(a, 32), UiHelper.dp(a, 32)));

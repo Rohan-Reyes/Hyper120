@@ -8,7 +8,7 @@
     <string name="tag_game">JUEGO</string>
     <string name="about_section_plus">Tu apoyo</string>
     <string name="about_privacy">Política de privacidad</string>
-    <string name="overlay_title">Superposición de rendimiento</string>
+    <string name="overlay_title">Superposición FPS</string>
     <string name="overlay_show">Mostrar superposición</string>
     <string name="overlay_show_sub">Requiere \"Mostrar sobre otras apps\"</string>
     <string name="overlay_perm">Permite \"Mostrar sobre otras apps\" a Hyper120 y vuelve</string>

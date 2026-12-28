@@ -101,6 +101,9 @@ abstract class Backend {
     /** The last request never reached the phone, so a high rate on screen is not ours and must not count as a pass. */
     static boolean refused(Context c) { return other(c) != null && (blocked(c) || FpsApplier.sendRefusal(c) != null); }
 
+    /** PowerKeeper only: the request was refused, so a high rate on screen is not ours either. */
+    static boolean sendFailed(Context c) { return other(c) == null && FpsApplier.sendRefusal(c) != null; }
+
     /**
      * The screen runs faster than a check asked for: the phone did that by itself and our request changed nothing.
      * Not with PowerKeeper, where Hyper120's own window asks for the rate too.

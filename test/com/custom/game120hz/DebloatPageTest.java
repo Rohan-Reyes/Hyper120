@@ -36,7 +36,7 @@ public class DebloatPageTest {
 
     @After public void close() { if (c != null) c.pause().stop().destroy(); }
 
-    private static final String BUILT_IN = "package:com.miui.analytics\npackage:com.miui.cloudbackup\npackage:com.miui.home\n"
+    private static final String BUILT_IN = "package:com.miui.daemon\npackage:com.miui.cloudbackup\npackage:com.miui.home\n"
         + "package:com.miui.powerkeeper\npackage:com.miui.securitycenter\npackage:com.facebook.services\n";
 
     private void open(String brand, boolean known) {
@@ -77,7 +77,7 @@ public class DebloatPageTest {
         tap("System launcher");            // in use
         tap("Security");                   // bootloop
         assertNull(find(one));
-        tap("Analytics");
+        tap("System Daemon");
         assertNotNull(find(one));
         tap("Notes");
         assertNotNull(find(two));
@@ -85,7 +85,7 @@ public class DebloatPageTest {
         tap("Notes");
         assertNotNull(find(one));
         tap(app.getString(R.string.debloat_removed));
-        assertNull(find("Analytics"));
+        assertNull(find("System Daemon"));
         tap("Bug Report");
         assertNotNull(find(app.getString(R.string.debloat_restore) + " (1)"));
         shoot("debloat-removed");
@@ -97,15 +97,15 @@ public class DebloatPageTest {
         tap(app.getString(R.string.debloat_removed));
         assertNull(find(app.getString(R.string.debloat_none_removed)));
         assertNotNull(find(app.getString(R.string.debloat_unknown_removed)));
-        tap("Analytics");
+        tap("System Daemon");
         tap(app.getString(R.string.debloat_restore) + " (1)");
         View sheet = org.robolectric.shadows.ShadowDialog.getLatestDialog().getWindow().getDecorView();
-        assertNotNull(ScreensTest.find(sheet, "install-existing --user 0 com.miui.analytics"));
+        assertNotNull(ScreensTest.find(sheet, "install-existing --user 0 com.miui.daemon"));
     }
 
     @Test public void theButtonHidesUnderAnotherPage() {
         open("Xiaomi", true);
-        tap("Analytics");
+        tap("System Daemon");
         String one = app.getString(R.string.debloat_remove) + " (1)";
         assertNotNull(find(one));
         ToolsTab.showShizukuSetup(c.get());
@@ -119,15 +119,15 @@ public class DebloatPageTest {
     @Test public void onlyBuiltInAppsAreRemoved() {
         open("Xiaomi", true);
         List<Debloat.Pkg> sel = new java.util.ArrayList<>();
-        for (Debloat.Pkg p : l) if (p.pkg.equals("com.miui.analytics") || p.pkg.equals("com.miui.notes")) sel.add(p);
-        assertEquals("pm uninstall -k --user 0 com.miui.analytics; pm disable-user --user 0 com.miui.notes", DebloatPage.command(sel, true));
+        for (Debloat.Pkg p : l) if (p.pkg.equals("com.miui.daemon") || p.pkg.equals("com.miui.notes")) sel.add(p);
+        assertEquals("pm uninstall -k --user 0 com.miui.daemon; pm disable-user --user 0 com.miui.notes", DebloatPage.command(sel, true));
         assertFalse(DebloatPage.command(sel, false).contains("uninstall"));
     }
 
     @Test public void otherBrands() throws Exception {
         open("samsung", true);
         assertNotNull(find("Facebook Services"));
-        assertNull(find("Analytics"));
+        assertNull(find("System Daemon"));
         shoot("debloat-samsung");
         c.pause().stop().destroy();
         open("samsung", false);

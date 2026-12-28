@@ -60,6 +60,62 @@ public class ScreensTest {
         }
     }
 
+    private void materialTabs(boolean light) throws Exception {
+        android.app.Application app = RuntimeEnvironment.getApplication();
+        try {
+            Theme.setMaterial(app, true);
+            Theme.setLight(app, light);
+            c.pause().stop().destroy();
+            c = Robolectric.buildActivity(HomeActivity.class, new Intent()).setup();
+            h = c.get();
+            settle();
+            assertTrue(UiHelper.MATERIAL);
+            String mode = light ? "light" : "dark";
+            int[] tabs = {R.string.tab_home, R.string.tab_features, R.string.tab_device, R.string.tab_about};
+            for (int i = 0; i < tabs.length; i++) {
+                tap(h, tabs[i]);
+                shoot(h, "material-" + mode + "-" + i);
+                Bitmap page = android.graphics.BitmapFactory.decodeFile("build/screens/" + BUILD + "-material-" + mode + "-" + i + ".png");
+                java.util.Set<Integer> colours = new java.util.HashSet<>();
+                for (int y = 0; y < page.getHeight() * 3 / 4; y += 7) for (int x = 0; x < page.getWidth(); x += 7) colours.add(page.getPixel(x, y));
+                assertTrue("the bar covers the page", colours.size() > 20);
+            }
+            for (int p : new int[]{R.string.tools_hidden_short, R.string.debloat_title, R.string.tools_adb_short, R.string.flags_title,
+                R.string.explorer_title_short, R.string.tools_sec_check, R.string.overlay_title_short}) {
+                h.showTab(HomeActivity.TAB_FEATURES);
+                tap(h, p);
+                shoot(h, "material-" + mode + "-" + h.getResources().getResourceEntryName(p));
+                assertTrue(h.subpageHost().back());
+                settle();
+            }
+        } finally {
+            Theme.setMaterial(app, false);
+            Theme.setLight(app, false);
+            Theme.apply(app);
+        }
+    }
+
+    @Test public void materialDark() throws Exception { materialTabs(false); }
+    @Test public void materialLight() throws Exception { materialTabs(true); }
+
+    @Test public void styleSwitchPicksMaterialAndBack() {
+        tap(h, R.string.tab_about);
+        settle();
+        try {
+            tap(h, R.string.style_material);
+            assertTrue(Theme.material(h));
+            c.pause().stop().destroy();   // the pick redrew the app: go on in the new screen
+            c = Robolectric.buildActivity(HomeActivity.class, new Intent()).setup();
+            h = c.get();
+            settle();
+            tap(h, R.string.tab_about);
+            tap(h, R.string.glass_level);
+            assertFalse(Theme.material(h));
+        } finally {
+            Theme.setMaterial(h, false);
+        }
+    }
+
     static TextView find(View v, String text) {
         if (v instanceof TextView && ((TextView) v).getText().toString().contains(text) && v.isShown()) return (TextView) v;
         if (v instanceof ViewGroup) for (int i = ((ViewGroup) v).getChildCount() - 1; i >= 0; i--) {
@@ -224,10 +280,15 @@ public class ScreensTest {
         tap(h, R.string.about_appinfo_short);
         assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, started().getAction());
         tap(h, R.string.about_report_short);
-        assertTrue(started().getDataString().endsWith("/issues/new/choose"));
+        if (Plus.STORE) assertEquals("mailto", started().getData().getScheme());
+        else assertTrue(started().getDataString().endsWith("/issues/new/choose"));
         tap(h, R.string.about_widget_short);   // pins it, or says why it can't: either way it must not crash
-        tap(h, R.string.about_website);
-        assertEquals(Intent.ACTION_VIEW, started().getAction());
+        if (Plus.STORE) {   // no website, GitHub or forum links on Play
+            assertNull(find(decor(), h.getString(R.string.about_website)));
+        } else {
+            tap(h, R.string.about_website);
+            assertEquals(Intent.ACTION_VIEW, started().getAction());
+        }
         if (Plus.STORE) {
             tap(h, R.string.about_backup_short);
             assertNotNull(find(decor(), h.getString(h.getResources().getIdentifier("about_import", "string", h.getPackageName()))));
@@ -517,7 +578,7 @@ public class ScreensTest {
         type(root, "PRIVATE dns");   // title
         assertTrue(shown(root, "dns"));
         assertFalse(shown(root, "refresh"));
-        type(root, "adguard");       // description
+        type(root, Plus.STORE ? "dns.google" : "adguard");   // description
         assertTrue(shown(root, "dns"));
         assertFalse(shown(root, "vpn"));
         type(root, "pr\u00edvate");    // accents don't matter
@@ -595,7 +656,7 @@ public class ScreensTest {
         View row = found.get(0);
         while (!row.hasOnClickListeners()) row = (View) row.getParent();
         row.performClick();
-        assertEquals(HomeActivity.FREE_FIRE_URL, org.robolectric.Shadows.shadowOf(h).getNextStartedActivity().getDataString());
+        assertEquals(Plus.FREE_FIRE_URL, org.robolectric.Shadows.shadowOf(h).getNextStartedActivity().getDataString());
     }
 
     @Test @Config(qualifiers = "ar-w400dp-h890dp-xxhdpi") public void reportsStayInEnglish() {

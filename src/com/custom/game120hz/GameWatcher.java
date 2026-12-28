@@ -87,7 +87,10 @@ final class GameWatcher {
 
     static void stop() {
         ui.removeCallbacks(loop);
-        if (app != null) leave(app);
+        if (app != null) {
+            leave(app);
+            Plus.watchStopped(app);
+        }
         app = null;
     }
 

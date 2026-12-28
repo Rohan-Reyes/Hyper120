@@ -100,9 +100,10 @@ final class Catalog {
                 Setting s = new Setting();
                 s.section = o.optString("section");
                 s.key = o.optString("key");
+                if (Plus.STORE && "authrev".equals(s.key)) continue;   // about stopping ads, which Play bans
                 s.goal = o.optString("goal");
                 s.title = tr(c, o.optJSONObject("title"));
-                s.desc = tr(c, o.optJSONObject("desc"));
+                s.desc = tr(c, o.optJSONObject(Plus.STORE && o.has("storeDesc") ? "storeDesc" : "desc"));
                 s.icon = o.optString("icon", "settings");
                 JSONArray targets = o.getJSONArray("targets");
                 for (int k = 0; k < targets.length() && s.intent == null; k++) {
@@ -194,6 +195,7 @@ final class Catalog {
                 JSONObject o = a.getJSONObject(i);
                 Tweak t = new Tweak();
                 t.key = o.optString("key");
+                if (Plus.STORE && "ads".equals(t.key)) continue;   // Play bans ad blocking
                 t.title = tr(c, o.optJSONObject("title"));
                 t.desc = tr(c, o.optJSONObject("desc"));
                 t.apply = o.optString("apply");

@@ -18,6 +18,7 @@ public class ContrastTest {
 
     @After public void restore() {
         Theme.setLight(RuntimeEnvironment.getApplication(), false);
+        Theme.setMaterial(RuntimeEnvironment.getApplication(), false);
         Theme.apply(RuntimeEnvironment.getApplication());
     }
 
@@ -55,6 +56,33 @@ public class ContrastTest {
         assertTrue(theme + " label on FILL", ratio(UiHelper.COL_ON_PRIMARY, UiHelper.COL_FILL) >= MIN);
         assertTrue(theme + " label on FILL_2", ratio(UiHelper.COL_ON_PRIMARY, UiHelper.COL_FILL_2) >= MIN);
         assertTrue(theme + " label on FILL_TEAL", ratio(UiHelper.COL_ON_PRIMARY, UiHelper.COL_FILL_TEAL) >= MIN);
+    }
+
+    private void material(boolean light) {
+        Theme.setMaterial(RuntimeEnvironment.getApplication(), true);
+        check(light);
+        assertTrue(UiHelper.MATERIAL);
+        assertTrue("on container", ratio(UiHelper.COL_ON_CONTAINER, UiHelper.COL_CONTAINER) >= MIN);
+        assertTrue("label on FILL", ratio(UiHelper.COL_ON_PRIMARY, UiHelper.COL_PRIMARY) >= MIN);
+        assertNotEquals("cards stand out from the page", UiHelper.COL_BG, UiHelper.COL_SURFACE);
+    }
+
+    @Test public void materialLight() { material(true); }
+    @Test public void materialDark() { material(false); }
+    @Test @Config(sdk = 27) public void materialLightWithoutWallpaperColours() { material(true); }
+    @Test @Config(sdk = 27) public void materialDarkWithoutWallpaperColours() { material(false); }
+
+    @Test public void glassComesBackUnchanged() {
+        Context c = RuntimeEnvironment.getApplication();
+        Theme.apply(c);
+        int bg = UiHelper.COL_BG, on = UiHelper.COL_ON_PRIMARY, fill = UiHelper.COL_FILL_2;
+        Theme.setMaterial(c, true);
+        Theme.apply(c);
+        assertNotEquals(bg, UiHelper.COL_BG);
+        Theme.setMaterial(c, false);
+        Theme.apply(c);
+        assertFalse(UiHelper.MATERIAL);
+        assertArrayEquals(new int[]{bg, on, fill}, new int[]{UiHelper.COL_BG, UiHelper.COL_ON_PRIMARY, UiHelper.COL_FILL_2});
     }
 
     @Test public void lightTheme() { check(true); }

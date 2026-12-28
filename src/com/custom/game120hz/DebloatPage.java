@@ -448,7 +448,7 @@ final class DebloatPage {
         TextView cancel = UiHelper.button(a, s(R.string.dlg_cancel), 0, false, v -> h[0].dismiss());
         ((LinearLayout.LayoutParams) cancel.getLayoutParams()).topMargin = dp(8);
         c.addView(cancel);
-        h[0] = UiHelper.sheet(a, c);
+        h[0] = UiHelper.popup(a, c);
         h[0].show();
     }
 

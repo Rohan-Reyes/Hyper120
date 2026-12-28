@@ -61,13 +61,21 @@ final class DeviceTab {
         hero.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
         // the phone stands behind the card's bottom edge; tap it for the whole catalog
         View art = new PhoneArt(a, Phones.drawingFor(phone, DeviceInfo.marketName(a)));
-        art.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-        art.setContentDescription(s(R.string.phones_title));
-        art.setOnClickListener(v -> Phones.showAll(a));
-        Motion.pressable(art, 0.97f);
+        LinearLayout phones = new LinearLayout(a);
+        phones.setOrientation(LinearLayout.VERTICAL);
+        phones.addView(art, new LinearLayout.LayoutParams(-1, 0, 1f));
+        TextView hint = UiHelper.text(a, s(R.string.phones_hint) + " \u203A", 11.5f, UiHelper.COL_PRIMARY, UiHelper.TF_BOLD);
+        hint.setGravity(android.view.Gravity.CENTER);
+        hint.setMaxLines(2);
+        hint.setMinHeight(dp(30));
+        phones.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+        phones.setContentDescription(s(R.string.phones_title));
+        phones.setFocusable(true);
+        phones.setOnClickListener(v -> Phones.showAll(a));
+        Motion.pressable(phones, 0.97f);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(dp(96), ViewGroup.LayoutParams.MATCH_PARENT);
         alp.topMargin = dp(18);
-        hero.addView(art, alp);
+        hero.addView(phones, alp);
         hero.setOnClickListener(v -> showDetails());
         Motion.pressable(hero, 0.98f);
         root.addView(hero);

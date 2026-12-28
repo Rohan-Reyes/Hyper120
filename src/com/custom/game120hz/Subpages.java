@@ -348,6 +348,13 @@ final class Subpages {
             return true;
         }
 
+        /** The activity is going away: nothing to animate, but open pages still have things to stop. */
+        void destroy() {
+            pendingPop = null;
+            for (int i = stack.size() - 1; i >= 0; i--) stack.get(i).fireDismiss();
+            stack.clear();
+        }
+
         /** Leaving the tab: close everything at once. */
         void clear() {
             pendingPop = null;

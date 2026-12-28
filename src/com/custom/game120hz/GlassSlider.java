@@ -30,6 +30,7 @@ final class GlassSlider extends View {
 
     /** A titled card with the slider, for a settings page. */
     static View card(Activity a) {
+        if (UiHelper.MATERIAL) return new View(a);   // no glass, nothing to set
         LinearLayout c = UiHelper.card(a);
         c.setPadding(UiHelper.dp(a, 16), UiHelper.dp(a, 14), UiHelper.dp(a, 16), UiHelper.dp(a, 16));
         TextView t = UiHelper.text(a, a.getString(R.string.glass_level), 15, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);

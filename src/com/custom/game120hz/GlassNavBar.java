@@ -95,7 +95,7 @@ final class GlassNavBar extends FrameLayout {
         setWillNotDraw(false);
         setClipToOutline(false);
         setClipChildren(false);
-        setElevation(dp(14));
+        if (!UiHelper.MATERIAL) setElevation(dp(14));
         setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View v, Outline o) {
                 int w = v.getWidth(), h = v.getHeight();
@@ -133,11 +133,11 @@ final class GlassNavBar extends FrameLayout {
             tab.addView(iv, new LinearLayout.LayoutParams(dp(21), dp(21)));
             TextView t = new TextView(c);
             t.setText(names[i]);
-            t.setTextSize(10.5f);
+            t.setTextSize(UiHelper.MATERIAL ? 12 : 10.5f);
             t.setTypeface(UiHelper.TF_MEDIUM);
             t.setSingleLine(true);
             t.setIncludeFontPadding(false);
-            t.setPadding(0, dp(4), 0, 0);
+            t.setPadding(0, dp(UiHelper.MATERIAL ? 10 : 4), 0, 0);   // Material: room for the shape round the icon
             t.setGravity(Gravity.CENTER);
             tab.addView(t, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
             tab.setOnClickListener(v -> {
@@ -169,6 +169,9 @@ final class GlassNavBar extends FrameLayout {
     }
 
     int selectedIndex() { return selected; }
+
+    /** Material's bar reaches the bottom edge; its tabs stay above the system's own buttons. */
+    void setBottomInset(int px) { row.setPadding(dp(6), dp(6), dp(6), dp(6) + px); }
 
     private int dp(float v) { return Math.round(v * density); }
 
@@ -202,8 +205,8 @@ final class GlassNavBar extends FrameLayout {
 
     private void styleTab(int i, float on) {
         int off = UiHelper.COL_MUTED;
-        int ic = blend(off, UiHelper.COL_PRIMARY, on);
-        int lc = blend(off, UiHelper.LIGHT ? UiHelper.COL_TEXT : 0xFFFFFFFF, on);
+        int ic = blend(off, UiHelper.MATERIAL ? UiHelper.COL_ON_CONTAINER : UiHelper.COL_PRIMARY, on);
+        int lc = blend(off, UiHelper.LIGHT || UiHelper.MATERIAL ? UiHelper.COL_TEXT : 0xFFFFFFFF, on);
         if (ic != iconColor[i]) { iconColor[i] = ic; icons[i].setImageTintList(ColorStateList.valueOf(ic)); }
         if (lc != labelColor[i]) { labelColor[i] = lc; labels[i].setTextColor(lc); }
     }
@@ -239,6 +242,12 @@ final class GlassNavBar extends FrameLayout {
         float s = slot(), o = originX();
         float l = o + left * s + dp(3), r = o + right * s - dp(3);
         float cx = (l + r) / 2f;
+        if (UiHelper.MATERIAL) {   // round the icon only, longer while it travels
+            float y = row.getTop() + tabs[0].getTop() + icons[0].getTop() + icons[0].getHeight() / 2f;
+            float wide = Math.max(dp(16), dp(32) + (right - left - 1f) * s / 2f);
+            out.set(cx - wide, y - dp(16), cx + wide, y + dp(16));
+            return;
+        }
         float half = Math.max(0f, (r - l) / 2f) + lift * dp(6) + stretch * dp(9);
         float inset = dp(6) - lift * dp(10) + stretch * dp(4);
         out.set(cx - half, barTop() + inset, cx + half, getHeight() - inset);
@@ -263,7 +272,7 @@ final class GlassNavBar extends FrameLayout {
             float dn = (cx - centre) / s, dist = Math.abs(dn);
             float close = Math.max(0f, 1f - dist);
             float on = clamp01(close / 0.92f);
-            float m = 1f + 0.08f * on + 0.18f * up * close * close * (3f - 2f * close);
+            float m = UiHelper.MATERIAL ? 1f : 1f + 0.08f * on + 0.18f * up * close * close * (3f - 2f * close);
             // refraction: what sits at the droplet's edge is pushed outwards
             float push = dist < 1f ? Math.signum(dn) * dp(4) * up * 4f * dist * (1f - dist) : 0f;
             place(icons[i], tab, m, sx, push, c);
@@ -332,7 +341,7 @@ final class GlassNavBar extends FrameLayout {
     }
 
     private void setLift(boolean up) {
-        if (liftTarget == up) return;
+        if (liftTarget == up || UiHelper.MATERIAL) return;
         liftTarget = up;
         stop(liftAnim);
         liftAnim = run(lift, up ? 1f : 0f, up ? 240 : 440, up ? Motion.SPRING_SNAPPY : Motion.SPRING_BOUNCY, v -> lift = v);
@@ -340,7 +349,7 @@ final class GlassNavBar extends FrameLayout {
 
     /** Scroll delta of the page under the bar ({@code dy > 0}: scrolling down). */
     void onScroll(int dy) {
-        if (dy == 0) return;
+        if (dy == 0 || UiHelper.MATERIAL) return;   // Material keeps its labels
         if ((dy > 0) != (scrollSum > 0)) scrollSum = 0;   // turned round: start counting again
         scrollSum = Math.max(-dp(200), Math.min(dp(200), scrollSum + Math.max(-dp(200), Math.min(dp(200), dy))));
         if (scrollSum > dp(48)) setCompact(true);
@@ -569,7 +578,7 @@ final class GlassNavBar extends FrameLayout {
 
     /** Called when what is behind the bar moved (scroll, page change). */
     void backdropChanged() {
-        if (Build.VERSION.SDK_INT >= 31 && Glass.quality > Glass.BASIC) invalidate();
+        if (Build.VERSION.SDK_INT >= 31 && Glass.quality > Glass.BASIC && !UiHelper.MATERIAL) invalidate();
     }
 
     // ---------------------------------------------------------------- drawing
@@ -583,6 +592,13 @@ final class GlassNavBar extends FrameLayout {
         float r = bar.height() / 2f;
         pillRect(pill);
         float pr = Math.min(pill.width(), pill.height()) / 2f;
+        if (UiHelper.MATERIAL) {
+            tint.setColor(UiHelper.COL_SURFACE);
+            c.drawRect(0, 0, w, h, tint);   // not drawColor: the bar is not clipped, it would cover the page
+            pillPaint.setColor(UiHelper.COL_CONTAINER);
+            c.drawRoundRect(pill, pr, pr, pillPaint);
+            return;
+        }
         boolean hw = c.isHardwareAccelerated() && backdrop != null;
         boolean lens = hw && Glass.lensSupported();
         boolean blur = hw && Build.VERSION.SDK_INT >= 31 && Glass.quality > Glass.BASIC;

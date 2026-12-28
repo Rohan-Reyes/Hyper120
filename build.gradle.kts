@@ -12,8 +12,8 @@ android {
         applicationId = "com.custom.game120hz"
         minSdk = 26
         targetSdk = 36
-        versionCode = 31
-        versionName = "5.3.2"
+        versionCode = 32
+        versionName = "5.3.3"
     }
 
     flavorDimensions += "store"

@@ -253,7 +253,7 @@ final class Glass {
         static int next(int level, int late, int frames) { return late * 4 > frames && level > BASIC ? level - 1 : level; }
 
         void start() {
-            if (on || chosen || batches >= BATCHES || quality == BASIC) return;
+            if (on || chosen || batches >= BATCHES || quality == BASIC || UiHelper.MATERIAL) return;
             on = true;
             a.getWindow().addOnFrameMetricsAvailableListener(this, new android.os.Handler(android.os.Looper.getMainLooper()));
         }
@@ -336,7 +336,7 @@ final class Glass {
     /** One page background everyone refracts: the root's Ambient, in window coordinates. */
     static final Ambient BACKDROP = new Ambient();
 
-    static boolean lensSupported() { return android.os.Build.VERSION.SDK_INT >= 33 && !lensBroken && quality > BASIC; }
+    static boolean lensSupported() { return android.os.Build.VERSION.SDK_INT >= 33 && !lensBroken && quality > BASIC && !UiHelper.MATERIAL; }
 
     private static boolean lensBroken;
 
@@ -384,7 +384,7 @@ final class Glass {
         private final float[] rot = new float[9], orient = new float[3];
 
         void start(Context c) {
-            if (running || quality < FULL) return;
+            if (running || quality < FULL || UiHelper.MATERIAL) return;
             sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
             if (sm == null) return;
             Sensor s = sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR);
@@ -583,7 +583,7 @@ final class Glass {
         private int drawnQuality = -1;
 
         private void check() {
-            if (dense) return;
+            if (dense || UiHelper.MATERIAL) return;
             android.view.View v = host();
             if (v == null || !v.isShown()) return;   // checked again when its page is shown
             if (drawnQuality != quality) { invalidateSelf(); return; }
@@ -651,6 +651,7 @@ final class Glass {
             drawnQuality = quality;
             float rr = Math.min(radius, Math.min(b.width(), b.height()) / 2f);
             r.set(b);
+            if (UiHelper.MATERIAL) { drawMaterial(c, rr); return; }
             boolean pill = own != 0 || ownEdge != 0;
             boolean lens = !dense && lensSupported() && c.isHardwareAccelerated();
             if (lens && !pill) fill.setAlpha(thin());
@@ -682,6 +683,20 @@ final class Glass {
             }
             if (pressed && pressAmt < 1f) { pressAmt = Math.min(1f, pressAmt + 0.2f); invalidateSelf(); }
             else if (!pressed && pressAmt > 0f) { pressAmt = Math.max(0f, pressAmt - 0.12f); invalidateSelf(); }
+        }
+
+        /** Material: one flat tone, and an edge only where there is no fill. */
+        private void drawMaterial(Canvas c, float rr) {
+            int color = own != 0 ? own : tint != 0 ? Theme.mix(UiHelper.COL_SURFACE, tint, 0.12f)
+                : dense ? Theme.mix(UiHelper.COL_BG, UiHelper.COL_SURFACE, 0.5f) : UiHelper.COL_SURFACE;
+            if (own == 0 && ownEdge != 0) {
+                r.inset(stroke / 2f, stroke / 2f);
+                rimBase.setColor(UiHelper.COL_OUTLINE);
+                c.drawRoundRect(r, rr, rr, rimBase);
+                return;
+            }
+            plain.setColor(color);
+            c.drawRoundRect(r, rr, rr, plain);
         }
 
         @Override public boolean isStateful() { return true; }
@@ -760,7 +775,7 @@ final class Glass {
         @Override public void draw(Canvas c) {
             Rect b = getBounds();
             if (b.isEmpty()) return;
-            if ((X & 1) != 0) { c.drawColor(UiHelper.COL_BG); return; }
+            if ((X & 1) != 0 || UiHelper.MATERIAL) { c.drawRect(b, p); return; }
             if (this != BACKDROP && b.equals(BACKDROP.getBounds())) BACKDROP.draw(c);   // same picture, one texture
             else if (this == BACKDROP && c.isHardwareAccelerated() && Still.pages()) {
                 layer = null;

@@ -38,14 +38,15 @@ final class GlassSegment extends LinearLayout {
         super(a);
         d = getResources().getDisplayMetrics().density;
         slop = ViewConfiguration.get(a).getScaledTouchSlop();
-        setBackground(UiHelper.pillBg(a, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 24));
+        setBackground(UiHelper.MATERIAL ? UiHelper.pillBg(a, UiHelper.COL_SURFACE_2, 0, 24)
+            : UiHelper.pillBg(a, UiHelper.alpha(0xFF000000, UiHelper.LIGHT ? 0.05f : 0.28f), UiHelper.COL_OUTLINE, 24));
         int p = Math.round(4 * d);
         setPadding(p, p, p, p);
         setClipChildren(false);
         setClipToPadding(false);
         setWillNotDraw(false);
         drop = Glass.pill(d, 40,   // more than half its height: round ends, lifted or not
-            UiHelper.alpha(UiHelper.COL_PRIMARY, UiHelper.LIGHT ? 0.20f : 0.28f),
+            UiHelper.MATERIAL ? UiHelper.COL_PRIMARY : UiHelper.alpha(UiHelper.COL_PRIMARY, UiHelper.LIGHT ? 0.20f : 0.28f),
             UiHelper.alpha(UiHelper.COL_PRIMARY, 0.55f));
         drop.setCallback(this);
     }
@@ -106,7 +107,7 @@ final class GlassSegment extends LinearLayout {
     }
 
     private void setLift(boolean up) {
-        if (lifted == up) return;
+        if (lifted == up || UiHelper.MATERIAL) return;   // Material slides the shape, nothing swells
         lifted = up;
         if (liftAnim != null) liftAnim.cancel();
         liftAnim = run(lift, up ? 1f : 0f, true, up ? 240 : 440, up ? Motion.SPRING_SNAPPY : Motion.SPRING_BOUNCY, v -> lift = v);
@@ -117,7 +118,7 @@ final class GlassSegment extends LinearLayout {
     }
 
     private void startFlow() {
-        if (flowing || !ValueAnimator.areAnimatorsEnabled() || !isAttachedToWindow()) return;
+        if (flowing || UiHelper.MATERIAL || !ValueAnimator.areAnimatorsEnabled() || !isAttachedToWindow()) return;
         flowing = true;
         flowAt = SystemClock.uptimeMillis();
         flowCentre = (left + right) / 2f;
@@ -148,12 +149,12 @@ final class GlassSegment extends LinearLayout {
         for (int i = 0; i < getChildCount(); i++) {
             TextView t = (TextView) getChildAt(i);
             float dn = visual(i) + 0.5f - centre, dist = Math.abs(dn), near = selected < 0 ? 0f : Math.max(0f, 1f - dist);
-            float m = 1f + 0.10f * near + 0.18f * up * near * near * (3f - 2f * near);
+            float m = UiHelper.MATERIAL ? 1f : 1f + 0.10f * near + 0.18f * up * near * near * (3f - 2f * near);
             t.setScaleX(m);
             t.setScaleY(m);
             // refraction: what sits at the droplet's edge is pushed outwards
             t.setTranslationX(dist < 1f ? Math.signum(dn) * 16 * d * up * dist * (1f - dist) : 0f);
-            t.setTextColor(Theme.mix(UiHelper.COL_MUTED, UiHelper.COL_TEXT, near));
+            t.setTextColor(Theme.mix(UiHelper.COL_MUTED, UiHelper.MATERIAL ? UiHelper.COL_ON_PRIMARY : UiHelper.COL_TEXT, near));
         }
         invalidate();
     }

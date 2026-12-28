@@ -15,6 +15,8 @@ public class BootReceiver extends BroadcastReceiver {
                 Auto120Service.start(context);
             }
             OverlayService.sync(context);
+            Hyper120Widget.updateAll(context);   // widgets placed before an update still hold the old buttons
+            Plus.redrawWidgets(context);
             if (boot) Plus.booted(context);
         }
     }

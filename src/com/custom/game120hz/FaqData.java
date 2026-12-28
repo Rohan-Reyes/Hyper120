@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -117,12 +118,29 @@ final class FaqData {
             JSONObject it = arr.getJSONObject(i);
             String q = pick(it.optJSONObject("q"), lang);
             String a = pick(it.optJSONObject("a"), lang);
+            if (q != null && a != null && Plus.STORE) a = NOT_FOR_STORE.matcher(q).find() ? null : storeText(a);
             if (q != null && a != null) out.add(new Item(it.optString("id"), q, a));
         }
         if (out.isEmpty()) return false;
         items = Collections.unmodifiableList(out);
         version = v;
         return true;
+    }
+
+    /** Google Play bans pointing at downloads elsewhere and asking for donations; the website's copy has both. */
+    private static final Pattern NOT_FOR_STORE = Pattern.compile("github|(?<![a-z])apks?(?![a-z])|open.?source|código abierto|オープンソース"
+        + "|donat|donaci|donasi|寄付|buy ?me ?a|coffee|café|kopi|コーヒー|supporter code|サポーターコード|H120-",
+        Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+    /** The answer without those lines; null when nothing is left, which drops the question. */
+    static String storeText(String answer) {
+        StringBuilder out = new StringBuilder();
+        for (String line : answer.split("\n")) {
+            if (NOT_FOR_STORE.matcher(line).find()) continue;
+            if (out.length() > 0) out.append('\n');
+            out.append(line);
+        }
+        return out.length() == 0 ? null : out.toString();
     }
 
     private static String pick(JSONObject o, String lang) {

@@ -79,11 +79,19 @@ final class GamePages {
         card.addView(accessRow(h));
         c.addView(card);
         if (!FpsApplier.isAutoEnabled(h)) note(h, c, R.string.auto_needs_bg, UiHelper.COL_WARN);
+        LinearLayout games = new LinearLayout(h);
+        games.setOrientation(LinearLayout.VERTICAL);
+        c.addView(games);
         note(h, c, R.string.auto_how, UiHelper.COL_DIM);
         TextView go = UiHelper.button(h, h.getString(R.string.auto_pick), R.drawable.ui_grid, false, v -> h.openApps());
         ((LinearLayout.LayoutParams) go.getLayoutParams()).topMargin = UiHelper.dp(h, 14);
         c.addView(go);
-        Subpages.open(h, c);
+        h.fillSelectedGames(games);
+        Subpages.Handle page = Subpages.open(h, c);
+        Runnable refill = () -> { if (page.isTop()) h.fillSelectedGames(games); };   // back from a game's page: its rate may differ
+        page.onStack = refill;
+        h.appsListener = refill;
+        page.setOnDismissListener(d -> { if (h.appsListener == refill) h.appsListener = null; });
     }
 
     private static final String ACCESS = "access_row";

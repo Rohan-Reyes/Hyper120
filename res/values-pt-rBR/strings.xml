@@ -56,6 +56,7 @@
     <string name="about_version">Versão %s</string>
     <string name="about_update">Buscar atualizações</string>
     <string name="about_update_sub">Você está na v%s</string>
+    <string name="about_faq">FAQ e lista de jogos</string>
     <string name="about_coffee">Me pague um café</string>
     <string name="about_coffee_sub">O Hyper120 é grátis. Gorjetas mantêm as atualizações.</string>
     <string name="about_footer">Feito por Rohan Reyes · Código aberto</string>
@@ -214,7 +215,7 @@
     <string name="tag_smart_app">APP 120HZ</string>
     <string name="about_section_plus">Seu apoio</string>
     <string name="about_privacy">Política de privacidade</string>
-    <string name="overlay_title">Overlay de desempenho</string>
+    <string name="overlay_title">Overlay de FPS</string>
     <string name="overlay_show">Mostrar overlay</string>
     <string name="overlay_show_sub">Precisa de \"Sobrepor a outros apps\"</string>
     <string name="overlay_perm">Permita \"Sobrepor a outros apps\" para o Hyper120 e volte</string>
@@ -521,7 +522,8 @@
     <string name="glass_lite">Leve</string>
     <string name="glass_simple">Simples</string>
     <string name="glass_max">Máximo</string>
-    <string name="beta_title">Em breve no Google Play</string>
+    <string name="beta_title">Beta no Google Play</string>
+    <string name="beta_open">Inscrições abertas</string>
     <string name="beta_body">Atualizações com um toque, temas com foto e histórico de sessões. Testadores recebem primeiro.</string>
     <string name="beta_join">Inscreva-se para testar</string>
     <string name="freefire_title">Free Fire ainda em 60?</string>
@@ -555,6 +557,12 @@
     <string name="log_started">App iniciado</string>
     <string name="log_games_updated">Lista de jogos atualizada (v%d)</string>
     <string name="log_check">Teste a %1$d Hz: tela %2$d Hz, medido %3$.1f FPS</string>
+    <string name="cl_533_title">5.3.3 · Mais estável e claro</string>
+    <string name="cl_533_1">A sobreposição não fecha mais o app se o Android não deixar iniciá-la</string>
+    <string name="cl_533_2">Um teste não diz mais que funciona quando o celular recusou o pedido</string>
+    <string name="cl_533_3">O widget só oferece taxas que sua tela tem, e outros apps não podem tocar nos botões</string>
+    <string name="cl_533_4">O debloater também reconhece os apps que você usa no Android 8 e 9</string>
+    <string name="cl_533_5">Novo estilo Material</string>
     <string name="cl_532_title">5.3.2 · Correções de uma revisão completa</string>
     <string name="cl_532_1">O Shizuku funciona depois de reiniciar, sem abrir o Hyper120 antes</string>
     <string name="cl_532_2">vivo e iQOO: a taxa agora é aplicada de verdade. Testado em um tablet iQOO</string>
@@ -565,4 +573,10 @@
     <string name="cl_531_2">Outras marcas: um pedido que falha é enviado de novo, e os relatórios dizem o motivo</string>
     <string name="cl_531_3">Os relatórios usam o modelo do celular, nunca o nome que você deu a ele</string>
     <string name="cl_531_4">Um botão do Free Fire no Início, com o que você pode fazer sobre os 60 FPS</string>
+    <string name="rate_default">Padrão</string>
+    <string name="help_tour">Rever o tour</string>
+    <string name="help_tile">Adicionar bloco rápido</string>
+    <string name="help_tile_added">O bloco já foi adicionado</string>
+    <string name="phones_hint">Ver celulares</string>
+    <string name="style_title">Estilo</string>
 </resources>

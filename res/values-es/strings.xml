@@ -57,6 +57,7 @@
     <string name="about_version">Versión %s</string>
     <string name="about_update">Buscar actualizaciones</string>
     <string name="about_update_sub">Tienes la v%s</string>
+    <string name="about_faq">Preguntas y lista de juegos</string>
     <string name="about_coffee">Invítame a un café</string>
     <string name="about_coffee_sub">Hyper120 es gratis. Las propinas mantienen las actualizaciones.</string>
     <string name="about_footer">Hecho por Rohan Reyes · Código abierto</string>
@@ -526,7 +527,8 @@
     <string name="glass_lite">Ligero</string>
     <string name="glass_simple">Simple</string>
     <string name="glass_max">Máximo</string>
-    <string name="beta_title">Pronto en Google Play</string>
+    <string name="beta_title">Beta en Google Play</string>
+    <string name="beta_open">Inscripción abierta</string>
     <string name="beta_body">Actualizaciones con un toque, temas con foto e historial de sesiones. Los testers lo reciben primero.</string>
     <string name="beta_join">Apúntate para probarla</string>
     <string name="freefire_title">¿Free Fire sigue a 60?</string>
@@ -562,6 +564,12 @@
     <string name="log_check">Prueba a %1$d Hz: pantalla %2$d Hz, medido %3$.1f FPS</string>
     <string name="hz_value">%d Hz</string>
     <string name="plus_title">Support Hyper120</string>
+    <string name="cl_533_title">5.3.3 · Más estable y claro</string>
+    <string name="cl_533_1">La superposición ya no cierra la app si Android no la deja iniciarse</string>
+    <string name="cl_533_2">Una prueba ya no dice que funciona cuando el móvil rechazó la solicitud</string>
+    <string name="cl_533_3">El widget solo ofrece tasas que tu pantalla tiene, y otras apps no pueden pulsar sus botones</string>
+    <string name="cl_533_4">El debloater también reconoce las apps que usas en Android 8 y 9</string>
+    <string name="cl_533_5">Nuevo estilo Material</string>
     <string name="cl_532_title">5.3.2 · Correcciones de una revisión completa</string>
     <string name="cl_532_1">Shizuku funciona tras reiniciar, sin abrir antes Hyper120</string>
     <string name="cl_532_2">vivo e iQOO: ahora la tasa se aplica de verdad. Probado en una tablet iQOO</string>
@@ -572,4 +580,10 @@
     <string name="cl_531_2">Otras marcas: si una solicitud falla, se envía de nuevo, y los informes dicen por qué</string>
     <string name="cl_531_3">Los informes usan el modelo del móvil, nunca el nombre que le pusiste</string>
     <string name="cl_531_4">Un botón de Free Fire en Inicio, con lo que puedes hacer si sigue a 60 FPS</string>
+    <string name="rate_default">Predeterminada</string>
+    <string name="help_tour">Repetir el recorrido</string>
+    <string name="help_tile">Añadir a Ajustes rápidos</string>
+    <string name="help_tile_added">El botón ya está añadido</string>
+    <string name="phones_hint">Ver teléfonos</string>
+    <string name="style_title">Estilo</string>
 </resources>

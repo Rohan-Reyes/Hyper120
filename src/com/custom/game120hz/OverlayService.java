@@ -161,8 +161,14 @@ public class OverlayService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (refused && (intent == null || !intent.getBooleanExtra(EXTRA_PLAIN, false))) {
-            stopSelf();
-            return START_NOT_STICKY;
+            // This may be a startForegroundService: without startForeground now, Android kills the app.
+            try {
+                startForeground(NOTIF_ID, notification());
+                refused = false;
+            } catch (Exception still) {
+                stopSelf();
+                return START_NOT_STICKY;
+            }
         }
         String action = intent == null ? null : intent.getAction();
         if (ACTION_STOP.equals(action)) {
@@ -191,6 +197,8 @@ public class OverlayService extends Service {
     public void onDestroy() {
         Plus.overlayStopped(this);
         removeView();
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm != null) nm.cancel(NOTIF_ID);   // one posted without startForeground would stay
         super.onDestroy();
     }
 

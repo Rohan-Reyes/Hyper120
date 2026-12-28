@@ -86,18 +86,22 @@ final class AboutPage {
         return root;
     }
 
-    /** Four small glass buttons in one row. */
+    /** Small glass buttons in one row. */
     private View linkButtons() {
         LinearLayout row = new LinearLayout(a);
         row.setLayoutParams(UiHelper.matchWrap(a, 16));
-        Object[][] items = {
+        // Play links only to our help page and email: the other places offer downloads outside the store
+        Object[][] items = Plus.STORE ? new Object[][]{
+            {R.drawable.ui_info, a.getString(R.string.about_faq), Plus.HELP_URL, UiHelper.COL_PRIMARY},
+            {R.drawable.ui_share, "Email", (Runnable) () -> Plus.report(a, null, null), 0xFFA5B4FC},
+        } : new Object[][]{
             {R.drawable.ui_code, "GitHub", UiHelper.GITHUB_REPO_URL, 0xFFA5B4FC},
             {R.drawable.ui_display, a.getString(R.string.about_website), SITE_URL, UiHelper.COL_PRIMARY},
             {R.drawable.ui_share, "XDA", XDA_URL, 0xFFF59E0B},
             {R.drawable.ui_share, "Reddit", REDDIT_URL, 0xFFFF5700},
         };
         for (int i = 0; i < items.length; i++) {
-            final String url = (String) items[i][2];
+            final Object to = items[i][2];   // a link, or something to run
             LinearLayout b = new LinearLayout(a);
             b.setOrientation(LinearLayout.VERTICAL);
             b.setGravity(Gravity.CENTER);
@@ -109,7 +113,10 @@ final class AboutPage {
             t.setSingleLine(true);
             t.setGravity(Gravity.CENTER);
             b.addView(t, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            b.setOnClickListener(v -> UiHelper.openUrl(a, url));
+            b.setOnClickListener(v -> {
+                if (to instanceof Runnable) ((Runnable) to).run();
+                else UiHelper.openUrl(a, (String) to);
+            });
             Motion.pressable(b, 0.94f);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1f);
             if (i > 0) lp.leftMargin = dp(10);
@@ -159,13 +166,17 @@ final class AboutPage {
         int c = UiHelper.COL_PRIMARY;
         item(help, R.drawable.ui_phone, c, a.getString(R.string.about_guide_short), a.getString(R.string.about_guide_value),
             v -> a.startActivity(new Intent(a, OnboardingActivity.class)));
+        if (a instanceof HomeActivity) item(help, R.drawable.ui_refresh, c, a.getString(R.string.help_tour), null,
+            v -> ((HomeActivity) a).replayTour());
+        if (android.os.Build.VERSION.SDK_INT >= 33) item(help, R.drawable.ui_zap, c, a.getString(R.string.help_tile), null,
+            v -> addTile());
         item(help, R.drawable.ui_info, c, a.getString(R.string.about_faq_short),
             a.getString(R.string.about_faq_value, FaqData.items().size()), v -> openFaq());
         item(help, R.drawable.ui_settings, c, a.getString(R.string.about_appinfo_short), null,
             v -> UiHelper.openAppInfo(a));
         item(help, R.drawable.ui_grid, c, a.getString(R.string.about_widget_short), null, v -> addWidget());
-        item(help, R.drawable.ui_flag, c, a.getString(R.string.about_report_short), "GitHub",
-            v -> UiHelper.openUrl(a, UiHelper.GITHUB_REPO_URL + "/issues/new/choose"));
+        item(help, R.drawable.ui_flag, c, a.getString(R.string.about_report_short), Plus.STORE ? null : "GitHub",
+            v -> Plus.report(a, null, null));
         return help;
     }
 
@@ -210,7 +221,7 @@ final class AboutPage {
         }
         TextView more = UiHelper.text(a, a.getString(R.string.faq_more), 13, UiHelper.COL_PRIMARY, UiHelper.TF_MEDIUM);
         more.setPadding(0, dp(12), 0, dp(6));
-        more.setOnClickListener(v -> UiHelper.openUrl(a, SITE_URL + "#faq"));
+        more.setOnClickListener(v -> UiHelper.openUrl(a, Plus.HELP_URL));
         faq.addView(more);
         if (Plus.STORE) return faq;   // Play shows the honesty line under the tiers
         LinearLayout c = box();
@@ -242,8 +253,35 @@ final class AboutPage {
         });
     }
 
+    /** Liquid glass or Material, on one line. */
+    private View styleRow() {
+        LinearLayout c = new LinearLayout(a);
+        c.setGravity(Gravity.CENTER_VERTICAL);
+        c.setPadding(dp(4), dp(5), 0, dp(5));
+        c.addView(UiHelper.text(a, a.getString(R.string.style_title), 15, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM), new LinearLayout.LayoutParams(0, -2, 1f));
+        GlassSegment seg = new GlassSegment(a);
+        int[] names = {R.string.glass_level, R.string.style_material};
+        for (int i = 0; i < names.length; i++) {
+            boolean material = i == 1;
+            TextView t = UiHelper.text(a, a.getString(names[i]), 14, UiHelper.COL_MUTED, UiHelper.TF_MEDIUM);
+            t.setSingleLine(true);
+            t.setOnClickListener(v -> {
+                if (Theme.material(a) == material) return;
+                Motion.tick(v);
+                Theme.setMaterial(a, material);
+                a.recreate();
+            });
+            seg.add(t);
+        }
+        seg.setSelected(Theme.material(a) ? 1 : 0, false);
+        c.addView(seg, new LinearLayout.LayoutParams(0, -2, 2.4f));
+        return c;
+    }
+
     private View appearanceContent() {
         LinearLayout look = group();
+        look.addView(styleRow());
+        look.addView(UiHelper.divider(a, 4));
         Switch light = UiHelper.styledSwitch(a);
         light.setChecked(Theme.light(a));
         light.setOnCheckedChangeListener((b, on) -> { Theme.setLight(a, on); a.recreate(); });
@@ -286,6 +324,15 @@ final class AboutPage {
     private View supportContent() {
         LinearLayout c = box();
         c.addView(Plus.supportSection(a));
+        LinearLayout wall = box();   // stays empty, and invisible, until there are names
+        Runnable fill = () -> {
+            wall.removeAllViews();
+            View w = Plus.setupWall(a);
+            if (w != null) wall.addView(w);
+        };
+        fill.run();
+        Plus.refreshWall(a, () -> { if (!a.isFinishing() && !a.isDestroyed()) fill.run(); });
+        c.addView(wall);
         c.addView(honest());
         return c;
     }
@@ -320,7 +367,7 @@ final class AboutPage {
     /** This release, plus whatever this build adds to the list. */
     private View changelog() {
         LinearLayout c = UiHelper.card(a);
-        int[][] versions = Plus.changelog(new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
+        int[][] versions = Plus.changelog(new int[]{R.string.cl_533_title, R.string.cl_533_5, R.string.cl_533_1, R.string.cl_533_2, R.string.cl_533_3, R.string.cl_533_4}, new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
             R.string.cl_50_4, R.string.cl_50_5, R.string.cl_50_7, R.string.cl_50_8, R.string.cl_50_6});
         for (int v = 0; v < versions.length; v++) {
             TextView t = UiHelper.text(a, a.getString(versions[v][0]), 15, v == 0 ? UiHelper.COL_PRIMARY : UiHelper.COL_TEXT, UiHelper.TF_BOLD);
@@ -347,6 +394,18 @@ final class AboutPage {
         return c;
     }
 
+    /** Android asks the user itself; when the tile is already there it says nothing, so the app does. */
+    @android.annotation.TargetApi(33)
+    private void addTile() {
+        android.app.StatusBarManager bar = a.getSystemService(android.app.StatusBarManager.class);
+        if (bar == null) return;
+        bar.requestAddTileService(new android.content.ComponentName(a, Hyper120TileService.class), a.getString(R.string.app_name),
+            android.graphics.drawable.Icon.createWithResource(a, R.drawable.ic_tile), a.getMainExecutor(), result -> {
+                if (result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
+                    android.widget.Toast.makeText(a, a.getString(R.string.help_tile_added), android.widget.Toast.LENGTH_SHORT).show();
+            });
+    }
+
     /** Pins the widget, or explains HyperOS's "Home screen shortcuts" permission first. */
     private void addWidget() {
         if (!Hyper120Widget.isMiuiShortcutAllowed(a)) {
@@ -370,7 +429,7 @@ final class AboutPage {
             });
             ((android.widget.LinearLayout.LayoutParams) manual.getLayoutParams()).topMargin = dp(10);
             c.addView(manual);
-            holder[0] = UiHelper.sheet(a, c);
+            holder[0] = UiHelper.popup(a, c);
             holder[0].show();
             return;
         }

@@ -94,7 +94,7 @@ public class ReportSheetTest {
     @Test public void hiddenWhenTargetIs60() throws Exception {
         assertFalse(stuckOffered("com.example.at60", true, 60, true));
         assertTrue(shows(sheet(), h.getString(R.string.report_next_pick_rate)));
-        assertTrue(shows(sheet(), h.getString(R.string.report_yes)));
+        assertFalse("works above 60", shows(sheet(), h.getString(R.string.report_yes)));
     }
 
     @Test public void hiddenWhenGameUnticked() throws Exception {
@@ -122,5 +122,14 @@ public class ReportSheetTest {
         assertFalse(HomeActivity.canReportStuck(true, false, 60, s120));
         assertFalse(HomeActivity.canReportStuck(true, false, 120, null));
         assertFalse(HomeActivity.canReportStuck(true, false, 120, s60));
+    }
+
+    @Test public void worksNeedsARateAbove60() {
+        assertTrue(HomeActivity.canReportWorks(true, false, 120, 0, 0));
+        assertTrue(HomeActivity.canReportWorks(true, false, 120, 120, 120));
+        assertFalse("60 Hz screen or target", HomeActivity.canReportWorks(true, false, 60, 0, 0));
+        assertFalse("the check saw 60", HomeActivity.canReportWorks(true, false, 120, 120, 60));
+        assertFalse(HomeActivity.canReportWorks(false, false, 120, 0, 0));
+        assertFalse(HomeActivity.canReportWorks(true, true, 120, 0, 0));
     }
 }

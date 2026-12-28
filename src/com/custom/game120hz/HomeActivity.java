@@ -96,7 +96,6 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private LinearLayout listCard;
     private TextView emptyText;
     private Switch autoSwitch;
-    static final String FREE_FIRE_URL = "https://hyper120.aten-systems.site/games/free-fire/";
     private LinearLayout healthSlot, bannerSlot, freeFireSlot;
     private TextView heroCaption;
     private int checkResultTarget;
@@ -201,10 +200,13 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         nav.setBackdrop(pages);
         subpages.onScroll = nav::onScroll;
         nav.setOnSelect(this::showTab);
-        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, dp(66), Gravity.BOTTOM);
-        np.leftMargin = dp(14);
-        np.rightMargin = dp(14);
-        np.bottomMargin = dp(12);
+        boolean material = UiHelper.MATERIAL;
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, dp(material ? 72 : 66), Gravity.BOTTOM);
+        if (!material) {
+            np.leftMargin = dp(14);
+            np.rightMargin = dp(14);
+            np.bottomMargin = dp(12);
+        }
         root.addView(nav, np);
         if ((Glass.X & 2) != 0) nav.setVisibility(View.GONE);
         if ((Glass.X & 4) != 0) nav.setElevation(0);
@@ -231,7 +233,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 scrim.getLayoutParams().height = top + dp(14);
                 scrim.requestLayout();
                 // gesture nav: sit just above the handle; 3-button nav: clear the buttons
-                ((FrameLayout.LayoutParams) nav.getLayoutParams()).bottomMargin = bottom + dp(bottom > dp(30) ? 8 : 10);
+                if (material) {
+                    nav.getLayoutParams().height = dp(72) + bottom;
+                    nav.setBottomInset(bottom);
+                } else ((FrameLayout.LayoutParams) nav.getLayoutParams()).bottomMargin = bottom + dp(bottom > dp(30) ? 8 : 10);
                 nav.requestLayout();
             }
             return insets;
@@ -450,7 +455,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     }
 
     private String themeKey() {
-        return Plus.lookKey(this) + "/" + Theme.light(this);
+        return Plus.lookKey(this) + "/" + Theme.light(this) + "/" + Theme.material(this);
     }
 
     /** A purchase, restore or expiry landed: redraw the badge, and the screen if the look changed. */
@@ -680,7 +685,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         LinearLayout card = UiHelper.card(this);
         card.setPadding(dp(14), dp(3), dp(14), dp(3));
         LinearLayout row = UiHelper.row(this, R.drawable.ui_gamepad, UiHelper.COL_WARN, getString(R.string.freefire_title), getString(R.string.freefire_sub),
-            UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_DIM, 18), v -> UiHelper.openUrl(this, FREE_FIRE_URL));
+            UiHelper.icon(this, R.drawable.ui_chevron, UiHelper.COL_DIM, 18), v -> UiHelper.openUrl(this, Plus.FREE_FIRE_URL));
         Motion.pressable(row, 0.98f);
         card.addView(row);
         freeFireSlot.addView(card);
@@ -841,7 +846,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         TextView later = UiHelper.button(this, getString(R.string.upd_later), 0, false, x -> holder[0].dismiss());
         ((LinearLayout.LayoutParams) later.getLayoutParams()).topMargin = dp(6);
         c.addView(later);
-        holder[0] = UiHelper.sheet(this, c);
+        holder[0] = UiHelper.popup(this, c);
         holder[0].show();
     }
 
@@ -951,7 +956,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         hzNumber = UiHelper.text(this, "", 60, UiHelper.COL_TEXT, UiHelper.TF_DISPLAY);
         hzNumber.setLetterSpacing(-0.03f);
         float h = hzNumber.getTextSize();
-        hzNumber.getPaint().setShader(new LinearGradient(0, 0, 0, h,
+        if (!UiHelper.MATERIAL) hzNumber.getPaint().setShader(new LinearGradient(0, 0, 0, h,
             UiHelper.LIGHT ? new int[]{UiHelper.COL_TEXT, UiHelper.COL_PRIMARY, UiHelper.COL_ACCENT_2}
                 : new int[]{0xFFFFFFFF, 0xFFBAE6FD, UiHelper.COL_PRIMARY}, null, Shader.TileMode.CLAMP));
         numRow.addView(hzNumber);
@@ -1160,7 +1165,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             o.setTag(i);
             o.setAlpha(enabled ? 1f : 0.45f);
             o.setOnClickListener(v -> {
-                if (!enabled) { holder[0].dismiss(); Plus.openStore(this); return; }
+                if (!enabled) { Plus.locked(this, labelRes); return; }
                 v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
                 onPick.pick(idx);
                 styleOptions(opts, idx);
@@ -1222,27 +1227,31 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         sl.setPadding(dp(2), dp(18), 0, dp(10));
         c.addView(sl);
         int cur = OverlayService.style(this);
-        LinearLayout list = UiHelper.card(this);
-        list.setPadding(dp(14), dp(2), dp(14), dp(2));
         List<OverlaySkin> skins = OverlayService.skins();
-        for (int i = 0; i < skins.size(); i++) {
+        View[] cells = new View[skins.size()];
+        for (int i = 0; i < cells.length; i++) {
             OverlaySkin k = skins.get(i);
             boolean locked = !k.allowed(this);
-            if (i > 0) list.addView(UiHelper.divider(this, 4));
             TextView t = UiHelper.text(this, (locked ? "\uD83D\uDD12 " : "") + getString(k.nameRes)
-                + (k.id == cur ? "  \u2713" : ""), 15, k.id == cur ? UiHelper.COL_PRIMARY : (locked ? UiHelper.COL_DIM : UiHelper.COL_TEXT),
+                + (k.id == cur ? "  \u2713" : ""), 13.5f, k.id == cur ? UiHelper.COL_PRIMARY : (locked ? UiHelper.COL_DIM : UiHelper.COL_TEXT),
                 UiHelper.TF_MEDIUM);
-            t.setPadding(dp(4), dp(14), dp(4), dp(14));
-            t.setBackground(UiHelper.ripple(this, null, 12));
+            t.setGravity(Gravity.CENTER_VERTICAL);
+            t.setMinHeight(dp(52));
+            t.setPadding(dp(12), dp(10), dp(10), dp(10));
+            t.setSelected(k.id == cur);
+            t.setBackground(UiHelper.ripple(this, k.id == cur ? UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_PRIMARY, 0.1f),
+                UiHelper.COL_PRIMARY, 16) : UiHelper.glass(this, 16), 16));
             t.setOnClickListener(v -> {
-                if (locked) { Plus.openStore(this); return; }
+                if (locked) { Plus.locked(this, k.nameRes); return; }
                 holder[0].dismiss();
                 OverlayService.setStyle(this, k.id);
                 showOverlaySheet();
             });
-            list.addView(t);
+            cells[i] = t;
         }
-        c.addView(list, UiHelper.matchWrap(this, 0));
+        LinearLayout styles = Tabs.grid(this, 2, cells);
+        styles.setLayoutParams(UiHelper.matchWrap(this, 0));
+        c.addView(styles);
 
         int[] secs = {500, 1000, 2000};
         int curSec = 1;
@@ -1294,7 +1303,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         row.setOnClickListener(v -> {
             if (enabled) sw.toggle();
             else if (key.equals(OverlayService.K_AUTO)) { holder[0].dismiss(); GamePages.needsForeground(this); }
-            else { holder[0].dismiss(); Plus.openStore(this); }
+            else Plus.lockedOption(this, key);
         });
         return row;
     }
@@ -1315,7 +1324,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         t.setPadding(dp(4), dp(14), dp(4), dp(12));
         t.setBackground(UiHelper.ripple(this, UiHelper.glass(this, 20), 20));
         FrameLayout badge = new FrameLayout(this);
-        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(color, 0.16f), 0, 12));
+        badge.setBackground(UiHelper.pillBg(this, UiHelper.alpha(color, 0.16f), 0, UiHelper.MATERIAL ? 99 : 12));
         badge.addView(UiHelper.icon(this, icon, color, 19), new FrameLayout.LayoutParams(dp(19), dp(19), Gravity.CENTER));
         t.addView(badge, new LinearLayout.LayoutParams(dp(38), dp(38)));
         TextView tv = UiHelper.text(this, label, 12, UiHelper.COL_TEXT, UiHelper.TF_MEDIUM);
@@ -1545,7 +1554,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         list.addView(UiHelper.divider(this, 0));
         TextView more = UiHelper.text(this, getString(R.string.faq_more), 13, UiHelper.COL_PRIMARY, UiHelper.TF_MEDIUM);
         more.setPadding(0, dp(12), 0, dp(6));
-        more.setOnClickListener(v -> UiHelper.openUrl(this, "https://hyper120.aten-systems.site/#faq"));
+        more.setOnClickListener(v -> UiHelper.openUrl(this, Plus.HELP_URL));
         list.addView(more);
         card.addView(list);
 
@@ -1601,6 +1610,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (toolsTab != null) toolsTab.destroy();
         if (deviceTab != null) deviceTab.setLive(false);
         CheckPage.onActivityDestroy(this);
+        if (subpages != null) subpages.destroy();   // open pages have tickers to stop
         // Let the icons go as soon as the screen closes; the background service stays light.
         allApps.clear();
         if (listCard != null) listCard.removeAllViews();
@@ -1661,8 +1671,44 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 }
                 updateFilterChips();
                 refreshList();
+                if (appsListener != null) appsListener.run();
             });
         }).start();
+    }
+
+    /** Set while the game profiles page is open: the app list may still be loading when it opens. */
+    Runnable appsListener;
+
+    /** The first selected apps as rows that open their own settings. Uses the list (and icons) Home loaded. */
+    void fillSelectedGames(LinearLayout box) {
+        box.removeAllViews();
+        LinearLayout card = GamePages.listCard(this);
+        card.setLayoutParams(UiHelper.matchWrap(this, 14));
+        int n = 0;
+        for (AppEntry e : allApps) {
+            if (!selectedPackages.contains(e.packageName)) continue;
+            int rate = FpsApplier.getGameFps(this, e.packageName);
+            LinearLayout row = UiHelper.row(this, 0, 0, e.label, rate == 0 ? getString(R.string.rate_default) : rate + " Hz", null,
+                v -> showGameSheet(e));
+            ImageView iv = new ImageView(this);
+            Drawable.ConstantState copy = e.icon.getConstantState();   // Home shows the same icon at another size
+            iv.setImageDrawable(copy == null ? e.icon : copy.newDrawable());
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(36), dp(36));
+            ip.rightMargin = dp(12);
+            row.addView(iv, 0, ip);
+            Motion.pressable(row, 0.98f);
+            if (n > 0) card.addView(UiHelper.divider(this, 52));
+            card.addView(row);
+            if (++n == 12) break;
+        }
+        if (n > 0) box.addView(card);
+    }
+
+    /** About's "Replay the tour": it runs on Home. */
+    void replayTour() {
+        Tour.request(this);
+        showTab(TAB_HOME);
+        nav.postDelayed(this::startTour, 450);
     }
 
     /** Games tab: detected games, games from our list, and anything the user selected (so Selected ⊆ Games). */
@@ -2033,6 +2079,11 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         return selected && !cap60 && rate > 60 && sent != null && sent.rate > 60;
     }
 
+    /** "90/120 works" needs a ticked game that can go higher, a rate above 60, and no check that saw the display stay at 60. */
+    static boolean canReportWorks(boolean selected, boolean cap60, int rate, int checkTarget, int checkDisplay) {
+        return selected && !cap60 && rate > 60 && !(checkTarget > 60 && checkDisplay > 0 && checkDisplay <= 61);
+    }
+
     private void showReportSheet(AppEntry e) {
         if (!FpsApplier.isSupported(this)) {
             Toast.makeText(this, getString(R.string.report_blocked_unsupported), Toast.LENGTH_LONG).show();
@@ -2063,7 +2114,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         String[] results = {"Works above 60", "Stuck at 60", "Not sure"};
         int[] icons = {R.drawable.ui_check, R.drawable.ui_flag, R.drawable.ui_info};
         for (int i = 0; i < 3; i++) {
-            if (i == 0 && (!selected || cap60)) continue;   // above 60 is not Hyper120's doing, or not possible
+            if (i == 0 && !canReportWorks(selected, cap60, rate, checkResultTarget, checkDisplayHz)) continue;   // not possible, or not Hyper120's doing
             if (i == 1 && !stuckPossible) continue;   // nothing above 60 was asked for, so it cannot be stuck
             final String result = results[i];
             TextView b = UiHelper.button(this, getString(labels[i]), icons[i], i == 0, v -> {
@@ -2112,12 +2163,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                     checkResultTarget, checkDisplayHz, checkMeasuredFps) : "not run for current target") + "\n"
             + FpsApplier.backgroundReport(this)
             + (result.equals("Not sure") || Backend.other(this) != null && FpsApplier.sendRefusal(this) != null ? "" : Community.reportBlock(this, e.packageName, result.startsWith("Works")));
-        try {
-            UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new?title="
-                + java.net.URLEncoder.encode(title, "UTF-8") + "&body=" + java.net.URLEncoder.encode(body, "UTF-8"));
-        } catch (Exception ex) {
-            UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new/choose");
-        }
+        Plus.report(this, title, body);
     }
 
     private void styleCheck(AppEntry e, boolean animate) {
@@ -2451,7 +2497,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         row.addView(never, lp2);
         c.addView(row);
 
-        holder[0] = UiHelper.sheet(this, c);
+        holder[0] = UiHelper.popup(this, c);
         holder[0].show();
     }
 
@@ -2474,10 +2520,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                     fps, displayHz, measured)
                 + "\n```\n\n### Games tested & notes\n- Autostart ON & Battery saver = No restrictions?\n- Games tested:\n"
                 + FpsApplier.backgroundReport(this);
-            UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new?title="
-                + java.net.URLEncoder.encode(title, "UTF-8") + "&body=" + java.net.URLEncoder.encode(body, "UTF-8"));
+            Plus.report(this, title, body);
         } catch (Exception e) {
-            UiHelper.openUrl(this, UiHelper.GITHUB_REPO_URL + "/issues/new/choose");
+            Plus.report(this, null, null);
         }
     }
 

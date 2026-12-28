@@ -247,7 +247,7 @@
     <string name="about_section_plus">ご支援</string>
     <string name="about_privacy">プライバシーポリシー</string>
 
-    <string name="overlay_title">パフォーマンスオーバーレイ</string>
+    <string name="overlay_title">FPSオーバーレイ</string>
     <string name="overlay_show">オーバーレイを表示</string>
     <string name="overlay_show_sub">「他のアプリの上に重ねて表示」の許可が必要です</string>
     <string name="overlay_perm">Hyper120に「他のアプリの上に重ねて表示」を許可してから戻ってきてください</string>
@@ -294,6 +294,12 @@
     <string name="about_ping_body">初期設定の完了後、最大12時間ごとに、ランダムなインストールIDとアプリのバージョンをhyper120.aten-systems.site/api/pingへ送信します。名前、アカウント、位置情報、アプリ一覧は送信しません。アクティブユーザー数の集計にのみ使います。</string>
     <string name="plus_honest">120Hz化の基本機能はずっと無料です。Hyper120が解除するのはHyperOSの60Hz制限で、ゲーム内部のFPS上限は回避できません。</string>
     <string name="log_empty">まだ記録はありません。適用や選択などの操作がここに表示されます。</string>
+    <string name="cl_533_title">5.3.3 · より安定、よりわかりやすく</string>
+    <string name="cl_533_1">Androidがオーバーレイの起動を拒否しても、アプリが落ちなくなりました</string>
+    <string name="cl_533_2">端末が要求を拒否したとき、チェックが成功と表示しなくなりました</string>
+    <string name="cl_533_3">ウィジェットは画面が対応するレートだけを表示し、他のアプリからは操作できません</string>
+    <string name="cl_533_4">デブロートがAndroid 8と9でも使用中のアプリを認識します</string>
+    <string name="cl_533_5">新しいMaterialスタイル</string>
     <string name="cl_532_title">5.3.2 · 全体レビューによる修正</string>
     <string name="cl_532_1">再起動後、Hyper120を開かなくてもShizukuが動作</string>
     <string name="cl_532_2">vivo / iQOO：レートが実際に適用されるように修正（iQOOタブレットで確認）</string>
@@ -582,7 +588,8 @@
     <string name="glass_lite">ライト</string>
     <string name="glass_simple">シンプル</string>
     <string name="glass_max">最大</string>
-    <string name="beta_title">Google Playで公開予定</string>
+    <string name="beta_title">Google Playベータ版</string>
+    <string name="beta_open">登録受付中</string>
     <string name="beta_body">ワンタップでのアップデート、写真テーマ、プレイ履歴。テスターには先行して提供します。</string>
     <string name="beta_join">テスターに登録</string>
     <string name="freefire_title">Free Fireが60のままですか？</string>
@@ -593,4 +600,10 @@
     <string name="log_started">アプリを起動</string>
     <string name="log_games_updated">ゲーム一覧を更新（v%d）</string>
     <string name="log_check">%1$d Hzの確認: 画面 %2$d Hz、計測 %3$.1f FPS</string>
+    <string name="rate_default">デフォルト</string>
+    <string name="help_tour">ツアーをもう一度見る</string>
+    <string name="help_tile">クイック設定タイルを追加</string>
+    <string name="help_tile_added">タイルは追加済みです</string>
+    <string name="phones_hint">機種一覧</string>
+    <string name="style_title">スタイル</string>
 </resources>

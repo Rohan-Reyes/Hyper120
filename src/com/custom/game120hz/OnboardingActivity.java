@@ -290,7 +290,7 @@ public class OnboardingActivity extends Activity {
         LinearLayout demo = UiHelper.card(this);
         demo.setLayoutParams(UiHelper.matchWrap(this, 0));
         demo.setPadding(dp(18), dp(18), dp(18), dp(14));
-        demo.setBackground(UiHelper.gradientBg(this, 26, 0xFF0E2233, UiHelper.COL_SURFACE));
+        demo.setBackground(UiHelper.gradientBg(this, 26, UiHelper.MATERIAL ? UiHelper.COL_SURFACE : 0xFF0E2233, UiHelper.COL_SURFACE));
         demo.addView(new PacingView(this), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)));
         TextView cap = UiHelper.text(this, getString(R.string.ob1_demo), 12, UiHelper.COL_DIM, UiHelper.TF_REGULAR);
         cap.setGravity(Gravity.CENTER);
@@ -437,7 +437,15 @@ public class OnboardingActivity extends Activity {
         LinearLayout hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setGravity(Gravity.CENTER_HORIZONTAL);
-        hero.addView(new SadCoffeeView(this), new LinearLayout.LayoutParams(dp(168), dp(148)));
+        if (Plus.STORE) {   // nothing on Play may look like asking for donations
+            android.widget.ImageView icon = new android.widget.ImageView(this);
+            icon.setImageResource(Plus.iconPreview(this));
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(112), dp(112));
+            ip.topMargin = ip.bottomMargin = dp(18);
+            hero.addView(icon, ip);
+        } else {
+            hero.addView(new SadCoffeeView(this), new LinearLayout.LayoutParams(dp(168), dp(148)));
+        }
 
         TextView chip = UiHelper.chip(this, getString(R.string.coffee_chip_1usd), UiHelper.COL_COFFEE_BG);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(

@@ -363,6 +363,12 @@
    "in": "mis. dns.adguard-dns.com untuk blokir iklan",
    "ja": "例：dns.adguard-dns.comで広告をブロック"
   },
+  "storeDesc": {
+   "en": "e.g. dns.google",
+   "es": "p. ej. dns.google",
+   "in": "mis. dns.google",
+   "ja": "例：dns.google"
+  },
   "targets": [
    {
     "pkg": "com.android.settings",

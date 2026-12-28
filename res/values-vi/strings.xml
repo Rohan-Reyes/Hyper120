@@ -55,6 +55,7 @@
     <string name="about_version">Phiên bản %s</string>
     <string name="about_update">Kiểm tra cập nhật</string>
     <string name="about_update_sub">Bạn đang dùng v%s</string>
+    <string name="about_faq">FAQ &amp; danh sách game</string>
     <string name="about_coffee">Mời tôi ly cà phê</string>
     <string name="about_coffee_sub">Hyper120 miễn phí. Tiền tip giúp có thêm bản cập nhật.</string>
     <string name="about_footer">Tạo bởi Rohan Reyes · Mã nguồn mở</string>
@@ -213,7 +214,7 @@
     <string name="tag_smart_app">APP 120HZ</string>
     <string name="about_section_plus">Sự ủng hộ của bạn</string>
     <string name="about_privacy">Chính sách riêng tư</string>
-    <string name="overlay_title">Overlay hiệu năng</string>
+    <string name="overlay_title">Overlay FPS</string>
     <string name="overlay_show">Hiện overlay</string>
     <string name="overlay_show_sub">Cần \"Hiển thị trên ứng dụng khác\"</string>
     <string name="overlay_perm">Cho phép \"Hiển thị trên ứng dụng khác\" cho Hyper120 rồi quay lại</string>
@@ -520,7 +521,8 @@
     <string name="glass_lite">Nhẹ</string>
     <string name="glass_simple">Đơn giản</string>
     <string name="glass_max">Tối đa</string>
-    <string name="beta_title">Sắp có trên Google Play</string>
+    <string name="beta_title">Bản beta trên Google Play</string>
+    <string name="beta_open">Đang mở đăng ký</string>
     <string name="beta_body">Cập nhật một chạm, chủ đề ảnh và lịch sử phiên chơi. Người thử nghiệm được dùng trước.</string>
     <string name="beta_join">Đăng ký thử nghiệm</string>
     <string name="freefire_title">Free Fire vẫn ở 60?</string>
@@ -554,6 +556,12 @@
     <string name="log_started">Đã mở ứng dụng</string>
     <string name="log_games_updated">Đã cập nhật danh sách game (v%d)</string>
     <string name="log_check">Kiểm tra %1$d Hz: màn hình %2$d Hz, đo được %3$.1f FPS</string>
+    <string name="cl_533_title">5.3.3 · Ổn định và rõ ràng hơn</string>
+    <string name="cl_533_1">Lớp phủ không còn làm ứng dụng bị thoát khi Android từ chối khởi chạy</string>
+    <string name="cl_533_2">Bài kiểm tra không còn báo hoạt động khi điện thoại từ chối yêu cầu</string>
+    <string name="cl_533_3">Widget chỉ hiện tần số màn hình của bạn có, và ứng dụng khác không thể bấm nút của nó</string>
+    <string name="cl_533_4">Trình gỡ bloat cũng nhận ra các ứng dụng bạn dùng trên Android 8 và 9</string>
+    <string name="cl_533_5">Phong cách Material mới</string>
     <string name="cl_532_title">5.3.2 · Sửa lỗi sau đợt rà soát toàn bộ</string>
     <string name="cl_532_1">Shizuku hoạt động sau khi khởi động lại mà không cần mở Hyper120 trước</string>
     <string name="cl_532_2">vivo và iQOO: tần số quét nay được áp dụng thật. Đã thử trên máy tính bảng iQOO</string>
@@ -564,4 +572,10 @@
     <string name="cl_531_2">Hãng khác: yêu cầu thất bại sẽ được gửi lại, và báo cáo cho biết lý do</string>
     <string name="cl_531_3">Báo cáo dùng tên mẫu máy, không bao giờ dùng tên bạn đặt</string>
     <string name="cl_531_4">Nút Free Fire ở Trang chủ, cho biết bạn có thể làm gì khi bị kẹt 60 FPS</string>
+    <string name="rate_default">Mặc định</string>
+    <string name="help_tour">Xem lại hướng dẫn nhanh</string>
+    <string name="help_tile">Thêm ô Cài đặt nhanh</string>
+    <string name="help_tile_added">Ô này đã được thêm</string>
+    <string name="phones_hint">Danh sách máy</string>
+    <string name="style_title">Phong cách</string>
 </resources>

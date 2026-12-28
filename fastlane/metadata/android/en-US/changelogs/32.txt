@@ -1,0 +1,6 @@
+- New Material style: About > Appearance > Style. Liquid glass stays the default
+- The overlay no longer crashes the app if Android refuses to start it
+- A check no longer says it works when your phone refused the request
+- A 60 Hz result can't be reported as 90 or 120 working
+- More time for Shizuku to start on phones with little memory
+- The widget only offers rates your screen has, and other apps can't press its buttons

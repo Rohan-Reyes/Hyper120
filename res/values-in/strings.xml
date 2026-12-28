@@ -56,6 +56,7 @@
     <string name="about_version">Versi %s</string>
     <string name="about_update">Cek pembaruan</string>
     <string name="about_update_sub">Versi kamu v%s</string>
+    <string name="about_faq">FAQ &amp; daftar game</string>
     <string name="about_coffee">Traktir saya kopi</string>
     <string name="about_coffee_sub">Hyper120 gratis. Donasi membantu pembaruan terus berjalan.</string>
     <string name="about_footer">Dibuat oleh Rohan Reyes · Open source</string>
@@ -525,7 +526,8 @@
     <string name="glass_lite">Ringan</string>
     <string name="glass_simple">Simpel</string>
     <string name="glass_max">Maks</string>
-    <string name="beta_title">Segera hadir di Google Play</string>
+    <string name="beta_title">Beta Google Play</string>
+    <string name="beta_open">Pendaftaran dibuka</string>
     <string name="beta_body">Update sekali ketuk, tema foto, dan riwayat sesi. Penguji dapat lebih dulu.</string>
     <string name="beta_join">Daftar jadi penguji</string>
     <string name="freefire_title">Free Fire masih 60?</string>
@@ -561,6 +563,12 @@
     <string name="log_check">Tes %1$d Hz: layar %2$d Hz, terukur %3$.1f FPS</string>
     <string name="hz_value">%d Hz</string>
     <string name="plus_title">Support Hyper120</string>
+    <string name="cl_533_title">5.3.3 · Lebih stabil dan jelas</string>
+    <string name="cl_533_1">Overlay tidak lagi membuat aplikasi berhenti jika Android menolak menjalankannya</string>
+    <string name="cl_533_2">Pemeriksaan tidak lagi menyatakan berhasil saat HP menolak permintaan</string>
+    <string name="cl_533_3">Widget hanya menawarkan rate yang dimiliki layarmu, dan aplikasi lain tidak bisa menekan tombolnya</string>
+    <string name="cl_533_4">Debloater kini juga mengenali aplikasi yang kamu pakai di Android 8 dan 9</string>
+    <string name="cl_533_5">Gaya Material yang baru</string>
     <string name="cl_532_title">5.3.2 · Perbaikan dari pemeriksaan menyeluruh</string>
     <string name="cl_532_1">Shizuku berfungsi setelah HP dinyalakan ulang, tanpa membuka Hyper120 dulu</string>
     <string name="cl_532_2">vivo dan iQOO: refresh rate kini benar-benar diterapkan. Diuji di tablet iQOO</string>
@@ -571,4 +579,10 @@
     <string name="cl_531_2">Merek lain: permintaan yang gagal dikirim ulang, dan laporan menyebutkan alasannya</string>
     <string name="cl_531_3">Laporan memakai model HP, bukan nama yang kamu berikan</string>
     <string name="cl_531_4">Tombol Free Fire di Beranda, berisi hal yang bisa dilakukan soal 60 FPS</string>
+    <string name="rate_default">Bawaan</string>
+    <string name="help_tour">Ulangi tur</string>
+    <string name="help_tile">Tambah ubin Setelan Cepat</string>
+    <string name="help_tile_added">Ubin sudah ditambahkan</string>
+    <string name="phones_hint">Daftar HP</string>
+    <string name="style_title">Gaya</string>
 </resources>

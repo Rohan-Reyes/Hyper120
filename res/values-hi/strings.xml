@@ -56,6 +56,7 @@
     <string name="about_version">वर्शन %s</string>
     <string name="about_update">अपडेट देखें</string>
     <string name="about_update_sub">आपके पास v%s है</string>
+    <string name="about_faq">FAQ और गेम लिस्ट</string>
     <string name="about_coffee">मुझे कॉफ़ी पिलाएँ</string>
     <string name="about_coffee_sub">Hyper120 मुफ़्त है। टिप से अपडेट आते रहते हैं।</string>
     <string name="about_footer">Rohan Reyes ने बनाया · ओपन सोर्स</string>
@@ -214,7 +215,7 @@
     <string name="tag_smart_app">120HZ ऐप</string>
     <string name="about_section_plus">आपका सपोर्ट</string>
     <string name="about_privacy">प्राइवेसी पॉलिसी</string>
-    <string name="overlay_title">परफ़ॉर्मेंस ओवरले</string>
+    <string name="overlay_title">FPS ओवरले</string>
     <string name="overlay_show">ओवरले दिखाएँ</string>
     <string name="overlay_show_sub">\"Display over other apps\" चाहिए</string>
     <string name="overlay_perm">Hyper120 के लिए \"Display over other apps\" Allow करें, फिर लौटें</string>
@@ -521,7 +522,8 @@
     <string name="glass_lite">लाइट</string>
     <string name="glass_simple">सिंपल</string>
     <string name="glass_max">मैक्स</string>
-    <string name="beta_title">जल्द आ रहा है Google Play पर</string>
+    <string name="beta_title">Google Play बीटा</string>
+    <string name="beta_open">साइन अप खुला है</string>
     <string name="beta_body">एक टैप में अपडेट, फ़ोटो थीम और सेशन हिस्ट्री। टेस्टर को सबसे पहले मिलेगा।</string>
     <string name="beta_join">टेस्टिंग के लिए साइन अप करें</string>
     <string name="freefire_title">Free Fire अब भी 60 पर है?</string>
@@ -555,6 +557,12 @@
     <string name="log_started">ऐप शुरू हुआ</string>
     <string name="log_games_updated">गेम सूची अपडेट हुई (v%d)</string>
     <string name="log_check">%1$d Hz जाँच: स्क्रीन %2$d Hz, मापा गया %3$.1f FPS</string>
+    <string name="cl_533_title">5.3.3 · ज़्यादा स्थिर और साफ़</string>
+    <string name="cl_533_1">Android ओवरले शुरू न होने दे तो भी ऐप क्रैश नहीं होता</string>
+    <string name="cl_533_2">फ़ोन अनुरोध ठुकरा दे तो जाँच अब उसे सफल नहीं बताती</string>
+    <string name="cl_533_3">विजेट सिर्फ़ आपकी स्क्रीन के रेट दिखाता है, और दूसरे ऐप उसके बटन नहीं दबा सकते</string>
+    <string name="cl_533_4">डीब्लोटर अब Android 8 और 9 पर भी आपके इस्तेमाल वाले ऐप पहचानता है</string>
+    <string name="cl_533_5">नई Material स्टाइल</string>
     <string name="cl_532_title">5.3.2 · पूरी जाँच के बाद सुधार</string>
     <string name="cl_532_1">रीस्टार्ट के बाद Shizuku काम करता है, पहले Hyper120 खोलना ज़रूरी नहीं</string>
     <string name="cl_532_2">vivo और iQOO: रेट अब सच में लागू होता है। iQOO टैबलेट पर जाँचा गया</string>
@@ -565,4 +573,10 @@
     <string name="cl_531_2">दूसरे ब्रांड: नाकाम अनुरोध फिर से भेजा जाता है, और रिपोर्ट में वजह बताई जाती है</string>
     <string name="cl_531_3">रिपोर्ट में फ़ोन का मॉडल होता है, आपका दिया हुआ नाम कभी नहीं</string>
     <string name="cl_531_4">होम पर Free Fire बटन: 60 FPS के लिए आप क्या कर सकते हैं</string>
+    <string name="rate_default">डिफ़ॉल्ट</string>
+    <string name="help_tour">टूर दोबारा देखें</string>
+    <string name="help_tile">क्विक सेटिंग्स टाइल जोड़ें</string>
+    <string name="help_tile_added">टाइल पहले से जोड़ी गई है</string>
+    <string name="phones_hint">फ़ोन सूची</string>
+    <string name="style_title">स्टाइल</string>
 </resources>
