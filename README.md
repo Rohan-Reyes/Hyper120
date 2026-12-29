@@ -425,6 +425,12 @@ SOFTWARE.
 
 </details>
 
+### Supporters
+
+Thank you to the people who paid to keep Hyper120 going:
+
+- **farofapleys** · Founder #2, Super Supporter
+
 ## Support
 
 Hyper120 is free, open source ([GPL-3.0](LICENSE)) and built by a student in their spare time. If it made your games smoother, even a $1 coffee keeps the updates coming.
