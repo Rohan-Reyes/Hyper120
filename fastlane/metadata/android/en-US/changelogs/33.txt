@@ -1,0 +1,5 @@
+- Features and Device scroll even when your thumb starts on a button
+- Apply asks again by itself when the phone misses the first request
+- Choose how often the request is sent again: Home, Background override
+- A way to the notification's settings, to make it silent or minimise it
+- Czech translation

@@ -28,11 +28,12 @@ Your screen can do 120 Hz, but HyperOS and MIUI hold many games at **60**, even 
 Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it **only for the games you pick**. PowerKeeper stays on, and everything else on your phone works as before. Other brands need [a different method](#other-brands-experimental), which is still experimental.
 
 1. **Pick your games.** They are found and ticked for you.
-2. **Tap Apply.** The request is re-sent every 15 seconds while the screen is on, and after a restart.
+2. **Tap Apply.** The request is re-sent while the screen is on (every 15 seconds, or the time you choose) and after a restart.
 3. **See it work.** Check measures the real rate of your screen.
 
 ## New in 5.3
 
+- **5.3.4:** pages scroll even when your thumb starts on a button, Apply asks again by itself when the phone misses the first request, you choose how often the request is re-sent (Home → Background override), and Czech
 - **5.3.3:** a new flat [Material style](#features) (About → Appearance → Style; liquid glass stays the default), an overlay crash fix, checks and reports that no longer say "works" when it didn't, and a longer wait for Shizuku on phones with little memory
 - **5.3.2:** about 60 fixes from a full review. Shizuku works after a restart without opening the app, vivo and iQOO rates are really applied, a check no longer passes when the phone ignored the request, and the debloater reads the phone again before it switches anything off
 - **5.3.1:** Japanese, a Free Fire button on Home for its players, a retry when another brand's phone turns a request down, Android's own 60 FPS limit on games lifted even when the screen settings can't be read, and reports that never include the name you gave your phone

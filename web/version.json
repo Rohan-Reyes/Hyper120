@@ -1,46 +1,51 @@
 {
-  "version": "5.3.3",
+  "version": "5.3.4",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "New Material style: About > Appearance > Style. Liquid glass stays the default",
-      "A check no longer passes when your phone refused the request, and a 60 Hz result can't be reported as 90 or 120 working",
-      "The overlay no longer crashes the app if Android refuses to start it"
+      "Features and Device scroll even when your thumb starts on a button",
+      "Apply asks again by itself when the phone misses the first request",
+      "Choose how often the request is sent again, and quieten the notification: Home, Background override"
     ],
     "es": [
-      "Nuevo estilo Material: Acerca de > Apariencia > Estilo. Liquid glass sigue siendo el predeterminado",
-      "Una prueba ya no pasa si el móvil rechazó la solicitud, y un resultado de 60 Hz no se puede informar como que 90 o 120 funciona",
-      "El overlay ya no cierra la app si Android se niega a iniciarlo"
+      "Funciones y Dispositivo se desplazan aunque empieces sobre un botón",
+      "Aplicar lo vuelve a pedir solo cuando el teléfono no atiende la primera petición",
+      "Elige cada cuánto se reenvía la petición y silencia la notificación: Inicio, Forzar en segundo plano"
     ],
     "in": [
-      "Gaya Material baru: Tentang > Tampilan > Gaya. Liquid glass tetap jadi bawaan",
-      "Tes tidak lagi lolos jika HP menolak permintaan, dan hasil 60 Hz tidak bisa dilaporkan sebagai 90 atau 120 berhasil",
-      "Overlay tidak lagi membuat aplikasi crash jika Android menolak menjalankannya"
+      "Fitur dan Perangkat bisa digulir meski jari mulai dari tombol",
+      "Terapkan mengirim ulang sendiri saat ponsel melewatkan permintaan pertama",
+      "Pilih seberapa sering permintaan dikirim ulang, dan senyapkan notifikasi: Beranda, Override di latar belakang"
     ],
     "ja": [
-      "新しいMaterialスタイル：情報 > 外観 > スタイル。初期設定はLiquid glassのままです",
-      "端末が要求を拒否した場合は合格にせず、60 Hzの結果を「90/120が動作」と報告できないようにしました",
-      "Androidがオーバーレイの起動を拒否しても、アプリがクラッシュしないように修正"
+      "ボタンの上から指を動かしても、機能とデバイスのページがスクロールします",
+      "端末が最初の要求を受け取らなかったとき、適用が自動で再送します",
+      "再送信の間隔を選び、通知を静かにできます：ホーム → バックグラウンド維持"
     ],
     "pt": [
-      "Novo estilo Material: Sobre > Aparência > Estilo. O liquid glass continua sendo o padrão",
-      "Um teste não passa mais se o celular recusou o pedido, e um resultado de 60 Hz não pode ser relatado como 90 ou 120 funcionando",
-      "A sobreposição não derruba mais o app se o Android se recusar a iniciá-la"
+      "Recursos e Device rolam mesmo quando o dedo começa em um botão",
+      "Aplicar pede de novo sozinho quando o celular perde o primeiro pedido",
+      "Escolha de quanto em quanto tempo o pedido é reenviado e silencie a notificação: Início, Override em 2º plano"
     ],
     "hi": [
-      "नया Material स्टाइल: जानकारी > दिखावट > स्टाइल। डिफ़ॉल्ट Liquid glass ही रहता है",
-      "फ़ोन अनुरोध ठुकरा दे तो जाँच पास नहीं होती, और 60 Hz के नतीजे को 90 या 120 चलने के रूप में रिपोर्ट नहीं किया जा सकता",
-      "Android ओवरले शुरू करने से मना करे तो अब ऐप क्रैश नहीं होता"
+      "बटन पर उंगली रखकर भी फ़ीचर और डिवाइस पेज स्क्रॉल होते हैं",
+      "फ़ोन पहली रिक्वेस्ट छोड़ दे तो ऐप अपने आप दोबारा भेजता है",
+      "चुनें कि रिक्वेस्ट कितनी देर में दोबारा जाए, और नोटिफ़िकेशन शांत करें: होम, बैकग्राउंड ओवरराइड"
     ],
     "vi": [
-      "Giao diện Material mới: Giới thiệu > Giao diện > Phong cách. Liquid glass vẫn là mặc định",
-      "Bài kiểm tra không còn đạt khi máy từ chối yêu cầu, và kết quả 60 Hz không thể được báo cáo là 90 hay 120 hoạt động",
-      "Lớp phủ không còn làm ứng dụng bị văng nếu Android từ chối khởi chạy nó"
+      "Tính năng và Device cuộn được cả khi ngón tay bắt đầu trên một nút",
+      "Áp dụng tự gửi lại khi điện thoại bỏ lỡ yêu cầu đầu tiên",
+      "Chọn bao lâu gửi lại yêu cầu một lần và tắt tiếng thông báo: Trang chủ, Override nền"
     ],
     "tl": [
-      "Bagong Material style: About > Itsura > Estilo. Liquid glass pa rin ang default",
-      "Hindi na pumapasa ang check kapag tinanggihan ng phone ang request, at hindi na maire-report ang 60 Hz na resulta bilang gumaganang 90 o 120",
-      "Hindi na nagka-crash ang app dahil sa overlay kapag ayaw itong simulan ng Android"
+      "Nag-i-scroll na ang Features at Device kahit sa button magsimula ang daliri mo",
+      "Kusang umuulit ang Apply kapag hindi nakuha ng phone ang unang request",
+      "Piliin kung gaano kadalas mag-resend, at patahimikin ang notification: Home, Background override"
+    ],
+    "cs": [
+      "Funkce a Zařízení se posouvají, i když prst začne na tlačítku",
+      "Použít se samo zopakuje, když telefon první požadavek nezachytí",
+      "Zvolte, jak často se požadavek odesílá znovu, a ztište oznámení: Domů, Přepisování na pozadí"
     ]
   }
 }

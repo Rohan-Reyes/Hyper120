@@ -10,7 +10,7 @@
         <item quantity="other">%d ऐप</item>
     </plurals>
     <string name="set_bg_title">बैकग्राउंड ओवरराइड</string>
-    <string name="set_bg_sub">स्क्रीन ऑन रहने पर हर 15 s में दोबारा भेजता है</string>
+    <string name="set_bg_sub">स्क्रीन ऑन रहने पर हर %d s में दोबारा भेजता है</string>
     <string name="set_add_title">गेम्स ऑटो-ऐड</string>
     <string name="set_add_sub">नए इंस्टॉल गेम अपने-आप जुड़ जाते हैं</string>
     <string name="tool_tester">ओवरराइड जाँचें</string>
@@ -579,4 +579,15 @@
     <string name="help_tile_added">टाइल पहले से जोड़ी गई है</string>
     <string name="phones_hint">फ़ोन सूची</string>
     <string name="style_title">स्टाइल</string>
+    <string name="bg_every">कितनी देर में दोबारा भेजें</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">ज़्यादातर फ़ोन के लिए 15 s सही है। कोई गेम बार-बार रेट गिराए तो कम समय मदद कर सकता है, पर बैटरी थोड़ी ज़्यादा लगती है।</string>
+    <string name="bg_notif">नोटिफ़िकेशन सेटिंग्स</string>
+    <string name="bg_notif_note">सर्विस चलते समय Android को नोटिफ़िकेशन चाहिए। वहाँ आप इसे साइलेंट या छोटा कर सकते हैं।</string>
+    <string name="cl_534_title">5.3.4 · आसान स्क्रॉल, अपना समय</string>
+    <string name="cl_534_1">बटन पर उंगली रखकर भी फ़ीचर और डिवाइस पेज स्क्रॉल होते हैं</string>
+    <string name="cl_534_2">फ़ोन पहली रिक्वेस्ट छोड़ दे तो ऐप अपने आप दोबारा भेजता है</string>
+    <string name="cl_534_3">चुनें कि रिक्वेस्ट कितनी देर में दोबारा जाए, और नोटिफ़िकेशन शांत करें: होम, बैकग्राउंड ओवरराइड</string>
+    <string name="cl_534_4">चेक अनुवाद</string>
+    <string name="cl_534_5">फ़ोन दोबारा भेजी रिक्वेस्ट मना कर दे तो जाँच अब पास नहीं होती</string>
 </resources>

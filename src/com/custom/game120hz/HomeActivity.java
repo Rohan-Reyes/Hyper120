@@ -105,6 +105,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     private ScrollView mainScroll;
     private LinearLayout checkBox;
     private OverrideCheck check;
+    private LinearLayout bgRow;   // Home's "Background override"
     private boolean serviceWasKilled = false;
     private boolean batteryDismissed = false;
     private int filter = FILTER_ALL;
@@ -148,6 +149,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (savedInstanceState != null) filter = savedInstanceState.getInt("filter", FILTER_ALL);
         buildShell(savedInstanceState != null ? savedInstanceState.getInt(EXTRA_TAB, TAB_HOME)
             : getIntent().getIntExtra(EXTRA_TAB, TAB_HOME));
+        if (savedInstanceState == null) Plus.openFrom(this, getIntent());
 
         if (savedInstanceState != null) appSearch.setText(savedInstanceState.getString("query", ""));
 
@@ -335,6 +337,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.hasExtra(EXTRA_TAB)) showTab(intent.getIntExtra(EXTRA_TAB, TAB_HOME));
+        Plus.openFrom(this, intent);
     }
 
     /** Back from another tab returns Home (predictive-back callback on Android 13+, onBackPressed before). */
@@ -1093,8 +1096,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         autoSwitch = UiHelper.styledSwitch(this);
         autoSwitch.setChecked(FpsApplier.isAutoEnabled(this));
         LinearLayout autoRow = UiHelper.row(this, R.drawable.ui_zap, UiHelper.COL_TEAL,
-            getString(R.string.set_bg_title), getString(R.string.set_bg_sub), autoSwitch, null);
-        autoRow.setOnClickListener(v -> autoSwitch.toggle());
+            getString(R.string.set_bg_title) + " \u203A", backgroundSub(), autoSwitch, null);
+        bgRow = autoRow;
+        autoRow.setOnClickListener(v -> showBackgroundPage());   // the switch itself turns it on and off
         autoRow.setBackground(UiHelper.ripple(this, null, 14));
         autoSwitch.setOnCheckedChangeListener(onAutoSwitch);
         card.addView(autoRow);
@@ -1147,6 +1151,41 @@ public class HomeActivity extends Activity implements Subpages.Owner {
     interface IntPick { void pick(int i); }
 
     /** Labelled segmented control for overlay settings; locked ones open the tier page. */
+    /** How often the request is sent again, and the way to the notification's own settings. */
+    void showBackgroundPage() {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.addView(UiHelper.text(this, getString(R.string.set_bg_title), 20, UiHelper.COL_TEXT, UiHelper.TF_BOLD));
+        int[] all = Auto120Service.RESEND_S;
+        String[] names = new String[all.length];
+        int cur = 1;
+        for (int i = 0; i < all.length; i++) {
+            names[i] = getString(R.string.bg_seconds, all[i]);
+            if (all[i] == Auto120Service.resendSeconds(this)) cur = i;
+        }
+        c.addView(overlaySegment(R.string.bg_every, names, cur, true, i -> {
+            Auto120Service.setResendSeconds(this, all[i]);
+            UiHelper.subtitleOf(bgRow).setText(backgroundSub());
+        }, null), UiHelper.matchWrap(this, 12));
+        c.addView(backgroundNote(R.string.bg_every_note), UiHelper.matchWrap(this, 8));
+        TextView b = UiHelper.button(this, getString(R.string.bg_notif), 0, false, v -> {
+            try { startActivity(Auto120Service.notificationSettings(this)); } catch (RuntimeException e) { UiHelper.openAppInfo(this); }
+        });
+        ((LinearLayout.LayoutParams) b.getLayoutParams()).topMargin = dp(20);
+        c.addView(b);
+        c.addView(backgroundNote(R.string.bg_notif_note), UiHelper.matchWrap(this, 8));
+        Subpages.open(this, c);
+    }
+
+    private String backgroundSub() { return getString(R.string.set_bg_sub, Auto120Service.resendSeconds(this)); }
+
+    private TextView backgroundNote(int text) {
+        TextView t = UiHelper.text(this, getString(text), 13, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
+        t.setLineSpacing(dp(3), 1f);
+        t.setPadding(dp(4), 0, dp(4), 0);
+        return t;
+    }
+
     View overlaySegment(int labelRes, String[] values, int selected, boolean enabled, IntPick onPick,
                                 Subpages.Handle[] holder) {
         LinearLayout box = new LinearLayout(this);
@@ -2223,7 +2262,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             + (res.refused ? " (" + getString(R.string.health_refused_title) + ")"
                 : res.powerKeeperFound ? "" : " (" + getString(R.string.chip_pk_missing) + ")") + preview);
 
-        if (animateBtn) animateApplyButton(res);
+        if (animateBtn && check == null) animateApplyButton(res);   // a running check owns the button
         Hyper120Widget.updateAll(this);
     }
 
@@ -2256,14 +2295,16 @@ public class HomeActivity extends Activity implements Subpages.Owner {
      */
     private final class OverrideCheck implements android.view.Choreographer.FrameCallback {
         final int fps;
+        final int resends;   // how many times this Apply was already sent again
         final long[] dts = new long[600];
         int n = 0;
         long last = 0, start = 0;
         boolean done = false;
         android.animation.ValueAnimator anim;
 
-        OverrideCheck(int fps) {
+        OverrideCheck(int fps, int resends) {
             this.fps = fps;
+            this.resends = resends;
         }
 
         void begin() {
@@ -2317,6 +2358,18 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                     updateHealth();   // says why
                     return;
                 }
+                if (resendAfter(checkVerdict(fps, displayHz, measured), resends,
+                        Backend.other(HomeActivity.this) != null, FpsApplier.isRateLocked(HomeActivity.this, fps))) {
+                    applyNow(false, getString(R.string.btn_apply, fps));
+                    if (FpsApplier.sendRefusal(HomeActivity.this) != null) {   // refused this time: nothing to measure
+                        check = null;
+                        resetApplyButton();
+                        return;
+                    }
+                    check = new OverrideCheck(fps, resends + 1);
+                    check.begin();
+                    return;
+                }
                 onCheckDone(fps, displayHz, measured);
                 return;
             }
@@ -2354,7 +2407,7 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         // A refused request means there is nothing to measure.
         if (!FpsApplier.isSupported(this) || Backend.blocked(this)) return;
         if (Backend.other(this) == null && FpsApplier.sendRefusal(this) != null) return;
-        check = new OverrideCheck(fps);
+        check = new OverrideCheck(fps, 0);
         check.begin();
     }
 
@@ -2365,6 +2418,13 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         if (displayHz >= requested - 1 && measured >= requested * 0.95f) return CHECK_VERIFIED;
         if (displayHz >= 90 && displayHz < requested - 1 && measured >= displayHz * 0.95f) return CHECK_PARTIAL;
         return CHECK_FAIL;
+    }
+
+    static final int MAX_RESENDS = 2;
+
+    /** PowerKeeper sometimes misses a request and takes the same one a moment later, so ask again before saying it failed. */
+    static boolean resendAfter(int verdict, int resends, boolean otherBrand, boolean rateLocked) {
+        return verdict == CHECK_FAIL && resends < MAX_RESENDS && !otherBrand && !rateLocked;
     }
 
     /** The phone's own refresh setting is below what was asked, so raising it may unlock the rate. */

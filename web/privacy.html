@@ -4,86 +4,90 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy policy · Hyper120</title>
-  <meta name="description" content="What Hyper120 sends, what it never collects, and how purchases and supporter codes work." />
+  <meta name="description" content="What Hyper120 sends, why, how long it is kept and how to delete it." />
   <meta name="theme-color" content="#060914" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="stylesheet" href="assets/site.css?v=7" />
 </head>
 <body>
+<!-- Opened from the Google Play app. No links to payments, donations, downloads, GitHub or the home page: Google Play's Payments policy. -->
 <a class="skip" href="#main">Skip to content</a>
+<!--email_off-->
 <main id="main" class="prose">
-  <p><a href="/">← Hyper120</a></p>
-  <h1>Privacy policy</h1>
-  <p class="muted">Last updated: 22 December 2026 · applies to Hyper120 5.0 and later (Google Play and GitHub builds)</p>
+  <h1>Hyper120 privacy policy</h1>
+  <p class="muted">Last updated: 29 December 2026 · for the Hyper120 app (com.custom.game120hz) and hyper120.aten-systems.site</p>
+  <p>Hyper120 is made by Rohan Reyes (ATEN Systems). Questions, or a request to see or delete data: <a href="mailto:support@aten-systems.site">support@aten-systems.site</a>.</p>
 
   <div class="glass card">
-    <strong>Short version:</strong> Hyper120 sends one anonymous ping (a random install ID and the app version) at most every 12 hours so we can count active users. The Google Play build also uses a hashed phone ID for the one-time free preview and checks purchases with our server. It has no ads, no analytics SDKs, no accounts, and it never reads your other apps' content, your location, contacts, files or messages.
+    <strong>Short version:</strong> the app sends a random install ID and its version at most every 12 hours, so we can count active users. The Google Play version also uses a hashed phone ID for the free preview, and checks purchases with our server. No ads, no analytics SDKs, no accounts. It doesn't collect your location, contacts, photos, files, messages or list of apps, and we don't sell data.
   </div>
 
-  <h2>1. The anonymous usage ping</h2>
-  <p>While Hyper120 runs it sends, at most once every 12 hours, an HTTPS request to <code>https://hyper120.aten-systems.site/api/ping</code> containing:</p>
+  <h2>1. What the app sends to our server</h2>
+  <p>Everything is sent over HTTPS to hyper120.aten-systems.site.</p>
   <table>
-    <tr><th>Field</th><th>Example</th><th>Why</th></tr>
-    <tr><td>Random install ID</td><td><code>3f2c…-…-…</code> (UUID)</td><td>Counts each install once. It is generated on your phone, is not tied to your Google account, phone number, IMEI or advertising ID, and is replaced if you reinstall.</td></tr>
-    <tr><td>App version</td><td><code>5.0</code></td><td>Shows how many people have updated.</td></tr>
+    <tr><th>Data</th><th>When</th><th>Why</th></tr>
+    <tr><td>Random install ID and app version</td><td>At most once every 12 hours after setup. It can't be switched off; uninstalling stops it.</td><td>To count active users. The ID is made on your phone and replaced if you reinstall.</td></tr>
+    <tr><td>Hashed phone ID (SHA-256 of the Android ID)</td><td>Google Play version: for the free preview, offers, creator codes and purchase checks.</td><td>To give each phone one preview and to credit creators. It stays the same after a reinstall. We can't turn it back into the Android ID.</td></tr>
+    <tr><td>Google Play receipt: product, order and purchase token</td><td>Google Play version: after a purchase, when purchases are refreshed, and when you use votes, the supporter wall or a founder profile.</td><td>To confirm the purchase and prevent fraud.</td></tr>
+    <tr><td>Creator code</td><td>If you type one or open a creator's theme link.</td><td>To add preview time or a discount.</td></tr>
+    <tr><td>Name or nickname, and an optional link</td><td>If you add yourself to the supporter wall or founder page.</td><td>To show it. These are public, in the app and on this website.</td></tr>
+    <tr><td>Votes and suggestions</td><td>If you send them.</td><td>To plan the app. Only vote totals are published.</td></tr>
   </table>
-  <p>Like any web request, your IP address and the app's user agent reach our server and appear in its standard access logs. We use them only to keep the service running and to filter out abuse, never to identify you, and we don't sell or share them. The ping is shown on the setup screen before it is sent, and described in <em>About → Privacy</em>. Since version 4.6 it cannot be switched off; uninstalling the app stops it.</p>
+  <p>The app also downloads the game list, community results, phone catalog, FAQ, supporter names and creator themes from this website. The GitHub version checks this website and GitHub for updates; the Google Play version is updated only by Google Play.</p>
+  <p>Google Play version, only if you turn on "Network delay" in the overlay: while the overlay is showing, the app opens a connection to Cloudflare (1.1.1.1) about every 3 seconds and closes it at once, to measure the delay. It sends no data about you, but Cloudflare can see your IP address, as with any connection. It is off unless you turn it on.</p>
+  <p>As with any website, your IP address and the app or browser version reach our server and appear in its access logs. We use them to keep the service running and to stop abuse.</p>
+  <p>This website (not the app) also uses Cloudflare Web Analytics to count page views. It sets no cookies and we use it only for totals.</p>
 
-  <h2>2. Other network requests</h2>
-  <ul>
-    <li><strong>Game list, community results, phone catalog and FAQ:</strong> the app downloads <code>games.json</code>, <code>community.json</code>, <code>phones.json</code> and <code>faq.json</code> from this website about once a day. Nothing about you is sent.</li>
-    <li><strong>Update check (GitHub build only):</strong> the GitHub build asks this website and the GitHub API whether a newer version exists. The Google Play build doesn't; Google Play updates it.</li>
-    <li><strong>Links you tap</strong> (GitHub issues, Buy Me a Coffee, Google Play) open in your browser or the Play Store under their own privacy policies. Issue reports are pre-filled with device details (model, Android/HyperOS version, refresh rates) <em>only</em> so you can review them before you post anything.</li>
-  </ul>
+  <h2>2. Problem reports</h2>
+  <p>In the Google Play version, a report opens a draft in your email app with your phone model, system version, refresh rates and app settings. You can read and change it, and nothing is sent until you send it. We then have your email address and use it only to answer. The GitHub version opens a public GitHub issue instead.</p>
 
   <h2>3. What stays on your phone</h2>
-  <p>Your selected apps, per-game rates, profiles, theme, overlay settings, recorded sessions, purchase status and supporter code are stored only on your phone. Hyper120 lists installed launchable apps so you can pick games; that list never leaves the device. Backups you export are files you choose a location for; we never receive them.</p>
+  <p>Your selected games, rates, profiles, themes, photos, overlay settings and recorded sessions stay on your phone. The list of installed apps is used to let you pick games and never leaves the phone. Backups are files you save where you choose.</p>
 
-  <h2>4. Purchases (Google Play build)</h2>
-  <p>Gold, Diamond, Super Supporter and Support Creator are sold through Google Play Billing. Google processes the payment; we never see your card or payment details. The app only receives from Google Play which products are active on your account, and caches that on your phone so perks work offline. Subscriptions are managed and cancelled in Google Play.</p>
-
-  <h2>5. Supporter codes</h2>
-  <p>Supporter codes are signed offline by the developer and checked on your phone. Redeeming one sends nothing anywhere. A code may contain the first name or nickname the developer issued it to.</p>
-
-  <h2>5b. Diamond supporter wall (optional)</h2>
-  <p>Diamond supporters can choose to add a name or nickname to the public supporter wall. If you do, the app sends the name together with proof of Diamond (your supporter code, or the Google Play purchase receipt for the Diamond product) to <code>https://hyper120.aten-systems.site/api/supporter</code>. The name is then shown publicly on every setup screen and on this website. We keep the name and a one-way fingerprint of the proof so you can change it later. Ask us on GitHub to remove it at any time.</p>
-
-  <h2>4b. Free preview, offers and creator codes (Google Play build)</h2>
-  <p>The preview can be used once per phone, and its timer runs on our server. After the override has worked on your phone, the app asks <code>https://hyper120.aten-systems.site/api/trial</code> whether the preview is available. It sends a one-way hash (SHA-256) of your phone's Android ID. The hash is the same after a reinstall, which is how we stop the preview from being restarted; we can't turn it back into the Android ID, and it isn't your advertising ID. With it we keep when the preview and any offer started and ended, a creator code if you entered one, and whether a tier was bought afterwards, so creators can be credited. We never receive your name, email or Google account. When you buy something, the same hash is passed to Google Play with the purchase.</p>
-  <h2>4c. Purchase checks and founder numbers (Google Play build)</h2>
-  <p>After a purchase, the app sends Google Play's purchase receipt to our server, which confirms it with Google. We keep a one-way fingerprint of the receipt, the tier and, for Super Supporters, the founder number. Super Supporters can choose to show a name and a link on the public Founding 1,000 page. Nothing is shown unless you turn it on, and you can turn it off in the app at any time.</p>
-  <h2>5c. Feature votes and suggestions (Google Play build, optional)</h2>
-  <p>If you vote or send a suggestion, the app sends it with proof of your tier (your supporter code, or the Google Play purchase receipt) to <code>https://hyper120.aten-systems.site/api/votes</code>. We keep the vote or text and a one-way fingerprint of the proof, so monthly votes are counted correctly. Only vote totals are published.</p>
-  <h2>5d. Photos (Google Play build, optional)</h2>
-  <p>If you use a photo as a background or icon, you pick it in Android's own picker, so Hyper120 only gets that one picture and needs no photo permission. A copy is kept on your phone and never uploaded. Shared theme codes contain colours and slider values, never the photo.</p>
-  <h2>5e. Google Play test sign-up (optional, website)</h2>
-  <p>If you sign up on <a href="/beta/">our test page</a>, we keep the email address you type and, if you add it, your phone's model. We use them only to add you to the Google Play test, which means giving the address to Google Play Console, and to choose which phones to test on. You can remove yourself on the same page at any time, and we delete the list when the test is over. The app itself never asks for or sends an email address.</p>
-  <h2>6. Performance overlay</h2>
-  <p>If you turn it on, the overlay reads the display's refresh rate, battery temperature and level, and memory use, and shows them on screen. With Shizuku connected it also reads frame statistics and the name of the app in front from Android, to show real game FPS. The overlay itself stores and sends nothing.</p>
-
-  <h2>6b. Game profiles and session recording (optional)</h2>
-  <p>In the Google Play build, a recorded session holds the game's name, frame rate, battery temperature, power use and battery level over time. Sessions stay on your phone until you delete them, and are never uploaded; a session card is an image that only goes where you share it. Automatic game profiles and automatic recording need to know which app is in front. For that you can grant <strong>Usage access</strong>, or use Shizuku. Hyper120 reads only the name of the app currently in front, uses it on the phone to tell when a game starts and ends, and doesn't keep a history of the apps you use.</p>
-
-  <h2>6c. Shizuku tools (optional)</h2>
-  <p>If you install and allow Shizuku, Hyper120 can run the commands you tap in Tools (for example disabling a pre-installed app). They run on your phone and their output isn't sent anywhere.</p>
-
-  <h2>7. Permissions</h2>
+  <h2>4. Permissions</h2>
   <table>
-    <tr><td>Internet</td><td>The ping, game list, community results, phone catalog, FAQ and (GitHub build) update check.</td></tr>
-    <tr><td>Foreground service, notifications, run at startup</td><td>Keeps the 120 Hz override and the optional overlay running.</td></tr>
-    <tr><td>Display over other apps (optional)</td><td>Only for the performance overlay, when you turn it on.</td></tr>
-    <tr><td>Usage access (optional)</td><td>Only for automatic game profiles and recording, when you grant it.</td></tr>
-    <tr><td>Shizuku (optional)</td><td>Live game FPS, the debloater and ADB tweaks, when you allow it.</td></tr>
-    <tr><td>Google Play Billing (Play build)</td><td>Optional supporter purchases.</td></tr>
+    <tr><th>Permission</th><th>Use</th></tr>
+    <tr><td>Internet</td><td>Everything in sections 1 and 2.</td></tr>
+    <tr><td>Foreground service, notifications, run at startup</td><td>Keeps the refresh rate you chose and the optional overlay running, and restores them after a restart if they were on.</td></tr>
+    <tr><td>Usage access (optional)</td><td>Reads only which app is in front, to know when a selected game starts and ends. Used for profiles, recording, the heat guard, the app name in the overlay, and on some brands to switch the rate. Not stored as a history and not sent.</td></tr>
+    <tr><td>Display over other apps (optional)</td><td>Shows the performance overlay. On some phones it also places an almost invisible one-pixel window that asks Android for the refresh rate.</td></tr>
+    <tr><td>Shizuku (optional, a separate app)</td><td>Live game FPS, turning off built-in apps you choose, and tweaks you tap. On some brands it also changes the refresh-rate setting while a selected game is open. The results stay on your phone.</td></tr>
+    <tr><td>Google Play Billing</td><td>Optional purchases.</td></tr>
   </table>
 
-  <h2>8. Children</h2>
-  <p>Hyper120 isn't directed at children under 13 and doesn't knowingly collect personal information from anyone.</p>
+  <h2>5. Purchases</h2>
+  <p>Google Play handles payments. We never see your card or payment details. The hashed phone ID is passed to Google Play with a purchase. Subscriptions are managed and cancelled in Google Play.</p>
 
-  <h2>9. Contact and deletion</h2>
-  <p>Questions or deletion requests: open an issue at <a href="https://github.com/Rohan-Reyes/Hyper120/issues">github.com/Rohan-Reyes/Hyper120/issues</a>. The install ID isn't linked to your name or account, so we can't look you up by who you are. Uninstalling Hyper120 deletes the ID from your phone and stops the ping; a reinstall creates a new, unrelated ID.</p>
+  <h2>6. Test sign-up on this website</h2>
+  <p>If you sign up for the Google Play test, we keep the email address you type and, if you add it, your phone's model. We give the address to Google Play Console to add you to the test. You can remove yourself on the sign-up page, and we delete the list when the test is over.</p>
 
-  <p class="muted">Hyper120 is made by Rohan Reyes (ATEN Systems). Source code: <a href="https://github.com/Rohan-Reyes/Hyper120">GitHub</a>.</p>
+  <h2>7. Who receives data</h2>
+  <ul>
+    <li><strong>Google</strong>: payments, purchase checks, reviews and the test list, under Google's privacy policy.</li>
+    <li><strong>Cloudflare</strong>: carries the traffic to our server, answers the optional "Network delay" check, counts page views on this website and forwards email sent to our support address.</li>
+  </ul>
+  <p>We don't share data with anyone else, unless the law requires it.</p>
+
+  <h2>8. How long we keep it, and how to delete it</h2>
+  <ul>
+    <li>Web server access logs: 14 days.</li>
+    <li>Install ID with the dates it was seen: while we offer the app, or until you ask us to delete it.</li>
+    <li>Hashed phone ID, preview and offer times, and creator code: while we offer the preview, or until you ask.</li>
+    <li>Purchase records (a one-way fingerprint of the receipt, the tier and the founder number): while the purchase is valid, so it keeps working.</li>
+    <li>Names, links, votes and suggestions: until you ask us to remove them.</li>
+    <li>Support emails: up to 12 months after the last reply.</li>
+  </ul>
+  <p>To delete your data, email <a href="mailto:support@aten-systems.site">support@aten-systems.site</a> from any address. Tell us what to delete, for example the name on the wall. Because we don't know who an ID belongs to, we may ask for a detail from the app or your order number to find it. We answer within 30 days. Uninstalling the app deletes everything stored on your phone.</p>
+
+  <h2>9. Security</h2>
+  <p>Data is encrypted while it is sent. Receipts and phone IDs are stored as one-way fingerprints, and only the developer has access to the server.</p>
+
+  <h2>10. Children</h2>
+  <p>Hyper120 isn't meant for children under 13, and we don't knowingly collect their data. If you think a child has sent us data, email us and we'll delete it.</p>
+
+  <h2>11. Changes</h2>
+  <p>We update this page when the app changes, and the date at the top shows when.</p>
 </main>
+<!--/email_off-->
 </body>
 </html>

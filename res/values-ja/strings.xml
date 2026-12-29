@@ -10,7 +10,7 @@
         <item quantity="other">%d個のアプリ</item>
     </plurals>
     <string name="set_bg_title">バックグラウンド維持</string>
-    <string name="set_bg_sub">画面オン中、15秒ごとに再送信</string>
+    <string name="set_bg_sub">画面オン中、%d秒ごとに再送信</string>
     <string name="set_add_title">ゲームを自動追加</string>
     <string name="set_add_sub">新しいゲームを自動で追加</string>
     <string name="tool_tester">適用結果を確認</string>
@@ -606,4 +606,15 @@
     <string name="help_tile_added">タイルは追加済みです</string>
     <string name="phones_hint">機種一覧</string>
     <string name="style_title">スタイル</string>
+    <string name="bg_every">再送信の間隔</string>
+    <string name="bg_seconds">%d秒</string>
+    <string name="bg_every_note">ほとんどの端末では15秒で十分です。ゲームのレートが何度も下がる場合は短くすると改善することがありますが、電池の消費は少し増えます。</string>
+    <string name="bg_notif">通知の設定</string>
+    <string name="bg_notif_note">サービスの動作中、Androidでは通知が必要です。設定で音を消したり最小化したりできます。</string>
+    <string name="cl_534_title">5.3.4 · スクロールの改善と送信間隔の設定</string>
+    <string name="cl_534_1">ボタンの上から指を動かしても、機能とデバイスのページがスクロールします</string>
+    <string name="cl_534_2">端末が最初の要求を受け取らなかったとき、適用が自動で再送します</string>
+    <string name="cl_534_3">再送信の間隔を選び、通知を静かにできます：ホーム → バックグラウンド維持</string>
+    <string name="cl_534_4">チェコ語の翻訳</string>
+    <string name="cl_534_5">端末が再送信を拒否したとき、チェックが合格になることはなくなりました</string>
 </resources>

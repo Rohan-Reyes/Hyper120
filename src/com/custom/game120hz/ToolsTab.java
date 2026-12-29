@@ -76,6 +76,8 @@ final class ToolsTab {
         }
 
         section(R.string.features_hyperos);
+        View guard = Plus.guardEntry(a);
+        if (guard != null) root.addView(guard);
         root.addView(Tabs.grid(a, 2,
             link(R.drawable.ui_eye, UiHelper.COL_PRIMARY, R.string.tools_hidden_short, v -> showHidden()),
             link(R.drawable.ui_trash, UiHelper.COL_ERROR, R.string.debloat_title, v -> new DebloatPage(a, this).open()),
@@ -291,6 +293,7 @@ final class ToolsTab {
                 Toast.makeText(a, r.ok() ? s(R.string.adb_done, title) : s(R.string.adb_failed, r.out.trim()),
                     Toast.LENGTH_LONG).show();
             }
+            if (r.ok()) Plus.settingsWritten(a, cmd);
             if (done != null) done.done(r);
         });
     }
@@ -622,6 +625,7 @@ final class ToolsTab {
                 Shell.exec(a, f.setCmd(on), r -> {
                     Toast.makeText(a, r.ok() ? s(R.string.flags_set, f.flag, String.valueOf(on))
                         : s(R.string.adb_failed, r.out.trim()), Toast.LENGTH_SHORT).show();
+                    if (r.ok()) Plus.settingsWritten(a, f.setCmd(on));
                     loadFlags(c, h);   // what the phone says now: the switch, "default" and Reset
                 });
             });

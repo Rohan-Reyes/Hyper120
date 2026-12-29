@@ -90,6 +90,30 @@ public class ScrollStartTest {
         assertTrue(stuck.toString(), stuck.isEmpty());
     }
 
+    /** A page whose only extra height is the room kept for the floating bar: a drag on a button moves it from the very top too. */
+    @Test public void shortPageScrollsFromAButtonAtTheTop() {
+        android.app.Activity a = Robolectric.buildActivity(android.app.Activity.class).setup().get();
+        PageScroll page = new PageScroll(a);
+        page.setClipToPadding(false);
+        page.setPadding(0, 40, 0, 300);
+        TextView button = new TextView(a);
+        button.setOnClickListener(v -> {});
+        button.setHeight(700);   // a ScrollView ignores the height in the layout params
+        page.addView(button);
+        page.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 600, 800);
+        assertTrue("setup", button.getHeight() == 700);   // content 40 + 700 + 300 = 1040, so it can move 240
+        float unit = android.view.ViewConfiguration.get(a).getScaledTouchSlop() / 8f;
+        assertTrue("stuck at the top", drag(page, page, 300, 500, PATHS[0], unit, 0) > 0);
+        page.scrollTo(0, 240);
+        assertTrue("nothing left to scroll at the end", !page.canScrollVertically(1));
+        button.setHeight(400);
+        page.measure(View.MeasureSpec.makeMeasureSpec(600, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 600, 800);
+        page.scrollTo(0, 0);
+        assertTrue("a page that fits doesn't claim to scroll", !page.canScrollVertically(1));
+    }
+
     private static int drag(View root, ScrollView page, float x, float y, float[][] path, float d, int hold) {
         int from = page.getScrollY();
         long down = SystemClock.uptimeMillis();

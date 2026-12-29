@@ -10,7 +10,7 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <string name="set_bg_title">Override em 2º plano</string>
-    <string name="set_bg_sub">Reenvia a cada 15 s com a tela ligada</string>
+    <string name="set_bg_sub">Reenvia a cada %d s com a tela ligada</string>
     <string name="set_add_title">Auto-add de jogos</string>
     <string name="set_add_sub">Jogos novos instalados entram sozinhos</string>
     <string name="tool_tester">Testar override</string>
@@ -579,4 +579,15 @@
     <string name="help_tile_added">O bloco já foi adicionado</string>
     <string name="phones_hint">Ver celulares</string>
     <string name="style_title">Estilo</string>
+    <string name="bg_every">Reenviar a cada</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">15 s serve para a maioria dos celulares. Um tempo menor pode ajudar quando um jogo vive baixando a taxa, e gasta um pouco mais de bateria.</string>
+    <string name="bg_notif">Ajustes da notificação</string>
+    <string name="bg_notif_note">O Android exige uma notificação enquanto o serviço funciona. Lá você pode silenciar ou minimizar.</string>
+    <string name="cl_534_title">5.3.4 · Rolagem mais fácil, no seu tempo</string>
+    <string name="cl_534_1">Recursos e Device rolam mesmo quando o dedo começa em um botão</string>
+    <string name="cl_534_2">Aplicar pede de novo sozinho quando o celular perde o primeiro pedido</string>
+    <string name="cl_534_3">Escolha de quanto em quanto tempo o pedido é reenviado e silencie a notificação: Início, Override em 2º plano</string>
+    <string name="cl_534_4">Tradução para o tcheco</string>
+    <string name="cl_534_5">Uma verificação não passa mais quando o celular recusa um pedido repetido</string>
 </resources>

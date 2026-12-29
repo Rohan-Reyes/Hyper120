@@ -36,6 +36,9 @@ final class Plus {
 
     static void init(Activity a) {}
     static void resume(Activity a) {}
+    static View guardEntry(Activity a) { return null; }
+    static void settingsWritten(Context c, String cmd) {}
+    static void openFrom(Activity a, android.content.Intent i) {}
     static void glassChanged(Activity a) {}
     static void pause(Activity a) {}
     static void celebrate(Activity a) {}

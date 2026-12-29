@@ -11,7 +11,7 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <string name="set_bg_title">Forzar en segundo plano</string>
-    <string name="set_bg_sub">Se reenvía cada 15 s mientras la pantalla está encendida</string>
+    <string name="set_bg_sub">Se reenvía cada %d s mientras la pantalla está encendida</string>
     <string name="set_add_title">Añadir juegos automáticamente</string>
     <string name="set_add_sub">Los juegos nuevos se añaden solos</string>
     <string name="tool_tester">Comprobar anulación</string>
@@ -586,4 +586,15 @@
     <string name="help_tile_added">El botón ya está añadido</string>
     <string name="phones_hint">Ver teléfonos</string>
     <string name="style_title">Estilo</string>
+    <string name="bg_every">Reenviar cada</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">15 s va bien en la mayoría de los teléfonos. Un tiempo más corto puede ayudar si un juego baja su tasa una y otra vez, y gasta un poco más de batería.</string>
+    <string name="bg_notif">Ajustes de la notificación</string>
+    <string name="bg_notif_note">Android exige una notificación mientras el servicio funciona. Ahí puedes silenciarla o minimizarla.</string>
+    <string name="cl_534_title">5.3.4 · Desplazamiento más fácil y tu propio ritmo</string>
+    <string name="cl_534_1">Funciones y Dispositivo se desplazan aunque empieces sobre un botón</string>
+    <string name="cl_534_2">Aplicar lo vuelve a pedir solo cuando el teléfono no atiende la primera petición</string>
+    <string name="cl_534_3">Elige cada cuánto se reenvía la petición y silencia la notificación: Inicio, Forzar en segundo plano</string>
+    <string name="cl_534_4">Traducción al checo</string>
+    <string name="cl_534_5">Una comprobación ya no se da por buena si el teléfono rechaza una petición repetida</string>
 </resources>

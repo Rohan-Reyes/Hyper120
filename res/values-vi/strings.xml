@@ -9,7 +9,7 @@
         <item quantity="other">%d ứng dụng</item>
     </plurals>
     <string name="set_bg_title">Override nền</string>
-    <string name="set_bg_sub">Gửi lại mỗi 15 giây khi màn hình bật</string>
+    <string name="set_bg_sub">Gửi lại mỗi %d giây khi màn hình bật</string>
     <string name="set_add_title">Tự thêm game</string>
     <string name="set_add_sub">Game mới cài sẽ được thêm cho bạn</string>
     <string name="tool_tester">Kiểm tra override</string>
@@ -578,4 +578,15 @@
     <string name="help_tile_added">Ô này đã được thêm</string>
     <string name="phones_hint">Danh sách máy</string>
     <string name="style_title">Phong cách</string>
+    <string name="bg_every">Gửi lại mỗi</string>
+    <string name="bg_seconds">%d giây</string>
+    <string name="bg_every_note">15 giây hợp với hầu hết điện thoại. Thời gian ngắn hơn có thể giúp khi game liên tục tụt tần số, và tốn pin hơn một chút.</string>
+    <string name="bg_notif">Cài đặt thông báo</string>
+    <string name="bg_notif_note">Android cần một thông báo khi dịch vụ chạy. Tại đó bạn có thể tắt tiếng hoặc thu nhỏ nó.</string>
+    <string name="cl_534_title">5.3.4 · Cuộn dễ hơn, thời gian tùy bạn</string>
+    <string name="cl_534_1">Tính năng và Device cuộn được cả khi ngón tay bắt đầu trên một nút</string>
+    <string name="cl_534_2">Áp dụng tự gửi lại khi điện thoại bỏ lỡ yêu cầu đầu tiên</string>
+    <string name="cl_534_3">Chọn bao lâu gửi lại yêu cầu một lần và tắt tiếng thông báo: Trang chủ, Override nền</string>
+    <string name="cl_534_4">Bản dịch tiếng Séc</string>
+    <string name="cl_534_5">Lần kiểm tra không còn đạt khi điện thoại từ chối yêu cầu gửi lại</string>
 </resources>

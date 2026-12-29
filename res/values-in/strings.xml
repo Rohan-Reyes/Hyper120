@@ -10,7 +10,7 @@
         <item quantity="other">%d aplikasi</item>
     </plurals>
     <string name="set_bg_title">Override di latar belakang</string>
-    <string name="set_bg_sub">Dikirim ulang tiap 15 detik selama layar menyala</string>
+    <string name="set_bg_sub">Dikirim ulang tiap %d detik selama layar menyala</string>
     <string name="set_add_title">Tambah game otomatis</string>
     <string name="set_add_sub">Game yang baru dipasang langsung ditambahkan</string>
     <string name="tool_tester">Cek override</string>
@@ -585,4 +585,15 @@
     <string name="help_tile_added">Ubin sudah ditambahkan</string>
     <string name="phones_hint">Daftar HP</string>
     <string name="style_title">Gaya</string>
+    <string name="bg_every">Kirim ulang tiap</string>
+    <string name="bg_seconds">%d dtk</string>
+    <string name="bg_every_note">15 detik cocok untuk kebanyakan ponsel. Waktu lebih singkat bisa membantu jika game terus menurunkan rate, dan memakai baterai sedikit lebih banyak.</string>
+    <string name="bg_notif">Setelan notifikasi</string>
+    <string name="bg_notif_note">Android mewajibkan notifikasi selama layanan berjalan. Di sana kamu bisa membuatnya senyap atau memperkecilnya.</string>
+    <string name="cl_534_title">5.3.4 · Gulir lebih mudah, atur waktumu</string>
+    <string name="cl_534_1">Fitur dan Perangkat bisa digulir meski jari mulai dari tombol</string>
+    <string name="cl_534_2">Terapkan mengirim ulang sendiri saat ponsel melewatkan permintaan pertama</string>
+    <string name="cl_534_3">Pilih seberapa sering permintaan dikirim ulang, dan senyapkan notifikasi: Beranda, Override di latar belakang</string>
+    <string name="cl_534_4">Terjemahan Ceko</string>
+    <string name="cl_534_5">Pemeriksaan tidak lagi lolos saat ponsel menolak permintaan ulang</string>
 </resources>

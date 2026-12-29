@@ -12,7 +12,7 @@
         <item quantity="other">%d aplikací</item>
     </plurals>
     <string name="set_bg_title">Přepisování na pozadí</string>
-    <string name="set_bg_sub">Znovu odešle každých 15 s, když je zapnutá obrazovka</string>
+    <string name="set_bg_sub">Znovu odešle každých %d s, když je zapnutá obrazovka</string>
     <string name="set_add_title">Automaticky přidávat hry</string>
     <string name="set_add_sub">Nově nainstalované hry se přidají automaticky</string>
     <string name="tool_tester">Zkontrolovat přepis</string>
@@ -609,4 +609,15 @@
     <string name="help_tile_added">Dlaždice je již přidána</string>
     <string name="phones_hint">Seznam telefonů</string>
     <string name="style_title">Styl</string>
+    <string name="bg_every">Znovu odeslat každých</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">Většině telefonů vyhovuje 15 s. Kratší doba může pomoci, když hra stále snižuje frekvenci, a spotřebuje o něco víc baterie.</string>
+    <string name="bg_notif">Nastavení oznámení</string>
+    <string name="bg_notif_note">Android vyžaduje oznámení, dokud služba běží. Tam ho můžete ztišit nebo minimalizovat.</string>
+    <string name="cl_534_title">5.3.4 · Snazší posouvání a vlastní interval</string>
+    <string name="cl_534_1">Funkce a Zařízení se posouvají, i když prst začne na tlačítku</string>
+    <string name="cl_534_2">Použít se samo zopakuje, když telefon první požadavek nezachytí</string>
+    <string name="cl_534_3">Zvolte, jak často se požadavek odesílá znovu, a ztište oznámení: Domů, Přepisování na pozadí</string>
+    <string name="cl_534_4">Český překlad</string>
+    <string name="cl_534_5">Kontrola už neprojde, když telefon opakovaný požadavek odmítne</string>
 </resources>

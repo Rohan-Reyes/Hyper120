@@ -39,4 +39,15 @@ public class CheckVerdictTest {
         assertFalse(phoneSettingBelow(120, 144));
         assertFalse(phoneSettingBelow(120, -1));   // unknown
     }
+
+    /** Tester report: the first Apply sometimes did nothing and a second or third tap fixed it. */
+    @Test public void missedRequestIsSentAgain() {
+        assertTrue(resendAfter(CHECK_FAIL, 0, false, false));
+        assertTrue(resendAfter(CHECK_FAIL, 1, false, false));
+        assertFalse(resendAfter(CHECK_FAIL, MAX_RESENDS, false, false));   // then say it failed
+        assertFalse(resendAfter(CHECK_VERIFIED, 0, false, false));
+        assertFalse(resendAfter(CHECK_PARTIAL, 0, false, false));
+        assertFalse(resendAfter(CHECK_FAIL, 0, true, false));              // other brands answer for themselves
+        assertFalse(resendAfter(CHECK_FAIL, 0, false, true));              // the phone setting has to change first
+    }
 }

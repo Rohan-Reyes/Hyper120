@@ -10,7 +10,7 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <string name="set_bg_title">Background override</string>
-    <string name="set_bg_sub">Nagre-resend kada 15 s habang bukas ang screen</string>
+    <string name="set_bg_sub">Nagre-resend kada %d s habang bukas ang screen</string>
     <string name="set_add_title">Auto-add ng games</string>
     <string name="set_add_sub">Awtomatikong idadagdag ang bagong games</string>
     <string name="tool_tester">Check override</string>
@@ -579,4 +579,15 @@
     <string name="help_tile_added">Nakadagdag na ang tile</string>
     <string name="phones_hint">Listahan ng phone</string>
     <string name="style_title">Estilo</string>
+    <string name="bg_every">I-resend kada</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">Ayos ang 15 s sa karamihan ng phone. Puwedeng makatulong ang mas maikli kapag laging bumababa ang rate ng laro, pero mas magastos nang kaunti sa battery.</string>
+    <string name="bg_notif">Notification settings</string>
+    <string name="bg_notif_note">Kailangan ng Android ng notification habang tumatakbo ang service. Doon mo ito puwedeng gawing silent o i-minimize.</string>
+    <string name="cl_534_title">5.3.4 · Mas madaling mag-scroll, sarili mong oras</string>
+    <string name="cl_534_1">Nag-i-scroll na ang Features at Device kahit sa button magsimula ang daliri mo</string>
+    <string name="cl_534_2">Kusang umuulit ang Apply kapag hindi nakuha ng phone ang unang request</string>
+    <string name="cl_534_3">Piliin kung gaano kadalas mag-resend, at patahimikin ang notification: Home, Background override</string>
+    <string name="cl_534_4">Czech na salin</string>
+    <string name="cl_534_5">Hindi na pumapasa ang check kapag tinanggihan ng phone ang inulit na request</string>
 </resources>

@@ -13,7 +13,7 @@
         <item quantity="other">%d apps</item>
     </plurals>
     <string name="set_bg_title">Background override</string>
-    <string name="set_bg_sub">Re-sends every 15 s while the screen is on</string>
+    <string name="set_bg_sub">Re-sends every %d s while the screen is on</string>
     <string name="set_add_title">Auto-add games</string>
     <string name="set_add_sub">Newly installed games are added for you</string>
     <string name="tool_tester">Check override</string>
@@ -613,4 +613,15 @@
     <string name="phones_hint">Phone list</string>
     <string name="style_title">Style</string>
     <string name="style_material" translatable="false">Material</string>
+    <string name="bg_every">Send again every</string>
+    <string name="bg_seconds">%d s</string>
+    <string name="bg_every_note">15 s suits most phones. A shorter time may help when a game keeps dropping its rate, and uses a little more battery.</string>
+    <string name="bg_notif">Notification settings</string>
+    <string name="bg_notif_note">Android needs a notification while the service runs. There you can make it silent or minimise it.</string>
+    <string name="cl_534_title">5.3.4 · Easier scrolling, your own timing</string>
+    <string name="cl_534_1">Features and Device scroll even when your thumb starts on a button</string>
+    <string name="cl_534_2">Apply asks again by itself when the phone misses the first request</string>
+    <string name="cl_534_3">Choose how often the request is sent again, and quieten the notification: Home, Background override</string>
+    <string name="cl_534_4">Czech translation</string>
+    <string name="cl_534_5">A check no longer passes when the phone refuses a repeated request</string>
 </resources>

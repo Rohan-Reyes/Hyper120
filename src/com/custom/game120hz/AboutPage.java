@@ -367,7 +367,7 @@ final class AboutPage {
     /** This release, plus whatever this build adds to the list. */
     private View changelog() {
         LinearLayout c = UiHelper.card(a);
-        int[][] versions = Plus.changelog(new int[]{R.string.cl_533_title, R.string.cl_533_5, R.string.cl_533_1, R.string.cl_533_2, R.string.cl_533_3, R.string.cl_533_4}, new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
+        int[][] versions = Plus.changelog(new int[]{R.string.cl_534_title, R.string.cl_534_1, R.string.cl_534_2, R.string.cl_534_3, R.string.cl_534_4, R.string.cl_534_5}, new int[]{R.string.cl_533_title, R.string.cl_533_5, R.string.cl_533_1, R.string.cl_533_2, R.string.cl_533_3, R.string.cl_533_4}, new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
             R.string.cl_50_4, R.string.cl_50_5, R.string.cl_50_7, R.string.cl_50_8, R.string.cl_50_6});
         for (int v = 0; v < versions.length; v++) {
             TextView t = UiHelper.text(a, a.getString(versions[v][0]), 15, v == 0 ? UiHelper.COL_PRIMARY : UiHelper.COL_TEXT, UiHelper.TF_BOLD);

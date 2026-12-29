@@ -37,6 +37,12 @@ class PageScroll extends ScrollView {
         else super.requestDisallowInterceptTouchEvent(disallow);
     }
 
+    /**
+     * ScrollView leaves the bottom padding out of its range, but scrolls through it. On a page that only just fits, it then
+     * believes there is nothing to scroll and never takes a drag over from a button at the top (#1038).
+     */
+    @Override protected int computeVerticalScrollRange() { return super.computeVerticalScrollRange() + getPaddingBottom(); }
+
     @Override public boolean onInterceptTouchEvent(MotionEvent e) {
         if (claimed && e.getActionMasked() == MotionEvent.ACTION_MOVE && dx >= dy) {
             if (dx > 3 * slop) super.requestDisallowInterceptTouchEvent(true);
