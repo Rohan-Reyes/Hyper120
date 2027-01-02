@@ -444,10 +444,10 @@ public class OnboardingActivity extends Activity {
             ip.topMargin = ip.bottomMargin = dp(18);
             hero.addView(icon, ip);
         } else {
-            hero.addView(new SadCoffeeView(this), new LinearLayout.LayoutParams(dp(168), dp(148)));
+            hero.addView(new GameArtView(this), new LinearLayout.LayoutParams(dp(208), dp(186)));
         }
 
-        TextView chip = UiHelper.chip(this, getString(R.string.coffee_chip_1usd), UiHelper.COL_COFFEE_BG);
+        TextView chip = UiHelper.chip(this, getString(R.string.game_chip), UiHelper.COL_COFFEE_BG);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         cp.topMargin = dp(4);
@@ -474,24 +474,24 @@ public class OnboardingActivity extends Activity {
         note.setGravity(Gravity.CENTER);
         card.addView(note);
 
-        TextView coffeeBtn = UiHelper.button(this, getString(Plus.STORE ? R.string.plus_title : R.string.coffee_cta_1usd),
-            Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, true, v -> {
+        TextView mainBtn = UiHelper.button(this, getString(Plus.STORE ? R.string.plus_title : R.string.game_cta),
+            Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_gamepad, true, v -> {
             v.performHapticFeedback(HapticFeedbackConstants.CONFIRM);
             supportSecondsLeft = 0;
             supportUnlocked = true;
             timerHandler.removeCallbacks(supportTick);
             styleNext();
-            // Play build: Google Play Billing only; the coffee link stays on GitHub and the website
+            // Play build: Google Play Billing only; the Roblox game is for the GitHub build
             if (Plus.STORE) Plus.openStore(this);
-            else UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+            else UiHelper.openUrl(this, UiHelper.GAME_URL);
         });
-        coffeeBtn.setTextColor(0xFF1A1200);
-        coffeeBtn.setBackground(UiHelper.ripple(this,
+        mainBtn.setTextColor(0xFF1A1200);
+        mainBtn.setBackground(UiHelper.ripple(this,
             UiHelper.gradientBg(this, 18, UiHelper.COL_COFFEE_BG, 0xFFFDE047), 18));
-        android.graphics.drawable.Drawable[] d = coffeeBtn.getCompoundDrawables();
+        android.graphics.drawable.Drawable[] d = mainBtn.getCompoundDrawables();
         if (d[0] != null) d[0].setTint(0xFF1A1200);
-        ((LinearLayout.LayoutParams) coffeeBtn.getLayoutParams()).topMargin = dp(18);
-        card.addView(coffeeBtn);
+        ((LinearLayout.LayoutParams) mainBtn.getLayoutParams()).topMargin = dp(18);
+        card.addView(mainBtn);
         body.addView(card);
 
         View wall = Plus.setupWall(this);

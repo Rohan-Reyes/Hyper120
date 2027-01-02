@@ -21,7 +21,7 @@ import org.json.JSONObject;
 /**
  * About tab, about one screen: header, support, appearance, a Help card, a More card and the links.
  * The details open as subpages out of their rows: supporter tiers, codes and restore (Play; the GitHub
- * build has its coffee row on the page), FAQ, What's new, backup (Play), automation, activity log and
+ * build has its game row on the page), FAQ, What's new, backup (Play), automation, activity log and
  * privacy. The GitHub build also checks for updates here.
  */
 final class AboutPage {
@@ -67,7 +67,7 @@ final class AboutPage {
         root.addView(hero);
 
         View support = Plus.supportRow(a, v -> open(R.string.about_section_plus, supportContent()));
-        root.addView(support != null ? support : coffeeCard());
+        root.addView(support != null ? support : gameCard());
 
         root.addView(sectionLabel(a.getString(R.string.about_appearance)));
         root.addView(appearanceContent());
@@ -312,12 +312,12 @@ final class AboutPage {
         return card;
     }
 
-    private View coffeeCard() {
-        LinearLayout coffee = group();
-        compact(coffee, UiHelper.row(a, R.drawable.ui_coffee, UiHelper.COL_COFFEE_BG,
-            a.getString(R.string.about_coffee), a.getString(R.string.about_coffee_sub), null,
-            v -> UiHelper.openUrl(a, UiHelper.BUY_ME_A_COFFEE_URL)));
-        return coffee;
+    private View gameCard() {
+        LinearLayout game = group();
+        compact(game, UiHelper.row(a, R.drawable.ui_gamepad, UiHelper.COL_COFFEE_BG,
+            a.getString(R.string.game_title), a.getString(R.string.game_sub), null,
+            v -> UiHelper.openUrl(a, UiHelper.GAME_URL)));
+        return game;
     }
 
     /** The Play build's "Your support" subpage. */
@@ -367,7 +367,7 @@ final class AboutPage {
     /** This release, plus whatever this build adds to the list. */
     private View changelog() {
         LinearLayout c = UiHelper.card(a);
-        int[][] versions = Plus.changelog(new int[]{R.string.cl_534_title, R.string.cl_534_1, R.string.cl_534_2, R.string.cl_534_3, R.string.cl_534_4, R.string.cl_534_5}, new int[]{R.string.cl_533_title, R.string.cl_533_5, R.string.cl_533_1, R.string.cl_533_2, R.string.cl_533_3, R.string.cl_533_4}, new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
+        int[][] versions = Plus.changelog(new int[]{R.string.cl_535_title, R.string.cl_535_1, R.string.cl_535_2}, new int[]{R.string.cl_534_title, R.string.cl_534_1, R.string.cl_534_2, R.string.cl_534_3, R.string.cl_534_4, R.string.cl_534_5}, new int[]{R.string.cl_533_title, R.string.cl_533_5, R.string.cl_533_1, R.string.cl_533_2, R.string.cl_533_3, R.string.cl_533_4}, new int[]{R.string.cl_532_title, R.string.cl_532_1, R.string.cl_532_2, R.string.cl_532_3, R.string.cl_532_4}, new int[]{R.string.cl_531_title, R.string.cl_531_1, R.string.cl_531_4, R.string.cl_531_2, R.string.cl_531_3}, new int[]{R.string.cl_53_title, R.string.cl_53_1, R.string.cl_53_2, R.string.cl_53_3, R.string.cl_53_4}, new int[]{R.string.cl_50_title, R.string.cl_50_1, R.string.cl_50_2, R.string.cl_50_3,
             R.string.cl_50_4, R.string.cl_50_5, R.string.cl_50_7, R.string.cl_50_8, R.string.cl_50_6});
         for (int v = 0; v < versions.length; v++) {
             TextView t = UiHelper.text(a, a.getString(versions[v][0]), 15, v == 0 ? UiHelper.COL_PRIMARY : UiHelper.COL_TEXT, UiHelper.TF_BOLD);

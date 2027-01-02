@@ -1,51 +1,42 @@
 {
-  "version": "5.3.4",
+  "version": "5.3.5",
   "url": "https://hyper120.aten-systems.site/download?src=app",
   "notes": {
     "en": [
-      "Features and Device scroll even when your thumb starts on a button",
-      "Apply asks again by itself when the phone misses the first request",
-      "Choose how often the request is sent again, and quieten the notification: Home, Background override"
+      "The coffee button is now a link to my free Roblox game, Worst Paramedic Ever (ages 16+ for now)",
+      "Czech questions and answers, and Czech game tips"
     ],
     "es": [
-      "Funciones y Dispositivo se desplazan aunque empieces sobre un botón",
-      "Aplicar lo vuelve a pedir solo cuando el teléfono no atiende la primera petición",
-      "Elige cada cuánto se reenvía la petición y silencia la notificación: Inicio, Forzar en segundo plano"
+      "El botón del café ahora es un enlace a mi juego gratis de Roblox, Worst Paramedic Ever (por ahora desde 16 años)",
+      "Preguntas y respuestas y consejos de juegos en checo"
     ],
     "in": [
-      "Fitur dan Perangkat bisa digulir meski jari mulai dari tombol",
-      "Terapkan mengirim ulang sendiri saat ponsel melewatkan permintaan pertama",
-      "Pilih seberapa sering permintaan dikirim ulang, dan senyapkan notifikasi: Beranda, Override di latar belakang"
+      "Tombol kopi kini menjadi tautan ke game Roblox gratis saya, Worst Paramedic Ever (untuk saat ini 16+)",
+      "Tanya jawab dan tips game dalam bahasa Ceko"
     ],
     "ja": [
-      "ボタンの上から指を動かしても、機能とデバイスのページがスクロールします",
-      "端末が最初の要求を受け取らなかったとき、適用が自動で再送します",
-      "再送信の間隔を選び、通知を静かにできます：ホーム → バックグラウンド維持"
+      "コーヒーのボタンが、私の無料Robloxゲーム「Worst Paramedic Ever」（現在は16歳以上）へのリンクになりました",
+      "チェコ語の質問と回答、ゲームのヒント"
     ],
     "pt": [
-      "Recursos e Device rolam mesmo quando o dedo começa em um botão",
-      "Aplicar pede de novo sozinho quando o celular perde o primeiro pedido",
-      "Escolha de quanto em quanto tempo o pedido é reenviado e silencie a notificação: Início, Override em 2º plano"
+      "O botão do café agora é um link para meu jogo grátis no Roblox, Worst Paramedic Ever (por enquanto para 16+)",
+      "Perguntas e respostas e dicas de jogos em tcheco"
     ],
     "hi": [
-      "बटन पर उंगली रखकर भी फ़ीचर और डिवाइस पेज स्क्रॉल होते हैं",
-      "फ़ोन पहली रिक्वेस्ट छोड़ दे तो ऐप अपने आप दोबारा भेजता है",
-      "चुनें कि रिक्वेस्ट कितनी देर में दोबारा जाए, और नोटिफ़िकेशन शांत करें: होम, बैकग्राउंड ओवरराइड"
+      "कॉफ़ी बटन की जगह अब मेरे मुफ़्त Roblox गेम Worst Paramedic Ever का लिंक है (अभी 16+ उम्र के लिए)",
+      "चेक भाषा में सवाल-जवाब और गेम टिप्स"
     ],
     "vi": [
-      "Tính năng và Device cuộn được cả khi ngón tay bắt đầu trên một nút",
-      "Áp dụng tự gửi lại khi điện thoại bỏ lỡ yêu cầu đầu tiên",
-      "Chọn bao lâu gửi lại yêu cầu một lần và tắt tiếng thông báo: Trang chủ, Override nền"
+      "Nút cà phê giờ là liên kết đến game Roblox miễn phí của mình, Worst Paramedic Ever (tạm thời từ 16 tuổi)",
+      "Hỏi đáp và mẹo chơi game bằng tiếng Séc"
     ],
     "tl": [
-      "Nag-i-scroll na ang Features at Device kahit sa button magsimula ang daliri mo",
-      "Kusang umuulit ang Apply kapag hindi nakuha ng phone ang unang request",
-      "Piliin kung gaano kadalas mag-resend, at patahimikin ang notification: Home, Background override"
+      "Ang coffee button ay link na ngayon sa libre kong Roblox game, ang Worst Paramedic Ever (16+ muna sa ngayon)",
+      "Mga tanong at sagot at game tips sa wikang Czech"
     ],
     "cs": [
-      "Funkce a Zařízení se posouvají, i když prst začne na tlačítku",
-      "Použít se samo zopakuje, když telefon první požadavek nezachytí",
-      "Zvolte, jak často se požadavek odesílá znovu, a ztište oznámení: Domů, Přepisování na pozadí"
+      "Místo tlačítka s kávou je teď odkaz na mou bezplatnou hru na Robloxu, Worst Paramedic Ever (zatím od 16 let)",
+      "Otázky a odpovědi i herní tipy v češtině"
     ]
   }
 }

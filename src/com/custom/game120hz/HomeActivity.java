@@ -263,9 +263,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
                 aboutPage = new AboutPage(this, () -> TextUtils.join("\n", logLines));
                 content = aboutPage.build();
         }
-        // the free build lives on tips, so its coffee pill is on Features and Device too (About has its own row)
+        // the free build's card for my Roblox game is on Features and Device too (About has its own row)
         if (!Plus.STORE && (tab == TAB_FEATURES || tab == TAB_DEVICE)) {
-            ((LinearLayout) content).addView(buildCoffeeBanner());
+            ((LinearLayout) content).addView(buildSupportBanner());
             View teaser = tab == TAB_FEATURES ? Plus.teaser(this) : null;
             if (teaser != null) ((LinearLayout) content).addView(teaser);
         }
@@ -1381,18 +1381,22 @@ public class HomeActivity extends Activity implements Subpages.Owner {
 
 
 
-    /** Solid yellow in every theme, with the cup: the one thing on the page that looks like this. */
-    private View bigCoffee() {
+    /** Solid yellow in every theme, with the game's icon: the one thing on the page that looks like this. */
+    private View gameBanner() {
         int dark = 0xFF1A1300;
         LinearLayout c = new LinearLayout(this);
         c.setGravity(Gravity.CENTER_VERTICAL);
         c.setLayoutParams(UiHelper.matchWrap(this, 12));
-        c.setPadding(dp(16), dp(15), dp(14), dp(15));
+        c.setPadding(dp(14), dp(12), dp(14), dp(12));
         c.setBackground(UiHelper.ripple(this, UiHelper.gradientBg(this, 22, UiHelper.COL_COFFEE_BG, 0xFFFFF0A3), 22));
-        c.setOnClickListener(v -> showCoffeeSheet());
-        ImageView ic = UiHelper.icon(this, R.drawable.ui_coffee, dark, 30);
-        ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(14);
-        c.addView(ic);
+        c.setOnClickListener(v -> showGameSheet());
+        ImageView ic = new ImageView(this);
+        ic.setImageResource(R.drawable.game_icon);
+        ic.setBackground(UiHelper.pillBg(this, dark, 0, 12));
+        ic.setClipToOutline(true);
+        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(46), dp(46));
+        ip.rightMargin = dp(14);
+        c.addView(ic, ip);
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(UiHelper.text(this, getString(Plus.BANNER[0]), 18, dark, UiHelper.TF_BOLD));
@@ -1404,8 +1408,8 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         return c;
     }
 
-    View buildCoffeeBanner() {
-        if (!Plus.STORE) return bigCoffee();
+    View buildSupportBanner() {
+        if (!Plus.STORE) return gameBanner();
         int gold = UiHelper.LIGHT ? 0xFF8A6100 : UiHelper.COL_COFFEE_BG;   // yellow text vanishes on white
         LinearLayout coffee = new LinearLayout(this);
         coffee.setOrientation(LinearLayout.HORIZONTAL);
@@ -1416,11 +1420,10 @@ public class HomeActivity extends Activity implements Subpages.Owner {
             UiHelper.pillBg(this, UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.12f),
                 UiHelper.alpha(UiHelper.COL_COFFEE_BG, 0.45f), 16), 16));
         coffee.setOnClickListener(v -> {
-            if (Plus.STORE) Plus.openStore(this);
-            else showCoffeeSheet();
+            Plus.openStore(this);
         });
 
-        ImageView ic = UiHelper.icon(this, Plus.STORE ? R.drawable.ui_zap : R.drawable.ui_coffee, gold, 20);
+        ImageView ic = UiHelper.icon(this, R.drawable.ui_zap, gold, 20);
         ((LinearLayout.LayoutParams) ic.getLayoutParams()).rightMargin = dp(10);
         coffee.addView(ic);
 
@@ -2482,9 +2485,9 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         } else {
             FpsApplier.recordVerifiedWorking(this);
             Plus.verified(this);
-            if (!Plus.STORE && FpsApplier.shouldShowCoffeePrompt(this)) {
+            if (!Plus.STORE && FpsApplier.shouldShowGamePrompt(this)) {
                 ui.postDelayed(() -> {
-                    if (!isFinishing() && !isDestroyed()) showCoffeeSheet();
+                    if (!isFinishing() && !isDestroyed()) showGameSheet();
                 }, 1400L);
             }
         }
@@ -2495,60 +2498,59 @@ public class HomeActivity extends Activity implements Subpages.Owner {
         checkBox.setVisibility(View.VISIBLE);
     }
 
-    /** GitHub build only: Google Play payments must go through Play Billing. */
-    private void showCoffeeSheet() {
+    /** GitHub build only: an invitation to my Roblox game. */
+    private void showGameSheet() {
         final android.app.Dialog[] holder = new android.app.Dialog[1];
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        SadCoffeeView art = new SadCoffeeView(this);
-        c.addView(art, new LinearLayout.LayoutParams(dp(140), dp(126)));
+        c.addView(new GameArtView(this), new LinearLayout.LayoutParams(dp(178), dp(160)));
 
-        TextView pill = UiHelper.chip(this, getString(R.string.coffee_chip_1usd), UiHelper.COL_COFFEE_BG);
+        TextView pill = UiHelper.chip(this, getString(R.string.game_chip), UiHelper.COL_COFFEE_BG);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         pp.topMargin = dp(2);
         c.addView(pill, pp);
 
-        TextView t = UiHelper.text(this, getString(R.string.coffee_prompt_title), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
+        TextView t = UiHelper.text(this, getString(R.string.game_prompt_title), 22, UiHelper.COL_TEXT, UiHelper.TF_BOLD);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(12), 0, dp(8));
         c.addView(t);
 
-        TextView b = UiHelper.text(this, getString(R.string.coffee_prompt_body),
+        TextView b = UiHelper.text(this, getString(R.string.game_prompt_body),
             14, UiHelper.COL_MUTED, UiHelper.TF_REGULAR);
         b.setGravity(Gravity.CENTER);
         b.setLineSpacing(dp(4), 1f);
         b.setPadding(dp(4), 0, dp(4), 0);
         c.addView(b);
 
-        TextView support = UiHelper.button(this, getString(R.string.coffee_cta_1usd), R.drawable.ui_coffee, true, v -> {
-            FpsApplier.dismissCoffeePrompt(this);
+        TextView play = UiHelper.button(this, getString(R.string.game_cta), R.drawable.ui_gamepad, true, v -> {
+            FpsApplier.dismissGamePrompt(this);
             holder[0].dismiss();
-            UiHelper.openUrl(this, UiHelper.BUY_ME_A_COFFEE_URL);
+            UiHelper.openUrl(this, UiHelper.GAME_URL);
         });
-        support.setTextColor(0xFF1A1200);
-        support.setBackground(UiHelper.ripple(this,
+        play.setTextColor(0xFF1A1200);
+        play.setBackground(UiHelper.ripple(this,
             UiHelper.gradientBg(this, 18, UiHelper.COL_COFFEE_BG, 0xFFFDE047), 18));
-        android.graphics.drawable.Drawable[] d = support.getCompoundDrawables();
+        android.graphics.drawable.Drawable[] d = play.getCompoundDrawables();
         if (d[0] != null) d[0].setTint(0xFF1A1200);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(54));
         sp.topMargin = dp(20);
-        c.addView(support, sp);
+        c.addView(play, sp);
 
         LinearLayout row = new LinearLayout(this);
         row.setLayoutParams(UiHelper.matchWrap(this, 8));
         TextView later = UiHelper.button(this, getString(R.string.upd_later), 0, false, v -> {
-            FpsApplier.snoozeCoffeePrompt(this);
+            FpsApplier.snoozeGamePrompt(this);
             holder[0].dismiss();
         });
         LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(0, dp(46), 1f);
         lp1.rightMargin = dp(5);
         row.addView(later, lp1);
 
-        TextView never = UiHelper.button(this, getString(R.string.coffee_dont_ask), 0, false, v -> {
-            FpsApplier.dismissCoffeePrompt(this);
+        TextView never = UiHelper.button(this, getString(R.string.game_dont_ask), 0, false, v -> {
+            FpsApplier.dismissGamePrompt(this);
             holder[0].dismiss();
         });
         never.setTextColor(UiHelper.COL_MUTED);

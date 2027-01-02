@@ -25,7 +25,7 @@ import android.widget.TextView;
 
 /** Hyper120 design system: colour tokens, type scale and small view builders. */
 public final class UiHelper {
-    public static final String BUY_ME_A_COFFEE_URL = "https://buymeacoffee.com/rohan_reyes";
+    public static final String GAME_URL = "https://www.roblox.com/games/132991523106224/Worst-Paramedic-Ever";   // opens the Roblox app if installed (/games/start?placeId= did not when Roblox was already open)
     public static final String GITHUB_REPO_URL = "https://github.com/Rohan-Reyes/Hyper120";
 
     // Colour tokens

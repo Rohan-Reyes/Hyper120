@@ -44,6 +44,7 @@ public final class FpsApplier {
     private static final String KEY_VERIFIED_COUNT = "coffee_verified_count";
     private static final String KEY_ACTIVE_DAYS = "coffee_active_days";
     private static final String KEY_LAST_ACTIVE_DAY = "coffee_last_active_day";
+    // the saved names stay, so people who said "Don't ask" to the old coffee pop-up are not asked again
     private static final String KEY_COFFEE_DISMISSED = "coffee_dismissed";
     private static final String KEY_COFFEE_SNOOZE_UNTIL = "coffee_snooze_until";
     private static final long COFFEE_SNOOZE_MS = 7L * 24L * 60L * 60L * 1000L;
@@ -897,7 +898,7 @@ public final class FpsApplier {
     }
 
     /** True when the app is verified working and actively used, and the user hasn't dismissed/snoozed. */
-    public static boolean shouldShowCoffeePrompt(Context ctx) {
+    public static boolean shouldShowGamePrompt(Context ctx) {
         if (!isOnboarded(ctx) || !isPowerKeeperInstalled(ctx)) return false;
         SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (sp.getBoolean(KEY_COFFEE_DISMISSED, false)) return false;
@@ -907,12 +908,12 @@ public final class FpsApplier {
         return (verified >= 2 && days >= 2) || verified >= 3;
     }
 
-    public static void snoozeCoffeePrompt(Context ctx) {
+    public static void snoozeGamePrompt(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putLong(KEY_COFFEE_SNOOZE_UNTIL, System.currentTimeMillis() + COFFEE_SNOOZE_MS).apply();
     }
 
-    public static void dismissCoffeePrompt(Context ctx) {
+    public static void dismissGamePrompt(Context ctx) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean(KEY_COFFEE_DISMISSED, true).apply();
     }

@@ -296,8 +296,8 @@ public class ScreensTest {
             assertNull(find(decor(), h.getString(R.string.about_update)));
         } else {
             assertNotNull(find(decor(), h.getString(R.string.about_update)));
-            tap(h, R.string.about_coffee);
-            assertEquals(UiHelper.BUY_ME_A_COFFEE_URL, started().getDataString());
+            tap(h, R.string.game_title);
+            assertEquals(UiHelper.GAME_URL, started().getDataString());
         }
     }
 

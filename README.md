@@ -33,6 +33,7 @@ Hyper120 asks PowerKeeper, the system service that sets this limit, to lift it *
 
 ## New in 5.3
 
+- **5.3.5:** the coffee button in the app is now a link to my free Roblox game, [Worst Paramedic Ever](https://worstparamedic.aten-systems.site) (ages 16+ for now), and the FAQ and game tips are in Czech
 - **5.3.4:** pages scroll even when your thumb starts on a button, Apply asks again by itself when the phone misses the first request, you choose how often the request is re-sent (Home → Background override), and Czech
 - **5.3.3:** a new flat [Material style](#features) (About → Appearance → Style; liquid glass stays the default), an overlay crash fix, checks and reports that no longer say "works" when it didn't, and a longer wait for Shizuku on phones with little memory
 - **5.3.2:** about 60 fixes from a full review. Shizuku works after a restart without opening the app, vivo and iQOO rates are really applied, a check no longer passes when the phone ignored the request, and the debloater reads the phone again before it switches anything off

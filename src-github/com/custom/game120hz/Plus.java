@@ -16,7 +16,7 @@ import android.widget.TextView;
 /** Extension points the shared code calls. The open-source build adds nothing here. */
 final class Plus {
     static final boolean STORE = false;
-    static final int[] BANNER = {R.string.about_coffee, R.string.about_coffee_sub};   // support banner on Home
+    static final int[] BANNER = {R.string.game_title, R.string.game_sub};   // the yellow card on Home
     private static final int[] ACCENT = {Theme.SKY, Theme.INDIGO};
 
     private Plus() {}
@@ -45,7 +45,7 @@ final class Plus {
     static View banner(HomeActivity h) {
         LinearLayout c = new LinearLayout(h);
         c.setOrientation(LinearLayout.VERTICAL);
-        c.addView(h.buildCoffeeBanner());
+        c.addView(h.buildSupportBanner());
         c.addView(betaRow(h));
         return c;
     }
@@ -94,7 +94,7 @@ final class Plus {
     }
     static void verified(Activity a) {}
     static void booted(Context c) {}
-    static void openStore(Activity a) { UiHelper.openUrl(a, UiHelper.BUY_ME_A_COFFEE_URL); }
+    static void openStore(Activity a) { UiHelper.openUrl(a, UiHelper.GAME_URL); }
     static void locked(Activity a, int name) { openStore(a); }   // nothing is locked here
     static void lockedOption(Activity a, String key) { openStore(a); }
     static void bindBadge(Activity a, TextView badge) { badge.setVisibility(View.GONE); }
